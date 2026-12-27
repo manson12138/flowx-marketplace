@@ -1,0 +1,10 @@
+{
+  "name": "flowx-node-figma",
+  "version": "0.3.0",
+  "description": "通过 Figma 应用导出选区，返回资源 JSON、图层 JSON 路径与缺失项。",
+  "entry": "./index.mjs",
+  "registrations": {
+    "requires": ["nodes", "figma"],
+    "nodes": ["figma.export", "figma.requirements"]
+  }
+}
