@@ -86,6 +86,6 @@ export async function options(HttpError: HttpErrorType, client: Session, login: 
     if (!value || !label || label === user) return []
     return [{ value, label, group: user ? '单聊' : '群聊' }]
   })
-  if (!choices.length) throw new HttpError(503, 'TMM_NAMES', '暂时无法读取会话名称，请刷新或在 Apps 中重新扫码')
+  if (!choices.length) throw new HttpError(503, 'TMM_NAMES', '暂时无法读取会话名称，请刷新或在应用中心重新扫码')
   return { items: choices, ...(choices.length < chats.length && { warning: '部分会话名称尚未同步，可刷新列表重试' }) }
 }

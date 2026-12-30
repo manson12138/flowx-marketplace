@@ -34,9 +34,9 @@ export function connect(ctx, grant, nodes) {
   }
   function target(chatId) {
     check()
-    if (!saved.owner) throw new Error('请先在 Apps → Telegram 绑定本人')
+    if (!saved.owner) throw new Error('请先在应用中心 → Telegram 绑定本人')
     if (!chatId || chatId === saved.owner) return saved.owner
-    if (!saved.groups.some(g => g.id === chatId)) throw new Error('请先在 Apps → Telegram 授权此群组')
+    if (!saved.groups.some(g => g.id === chatId)) throw new Error('请先在应用中心 → Telegram 授权此群组')
     return chatId
   }
   function attach() {
@@ -120,7 +120,7 @@ export function connect(ctx, grant, nodes) {
       if (!saved.chat) {
         const project = ctx.agents?.channelProjects().find(item => item.self)?.id
         if (!project) {
-          agentError = '私聊已绑定。未找到默认 Flowx 项目，请检查 Agent 设置后重新打开详情。'
+          agentError = '私聊已绑定。未找到默认 Flowx 项目，请检查智能体设置后重新打开详情。'
           return
         }
         const create = ctx.agents.prepareChannel({ name: 'Telegram', title: 'Telegram · ' + grant.label,
@@ -129,7 +129,7 @@ export function connect(ctx, grant, nodes) {
       }
       attach()
     } catch {
-      agentError = '私聊已绑定。请检查 Agent 和 Codex 提供者后重新打开详情。'
+      agentError = '私聊已绑定。请检查智能体和 Codex 提供者后重新打开详情。'
     }
   }
 

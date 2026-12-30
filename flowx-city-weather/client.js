@@ -1,10 +1,12 @@
+import { t } from './client.modules/locale.js'
 import { presets } from './client.modules/cities.js'
 
+export { t as translate }
 export const inject = ['slots', 'shell']
 
 export function apply(ctx) {
   ctx.shell.registerPage({
-    id: 'city-weather', label: '天气', order: 30, sidebar: true, icon: '☀',
+    id: 'city-weather', label: t.label('天气'), order: 30, sidebar: true, icon: '☀',
     iconPath: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
   }, props => weatherPage(props, ctx.storage))
 }
@@ -65,16 +67,16 @@ function weatherPage({ sidebar, closeSidebar }, storage) {
       .cw-page footer{margin:20px 0}
     </style>
     <div class="cw-wrap">
-      <header class="cw-top"><div><h1>天气</h1><small></small></div><button hidden>刷新</button></header>
+      <header class="cw-top"><div><h1>${t('天气')}</h1><small></small></div><button hidden>${t('刷新')}</button></header>
       <div role="status"></div>
-      <footer>天气与城市数据来自 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> / GeoNames</footer>
+      <footer>${t('天气与城市数据来自')} <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> / GeoNames</footer>
     </div>`
   const side = element('section', null, 'cw-side')
   side.innerHTML = `
-    <strong>绑定城市</strong>
-    <form><input aria-label="城市名称" placeholder="输入城市名" required minlength="2" maxlength="80"><button>搜索</button></form>
+    <strong>${t('绑定城市')}</strong>
+    <form><input aria-label="${t('城市名称')}" placeholder="${t('输入城市名')}" required minlength="2" maxlength="80"><button>${t('搜索')}</button></form>
     <div class="cw-results" role="status"></div>
-    <small>常用城市</small><div class="cw-choices"></div>
+    <small>${t('常用城市')}</small><div class="cw-choices"></div>
     `
   sidebar.append(side)
   const results = side.querySelector('.cw-results')
@@ -82,26 +84,34 @@ function weatherPage({ sidebar, closeSidebar }, storage) {
   const panel = node.querySelector('[role=status]')
   const refresh = node.querySelector('button')
   const input = side.querySelector('input')
-  let search, forecast, city, timer
+  let search, forecast, city, timer, snapshot
+  const cityName = place => presets.some(p => p.latitude === place.latitude && p.longitude === place.longitude && p.name === place.name)
+    ? t(place.name) : place.name
+  function showForecast(data) {
+    render(panel, data)
+    snapshot = data
+    const clock = time => new Date(time).toLocaleTimeString(t.tag, { hour: '2-digit', minute: '2-digit' })
+    node.querySelector('header small').textContent = [city.region || t('中国'), clock(data.fetchedAt) + t(' 获取'),
+      clock(data.fetchedAt + 3600000) + t(' 后更新')].join(' · ')
+  }
 
   async function load() {
     clearTimeout(timer)
     forecast?.abort()
     forecast = new AbortController()
     const { signal } = forecast
+    snapshot = undefined
     refresh.disabled = true
-    panel.replaceChildren(element('p', '正在获取天气…'))
+    panel.replaceChildren(element('p', t('正在获取天气…')))
     try {
       const { name, latitude, longitude } = city
       const data = await request('/api/city-weather/forecast', { city: name, latitude, longitude }, signal)
       if (signal.aborted) return
-      render(panel, data)
+      showForecast(data)
       const next = data.fetchedAt + 3600000
-      const clock = time => new Date(time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
-      node.querySelector('header small').textContent = [city.region || '中国', clock(data.fetchedAt) + ' 获取', clock(next) + ' 后更新'].join(' · ')
       timer = setTimeout(load, Math.max(1000, next - Date.now()))
     } catch {
-      if (!signal.aborted) panel.replaceChildren(element('p', '天气获取失败，请检查网络后点击刷新。'))
+      if (!signal.aborted) panel.replaceChildren(element('p', t('天气获取失败，请检查网络后点击刷新。')))
     } finally {
       if (!signal.aborted) refresh.disabled = false
     }
@@ -111,22 +121,22 @@ function weatherPage({ sidebar, closeSidebar }, storage) {
     city = next
     if (save) {
       storage.set('city', city).catch(() => {
-        side.querySelector('.cw-note').textContent = '无法保存，当前选择仅在本页有效'
+        side.querySelector('.cw-note').textContent = t('无法保存，当前选择仅在本页有效')
       })
       closeSidebar()
     }
     search?.abort()
     results.replaceChildren()
     input.value = ''
-    node.querySelector('h1').textContent = city.name
-    node.querySelector('header small').textContent = city.region || '中国'
-    for (const button of choices.children) button.setAttribute('aria-pressed', String(button.textContent === city.name))
+    node.querySelector('h1').textContent = cityName(city)
+    node.querySelector('header small').textContent = city.region || t('中国')
+    for (const button of choices.children) button.setAttribute('aria-pressed', String(button.textContent === cityName(city)))
     refresh.hidden = false
     load()
   }
 
   function option(place) {
-    const button = element('button', [place.name, place.region].filter(Boolean).join(' · '))
+    const button = element('button', [cityName(place), place.region].filter(Boolean).join(' · '))
     button.onclick = () => select(place)
     return button
   }
@@ -141,21 +151,21 @@ function weatherPage({ sidebar, closeSidebar }, storage) {
     search?.abort()
     const name = input.value.trim()
     if (name.length < 2) {
-      results.textContent = '请输入至少两个字符'
+      results.textContent = t('请输入至少两个字符')
       return
     }
     search = new AbortController()
     const { signal } = search
-    results.textContent = '正在搜索…'
+    results.textContent = t('正在搜索…')
     try {
       const data = await request('/api/city-weather/search', { name }, signal)
       if (signal.aborted) return
       const matches = (data.results ?? []).filter(validCity)
       results.replaceChildren(...matches.map(({ name, latitude, longitude, admin1, country }) =>
         option({ name, latitude, longitude, region: [admin1, country].filter(Boolean).join(' · ') })))
-      if (!matches.length) results.textContent = '未找到城市，请尝试拼音或英文名'
+      if (!matches.length) results.textContent = t('未找到城市，请尝试拼音或英文名')
     } catch {
-      if (!signal.aborted) results.textContent = '搜索失败，请稍后重试'
+      if (!signal.aborted) results.textContent = t('搜索失败，请稍后重试')
     }
   }
 
@@ -168,16 +178,34 @@ function weatherPage({ sidebar, closeSidebar }, storage) {
       if (validCity(saved)) {
         if (city?.latitude !== saved.latitude || city?.longitude !== saved.longitude || city?.name !== saved.name) select(saved, false)
       } else if (!city) {
-        panel.replaceChildren(element('h2', '先绑定一座城市'), element('p', '在导航栏下方搜索或选择城市，即可查看当地天气和七天预报。'))
+        panel.replaceChildren(element('h2', t('先绑定一座城市')), element('p', t('在导航栏下方搜索或选择城市，即可查看当地天气和七天预报。')))
       }
     } catch {
-      if (!disposed && !city) panel.textContent = '无法读取已绑定的城市，请重新选择。'
+      if (!disposed && !city) panel.textContent = t('无法读取已绑定的城市，请重新选择。')
     }
   }
+  const offLocale = t.subscribe(() => {
+    const top = node.scrollTop
+    node.querySelector('h1').textContent = city ? cityName(city) : t('天气')
+    node.querySelector('footer').firstChild.data = t('天气与城市数据来自') + ' '
+    refresh.textContent = t('刷新')
+    side.querySelector('strong').textContent = t('绑定城市')
+    input.setAttribute('aria-label', t('城市名称'))
+    input.placeholder = t('输入城市名')
+    side.querySelector('form button').textContent = t('搜索')
+    side.querySelector('small').textContent = t('常用城市')
+    presets.forEach((place, i) => { choices.children[i].textContent = t(place.name) })
+    if (snapshot) showForecast(snapshot)
+    else if (!city) {
+      panel.replaceChildren(element('h2', t('先绑定一座城市')), element('p', t('在导航栏下方搜索或选择城市，即可查看当地天气和七天预报。')))
+    } else panel.textContent = refresh.disabled ? t('正在获取天气…') : t('天气获取失败，请检查网络后点击刷新。')
+    node.scrollTop = top
+  })
   const unsubscribe = storage.onChange(syncCity)
   void syncCity()
   return { node, dispose() {
     disposed = true
+    offLocale()
     unsubscribe()
     clearTimeout(timer)
     search?.abort()
@@ -192,15 +220,15 @@ function render(panel, { current: now, daily }) {
   const range = i => value(daily[i].min, '°') + ' / ' + value(daily[i].max, '°')
   const hero = element('div', null, 'cw-hero')
   const reading = element('div', null, 'cw-reading')
-  reading.append(element('strong', value(now.temperature, '°C')), now.condition)
-  hero.append('当地时间 ' + now.time.replace('T', ' '), reading,
-    '体感 ' + value(now.feelsLike, '°C') + '　今日 ' + range(0))
+  reading.append(element('strong', value(now.temperature, '°C')), t(now.condition))
+  hero.append(t('当地时间 ') + now.time.replace('T', ' '), reading,
+    t('体感 ') + value(now.feelsLike, '°C') + t('　今日 ') + range(0))
   const grid = element('div', null, 'cw-grid')
   for (const [label, detail] of [
-    ['相对湿度', value(now.humidity, '%')], ['风速', value(now.windSpeed, ' km/h')],
-    ['降水量', Number.isFinite(now.precipitation) ? now.precipitation + ' mm' : '—'],
-    ['地面气压', value(now.pressure, ' hPa')],
-    ['日出', daily[0].sunrise?.slice(11)], ['日落', daily[0].sunset?.slice(11)],
+    [t('相对湿度'), value(now.humidity, '%')], [t('风速'), value(now.windSpeed, ' km/h')],
+    [t('降水量'), Number.isFinite(now.precipitation) ? now.precipitation + ' mm' : '—'],
+    [t('地面气压'), value(now.pressure, ' hPa')],
+    [t('日出'), daily[0].sunrise?.slice(11)], [t('日落'), daily[0].sunset?.slice(11)],
   ]) {
     const card = element('div', null, 'cw-card')
     card.append(element('small', label), element('b', detail || '—'))
@@ -209,10 +237,10 @@ function render(panel, { current: now, daily }) {
   const week = element('div', null, 'cw-week')
   daily.forEach(({ date, condition, rainChance }, i) => {
     const row = element('div', null, 'cw-day')
-    row.append(element('span', i ? date.slice(5).replace('-', '/') : '今天'),
-      element('span', condition),
-      element('small', '降水概率 ' + value(rainChance, '%')), element('b', range(i)))
+    row.append(element('span', i ? date.slice(5).replace('-', '/') : t('今天')),
+      element('span', t(condition)),
+      element('small', t('降水概率 ') + value(rainChance, '%')), element('b', range(i)))
     week.append(row)
   })
-  panel.replaceChildren(hero, grid, element('h2', '七天预报'), week)
+  panel.replaceChildren(hero, grid, element('h2', t('七天预报')), week)
 }

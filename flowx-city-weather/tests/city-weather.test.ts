@@ -127,8 +127,8 @@ test('weather tab reuses data on refresh, city switching and remount, and retrie
     async set(key: string, value: unknown) { saved.set(key, value) },
     onChange() { return () => {} },
   }
-  plugin.apply({ storage, shell: { registerPage(meta: {label: string, sidebar: boolean}, view: Function) {
-    assert.equal(meta.label, '天气')
+  plugin.apply({ storage, shell: { registerPage(meta: {label: { zh: string, en: string }, sidebar: boolean}, view: Function) {
+    assert.deepEqual(meta.label, { zh: '天气', en: 'Weather' })
     assert.ok(meta.sidebar)
     mount = () => view({ sidebar, closeSidebar() {} })
   } } })

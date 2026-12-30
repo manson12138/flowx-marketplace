@@ -165,7 +165,7 @@ test('TMM account view shows a nickname and local data root, refreshes and disap
   const plugins = ['flowx-apps', 'ui-shell'].map(name => ({
     name, url: pathToFileURL('plugins/' + name + '/client.js').href,
   }))
-  const kernel = await boot({ plugins: [...plugins, client], preferences: { startup: 'apps' } })
+  const kernel = await boot({ plugins: [...plugins, client], preferences: { lastPage: 'apps' } })
   t.after(() => {
     for (const { context } of [...kernel.plugins.values()].reverse()) context.dispose()
     window.close()
@@ -422,7 +422,7 @@ test('Apps QR dialog refreshes on environment change and cancels its ticket on c
     requests.push(JSON.parse(String(init.body)))
     return Response.json({ ticket: String(requests.length), image: 'data:image/gif;base64,AA==', expires: Date.now() + 30000 })
   })
-  await start(['ui-shell', client, 'flowx-apps'], { startup: 'apps' })
+  await start(['ui-shell', client, 'flowx-apps'], { lastPage: 'apps' })
   await delay(0)
   document.querySelector<HTMLButtonElement>('[aria-label="＋ 连接 TMM"]')!.click()
   await delay(0)

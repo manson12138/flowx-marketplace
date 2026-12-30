@@ -1,5 +1,7 @@
+import { t } from './client.modules/locale.js'
 import { nodeView } from './client.modules/fields.js'
 
+export { t as translate }
 export const inject = []
 
 export function apply(ctx) {
@@ -26,19 +28,19 @@ function details({ app, el, button, icon, post, manage, probe }) {
   const node = el('section', 'fx-tmm')
   const head = el('header', 'fx-tmm-head')
   const title = el('div', 'fx-apps-info')
-  title.append(el('h1', '', app.name), el('div', 'fx-apps-state connected', '已连接'))
-  const refresh = button('刷新', '', async () => {
+  title.append(el('h1', '', app.name), el('div', 'fx-apps-state connected', t('已连接')))
+  const refresh = button(t('刷新'), '', async () => {
     refresh.disabled = true
-    refresh.textContent = '刷新中…'
+    refresh.textContent = t('刷新中…')
     await probe()
     refresh.disabled = false
-    refresh.textContent = '刷新'
+    refresh.textContent = t('刷新')
   })
-  head.append(icon(app.icon), title, refresh, button('管理', '', manage))
-  const body = el('div', '', '正在读取账号信息…')
+  head.append(icon(app.icon), title, refresh, button(t('管理'), '', manage))
+  const body = el('div', '', t('正在读取账号信息…'))
   body.setAttribute('aria-live', 'polite')
-  node.append(el('style', '', CSS), head, el('h2', '', '基本信息'), body)
-  let disposed = false
+  node.append(el('style', '', CSS), head, el('h2', '', t('基本信息')), body)
+  let profile, disposed = false
 
   function row(label, ...content) {
     const line = el('div')
@@ -51,19 +53,19 @@ function details({ app, el, button, icon, post, manage, probe }) {
   function render({ nickname, environment, chats, dataDir }) {
     const info = el('dl', 'fx-tmm-info')
     const path = el('code', '', dataDir)
-    const copy = button('复制', 'fx-btn-sm', async () => {
+    const copy = button(t('复制'), 'fx-btn-sm', async () => {
       try {
         await window.navigator.clipboard.writeText(dataDir)
-        copy.textContent = '已复制'
+        copy.textContent = t('已复制')
       } catch {
         window.getSelection()?.selectAllChildren(path)
-        copy.textContent = '请手动复制'
+        copy.textContent = t('请手动复制')
       }
     })
-    copy.setAttribute('aria-label', '复制数据目录')
-    info.append(row('登录用户', nickname), row('环境', environment),
-      row('本机会话', chats ? chats.groups + ' 个群聊 · ' + chats.direct + ' 个单聊' : '暂时无法读取，请重新检测连接'),
-      row('数据目录', path, copy))
+    copy.setAttribute('aria-label', t('复制数据目录'))
+    info.append(row(t('登录用户'), nickname), row(t('环境'), environment),
+      row(t('本机会话'), chats ? chats.groups + t(' 个群聊 · ') + chats.direct + t(' 个单聊') : t('暂时无法读取，请重新检测连接')),
+      row(t('数据目录'), path, copy))
     body.replaceChildren(info)
   }
 
@@ -71,13 +73,20 @@ function details({ app, el, button, icon, post, manage, probe }) {
     try {
       const { ok, result } = await post(app, 'profile')
       if (disposed) return
-      if (ok) render(result)
-      else body.replaceChildren(el('p', '', result.error?.message || '无法读取账号信息，请重试。'))
+      if (ok) { profile = result; render(result) }
+      else body.replaceChildren(el('p', '', result.error?.message || t('无法读取账号信息，请重试。')))
     } catch {
-      if (!disposed) body.replaceChildren(el('p', '', '无法读取账号信息，请检查连接后刷新。'))
+      if (!disposed) body.replaceChildren(el('p', '', t('无法读取账号信息，请检查连接后刷新。')))
     }
   }
 
   load()
-  return { node, dispose() { disposed = true; node.remove() } }
+  function translate() {
+    title.lastChild.textContent = t('已连接')
+    refresh.textContent = refresh.disabled ? t('刷新中…') : t('刷新')
+    head.lastChild.textContent = t('管理')
+    node.querySelector('h2').textContent = t('基本信息')
+    if (profile) render(profile)
+  }
+  return { node, translate, dispose() { disposed = true; node.remove() } }
 }

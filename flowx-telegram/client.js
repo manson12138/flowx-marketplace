@@ -1,3 +1,5 @@
+import { t } from './client.modules/locale.js'
+export { t as translate }
 export const inject = ['shell']
 
 export function apply(ctx) {
@@ -41,7 +43,7 @@ function details(ctx, { app, el, button, icon, manage, post, setAgentChat }) {
   const head = el('header', 'fx-apps-row')
   const heading = el('div', 'fx-apps-info')
   heading.append(el('h1', '', 'Telegram'), el('div', 'fx-apps-state connected', app.label))
-  head.append(icon(app.icon), heading, button('管理', '', manage))
+  head.append(icon(app.icon), heading, button(t('管理'), '', manage))
   node.append(el('style', '', css), head, status)
   function section(title) {
     const group = el('div', 'fx-apps-group')
@@ -59,33 +61,33 @@ function details(ctx, { app, el, button, icon, manage, post, setAgentChat }) {
     return { label, sub }
   }
 
-  const account = section('本人私聊')
-  const pair = button('生成绑定链接', '', () => request('pair'))
-  const profile = row(account, '等待绑定', '请用本人的 Telegram 账号打开链接并点击 Start。', pair)
+  const account = section(t('本人私聊'))
+  const pair = button(t('生成绑定链接'), '', () => request('pair'))
+  const profile = row(account, t('等待绑定'), t('请用本人的 Telegram 账号打开链接并点击 Start。'), pair)
   const linkRow = el('div', 'tg-line tg-block')
-  const link = el('a', 'fx-btn fx-btn-primary', '打开 Telegram ↗')
+  const link = el('a', 'fx-btn fx-btn-primary', t('打开 Telegram ↗'))
   link.target = '_blank'
   link.rel = 'noopener noreferrer'
   const command = el('input', 'fx-input')
-  command.setAttribute('aria-label', '私聊绑定指令')
+  command.setAttribute('aria-label', t('私聊绑定指令'))
   command.readOnly = true
   command.onclick = () => command.select()
-  linkRow.append(link, command, el('small', '', '也可以复制指令私发给机器人。5 分钟内有效，请勿转发。'))
+  linkRow.append(link, command, el('small', '', t('也可以复制指令私发给机器人。5 分钟内有效，请勿转发。')))
   account.append(linkRow)
   linkRow.hidden = true
 
-  const agent = section('Codex 专属会话')
-  const open = button('打开会话', '', () => ctx.shell.navigate('agent', { project: data.project, chat: data.chat }))
-  const chat = row(agent, '未启用', '在会话中切换权限。本人私聊可处理审批和提问，也可接收工作流节点的审批请求。', open)
-  const groups = section('授权群组')
-  row(groups, '仅处理本人发言', '把机器人加入群组，用本人账号发送 /flowx' + app.label +
-    '，再在这里授权。群消息只用于工作流，其他成员无法发起操作或确认。', button('刷新', '', () => request('status')))
+  const agent = section(t('Codex 专属会话'))
+  const open = button(t('打开会话'), '', () => ctx.shell.navigate('agent', { project: data.project, chat: data.chat }))
+  const chat = row(agent, t('未启用'), t('在会话中切换权限。本人私聊可处理审批和提问，也可接收工作流节点的审批请求。'), open)
+  const groups = section(t('授权群组'))
+  row(groups, t('仅处理本人发言'), t('把机器人加入群组，用本人账号发送 /flowx') + app.label +
+    t('，再在这里授权。群消息只用于工作流，其他成员无法发起操作或确认。'), button(t('刷新'), '', () => request('status')))
   const list = el('div', 'tg-groups')
   groups.append(list)
-  const workflows = section('工作流')
-  row(workflows, '收发与管理消息', '在画布搜索 Telegram。聊天 ID 留空发给本人，也可填已授权的群组 ID。支持文字、图片和文件，以及编辑、删除和按钮确认。')
-  row(workflows, '消息触发', '设置消息前缀，连到首步骤并开启自动触发。本人私聊的当前审批口令优先处理。其他消息先匹配收取节点，再匹配触发器。')
-  node.append(el('small', 'tg-foot', '主机运行时持续接收消息。更换机器人或断开连接会清除绑定和群组授权，原会话保留在通讯会话历史中。'))
+  const workflows = section(t('工作流'))
+  row(workflows, t('收发与管理消息'), t('在画布搜索 Telegram。聊天 ID 留空发给本人，也可填已授权的群组 ID。支持文字、图片和文件，以及编辑、删除和按钮确认。'))
+  row(workflows, t('消息触发'), t('设置消息前缀，连到首步骤并开启自动触发。本人私聊的当前审批口令优先处理。其他消息先匹配收取节点，再匹配触发器。'))
+  node.append(el('small', 'tg-foot', t('主机运行时持续接收消息。更换机器人或断开连接会清除绑定和群组授权，原会话保留在通讯会话历史中。')))
   pair.disabled = true
   open.hidden = true
 
@@ -93,11 +95,11 @@ function details(ctx, { app, el, button, icon, manage, post, setAgentChat }) {
   function render(next) {
     const previous = data
     data = next
-    profile.label.textContent = data.owner ? data.name + ' · ' + data.owner : '请完成私聊绑定'
-    profile.sub.textContent = data.owner ? '已绑定本人。切换账号请通过管理重新绑定机器人。' : '用本人账号打开 Telegram 并点击 Start（开始）。'
+    profile.label.textContent = data.owner ? data.name + ' · ' + data.owner : t('请完成私聊绑定')
+    profile.sub.textContent = data.owner ? t('已绑定本人。切换账号请通过管理重新绑定机器人。') : t('用本人账号打开 Telegram 并点击 Start（开始）。')
     pair.hidden = !!data.owner
     pair.disabled = false
-    pair.textContent = data.link ? '重新生成' : '生成绑定链接'
+    pair.textContent = data.link ? t('重新生成') : t('生成绑定链接')
     linkRow.hidden = !data.link
     if (data.link !== previous?.link) {
       if (data.link) link.href = data.link
@@ -106,17 +108,17 @@ function details(ctx, { app, el, button, icon, manage, post, setAgentChat }) {
     }
     open.hidden = !data.connected
     setAgentChat(data.connected ? { project: data.project, chat: data.chat } : undefined)
-    chat.label.textContent = data.connected ? '已启用' : data.owner ? '会话暂不可用' : '等待私聊绑定'
+    chat.label.textContent = data.connected ? t('已启用') : data.owner ? t('会话暂不可用') : t('等待私聊绑定')
     const visible = new Set()
     for (const item of [...data.groups, ...(data.candidate ? [data.candidate] : [])]) {
       const action = item === data.candidate ? 'allow' : 'remove'
       visible.add(item.id)
       let entry = rows.get(item.id)
       if (entry?.action === action) continue
-      const control = button(action === 'allow' ? '授权' : '移除', action === 'allow' ? 'fx-btn-primary' : '',
+      const control = button(action === 'allow' ? t('授权') : t('移除'), action === 'allow' ? 'fx-btn-primary' : '',
         () => request(action, { group: item.id }))
       const box = el('div', '')
-      row(box, item.name, '群组 ID · ' + item.id, control)
+      row(box, item.name, t('群组 ID · ') + item.id, control)
       const element = box.firstChild
       if (entry) entry.element.replaceWith(element)
       else list.append(element)
@@ -138,15 +140,15 @@ function details(ctx, { app, el, button, icon, manage, post, setAgentChat }) {
     try {
       const { ok, result } = await post(app, 'settings', { action, binding: data?.binding, ...args }, signal)
       if (signal.aborted) return
-      if (!ok || result.error) throw new Error(result.error?.message || result.error || '请重新检测连接')
+      if (!ok || result.error) throw new Error(result.error?.message || result.error || t('请重新检测连接'))
       render(result)
       status.classList.toggle('error', !!data.warning)
-      status.textContent = data.warning || (data.owner ? '已连接 · 正在接收消息' : '机器人已连接，请绑定本人以启用收发。')
+      status.textContent = data.warning || (data.owner ? t('已连接 · 正在接收消息') : t('机器人已连接，请绑定本人以启用收发。'))
     } catch (error) {
       if (signal.aborted) return
       if (action === 'pair') pair.disabled = false
       status.classList.add('error')
-      status.textContent = error.message || '无法读取设置'
+      status.textContent = error.message || t('无法读取设置')
     } finally {
       if (!signal.aborted) {
         pending = undefined
@@ -155,5 +157,28 @@ function details(ctx, { app, el, button, icon, manage, post, setAgentChat }) {
     }
   }
   request('setup')
-  return { node, dispose() { lifetime.abort(); clearTimeout(timer); node.remove() } }
+  function translate() {
+    head.lastChild.textContent = t('管理')
+    account.previousElementSibling.textContent = t('本人私聊')
+    link.textContent = t('打开 Telegram ↗')
+    command.setAttribute('aria-label', t('私聊绑定指令'))
+    linkRow.lastChild.textContent = t('也可以复制指令私发给机器人。5 分钟内有效，请勿转发。')
+    agent.previousElementSibling.textContent = t('Codex 专属会话')
+    open.textContent = t('打开会话')
+    chat.sub.textContent = t('在会话中切换权限。本人私聊可处理审批和提问，也可接收工作流节点的审批请求。')
+    groups.previousElementSibling.textContent = t('授权群组')
+    groups.querySelector('strong').textContent = t('仅处理本人发言')
+    groups.querySelector('p').textContent = t('把机器人加入群组，用本人账号发送 /flowx') + app.label +
+      t('，再在这里授权。群消息只用于工作流，其他成员无法发起操作或确认。')
+    groups.querySelector('button').textContent = t('刷新')
+    workflows.previousElementSibling.textContent = t('工作流')
+    workflows.firstChild.querySelector('strong').textContent = t('收发与管理消息')
+    workflows.firstChild.querySelector('p').textContent = t('在画布搜索 Telegram。聊天 ID 留空发给本人，也可填已授权的群组 ID。支持文字、图片和文件，以及编辑、删除和按钮确认。')
+    workflows.lastChild.querySelector('strong').textContent = t('消息触发')
+    workflows.lastChild.querySelector('p').textContent = t('设置消息前缀，连到首步骤并开启自动触发。本人私聊的当前审批口令优先处理。其他消息先匹配收取节点，再匹配触发器。')
+    node.querySelector('.tg-foot').textContent = t('主机运行时持续接收消息。更换机器人或断开连接会清除绑定和群组授权，原会话保留在通讯会话历史中。')
+    for (const { element, action } of rows.values()) element.querySelector('button').textContent = action === 'allow' ? t('授权') : t('移除')
+    if (data) render(data)
+  }
+  return { node, translate, dispose() { lifetime.abort(); clearTimeout(timer); node.remove() } }
 }

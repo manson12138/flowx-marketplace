@@ -55,7 +55,7 @@ export function register(ctx: Context, HttpError: HttpErrorType) {
   async function session(grant?: Connection): Promise<Session> {
     const connection = grant ?? await ctx.apps.connection('tmm')
     if (disposed || connection?.method !== 'qr' || (!grant && !ctx.apps.isCurrent('tmm', connection))) {
-      throw new HttpError(409, 'TMM_DISCONNECTED', '请先在 Apps 中连接 TMM')
+      throw new HttpError(409, 'TMM_DISCONNECTED', '请先在应用中心连接 TMM')
     }
     const fields = connection.fields as Login
     const job = active ?? activate(open(HttpError, fields))
@@ -111,7 +111,7 @@ export function register(ctx: Context, HttpError: HttpErrorType) {
     ctx.apps.checkRequest(req)
     const grant = await ctx.apps.connection('tmm')
     if (grant?.method !== 'qr' || !ctx.apps.isCurrent('tmm', grant)) {
-      throw new HttpError(409, 'TMM_DISCONNECTED', '请先在 Apps 中连接 TMM')
+      throw new HttpError(409, 'TMM_DISCONNECTED', '请先在应用中心连接 TMM')
     }
     // The account and storage location are still useful while the SDK is offline.
     const [info, chats] = await Promise.all([

@@ -1,9 +1,10 @@
+import { t } from './client.modules/locale.js'
 export const inject = ['shell']
 
-const themes = [
-  ['assembly', '开箱', '万象归位'],
-  ['world', '世界', '晨昏航线'],
-  ['universe', '宇宙', '引力之环'],
+const themes = () => [
+  ['assembly', t('开箱'), t('万象归位')],
+  ['world', t('世界'), t('晨昏航线')],
+  ['universe', t('宇宙'), t('引力之环')],
 ]
 
 const style = `
@@ -38,15 +39,15 @@ function settings(ctx) {
   const node = document.createElement('div')
   node.className = 'fx-settings'
   node.innerHTML = `<style>${style}</style><div class="fx-settings-inner">
-    <h1>开屏动画</h1>
-    <p>Astra · 选择下次打开 Flowx 时播放的动画。点击画面或按 Esc 可跳过。</p>
+    <h1>${t('开屏动画')}</h1>
+    <p>${t('Astra · 选择下次打开 Flowx 时播放的动画。点击画面或按 Esc 可跳过。')}</p>
     <div class="astra-stage"><canvas aria-hidden="true"></canvas>
-      <button type="button" class="astra-play" aria-label="全屏预览" disabled>
+      <button type="button" class="astra-play" aria-label="${t('全屏预览')}" disabled>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2 14 8 4 14Z"/></svg>
-        <span>全屏预览</span>
+        <span>${t('全屏预览')}</span>
       </button>
     </div>
-    <div class="astra-themes" role="group" aria-label="开屏主题"></div>
+    <div class="astra-themes" role="group" aria-label="${t('开屏主题')}"></div>
     <p role="status"></p>
   </div>`
   const choices = node.querySelector('.astra-themes')
@@ -55,8 +56,8 @@ function settings(ctx) {
   const status = node.querySelector('[role=status]')
   let active, sequence = 0, preview, disposed = false
   const graphics = import('./client.modules/splash.js')
-  const failed = error => { status.textContent = '开屏动画出错：' + error.message }
-  for (const [id, label, title] of themes) {
+  const failed = error => { status.textContent = t('开屏动画出错：') + error.message }
+  for (const [id, label, title] of themes()) {
     const button = document.createElement('button')
     button.className = 'astra-choice'
     button.value = id
@@ -76,13 +77,13 @@ function settings(ctx) {
       const value = id || await ctx.storage.get('splash')
       const { poster } = await graphics
       if (disposed || current !== sequence) return
-      const selected = themes.find(([key]) => key === value)?.[0] ?? 'assembly'
+      const selected = themes().find(([key]) => key === value)?.[0] ?? 'assembly'
       if (selected !== active) poster(stage, selected)
       active = selected
       for (const button of choices.children) button.setAttribute('aria-pressed', button.value === active)
       play.disabled = false
       status.textContent = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        ? '已跟随系统减少动态效果，开屏时将短暂显示静态画面。' : ''
+        ? t('已跟随系统减少动态效果，开屏时将短暂显示静态画面。') : ''
     } catch (error) {
       if (!disposed && current === sequence) failed(error)
     }
@@ -93,7 +94,7 @@ function settings(ctx) {
     if (disposed || preview) return
     const dialog = document.createElement('dialog')
     dialog.className = 'astra-preview'
-    dialog.setAttribute('aria-label', '开屏动画预览，按 Esc 退出')
+    dialog.setAttribute('aria-label', t('开屏动画预览，按 Esc 退出'))
     const controller = new AbortController()
     const close = () => {
       if (controller.signal.aborted) return
@@ -116,11 +117,25 @@ function settings(ctx) {
   }
   const off = ctx.storage.onChange(key => { if (!key || key === 'splash') void sync() })
   void sync()
-  return { node, dispose() { disposed = true; off(); preview?.() } }
+  const offLocale = t.subscribe(() => {
+    node.querySelector('h1').textContent = t('开屏动画')
+    node.querySelector('p').textContent = t('Astra · 选择下次打开 Flowx 时播放的动画。点击画面或按 Esc 可跳过。')
+    play.setAttribute('aria-label', t('全屏预览'))
+    play.querySelector('span').textContent = t('全屏预览')
+    choices.setAttribute('aria-label', t('开屏主题'))
+    themes().forEach(([, label, title], i) => {
+      const strong = choices.children[i].querySelector('strong')
+      strong.firstChild.data = label
+      strong.querySelector('small').textContent = title
+    })
+    if (active) status.textContent = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? t('已跟随系统减少动态效果，开屏时将短暂显示静态画面。') : ''
+  })
+  return { node, dispose() { disposed = true; offLocale(); off(); preview?.() } }
 }
 
 export function apply(ctx) {
-  ctx.shell.registerSettings('astra', '开屏动画',
+  ctx.shell.registerSettings('astra', t.label('开屏动画'),
     'M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10ZM19 2v5m-2.5-2.5h5',
     () => settings(ctx))
 }

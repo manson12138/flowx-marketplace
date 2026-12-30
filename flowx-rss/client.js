@@ -1,12 +1,14 @@
+import { t } from './client.modules/locale.js'
 import { apiRequest, themePalette } from '@flowx/client-modules/ui'
 import { confirmModal } from '@flowx/client-modules/modal'
 
+export { t as translate }
 export const inject = ['slots', 'shell']
 
 function unreadBadge(count) {
   if (!count) return null
   const badge = el('span', count > 99 ? '99+' : String(count), 'rss-badge')
-  badge.title = count + ' 篇未读'
+  badge.title = count + t(' 篇未读')
   badge.setAttribute('role', 'status')
   badge.setAttribute('aria-label', badge.title)
   badge.style.cssText = `
@@ -91,6 +93,7 @@ export function apply(ctx) {
       },
     }
   })
+  ctx.on('locale/change', () => view?.translate())
   ctx.on('invalidate', key => { if (!key) void sync() })
   ctx.effect(() => {
     changes.onmessage = sync
@@ -119,13 +122,13 @@ function page({ sidebar, closeSidebar }, save) {
   const node = el('section', '', 'fx-settings rss-page')
   const side = el('div', '', 'rss-side')
   side.innerHTML = `
-    <form><label for="rss-new">订阅地址</label><input id="rss-new" type="url" required placeholder="https://…/feed.xml">
-      <button class="fx-btn fx-btn-primary">添加订阅</button></form>
+    <form><label for="rss-new">${t('订阅地址')}</label><input id="rss-new" type="url" required placeholder="https://…/feed.xml">
+      <button class="fx-btn fx-btn-primary">${t('添加订阅')}</button></form>
     <div role="alert"></div>
     <button type="button" class="fx-trigger-switch rss-auto" role="switch" aria-checked="true" aria-disabled="false" disabled>
-      每天零点自动刷新<span class="fx-switch-track" aria-hidden="true"></span>
+      ${t('每天零点自动刷新')}<span class="fx-switch-track" aria-hidden="true"></span>
     </button>
-    <div class="fx-side-heading">我的订阅</div><nav></nav>`
+    <div class="fx-side-heading">${t('我的订阅')}</div><nav></nav>`
   sidebar.append(side)
   node.innerHTML = `
     <style>
@@ -161,11 +164,11 @@ function page({ sidebar, closeSidebar }, save) {
       .rss-page [hidden] { display:none }
     </style>
     <div class="fx-settings-inner">
-      <header><h1>全部文章</h1><button class="fx-btn" data-remove hidden>取消订阅</button><button class="fx-btn" data-refresh disabled>刷新订阅</button></header>
+      <header><h1>${t('全部文章')}</h1><button class="fx-btn" data-remove hidden>${t('取消订阅')}</button><button class="fx-btn" data-refresh disabled>${t('刷新订阅')}</button></header>
       <p data-info role="status"></p><div role="alert"></div>
-      <div class="rss-tools"><button class="fx-btn" aria-pressed="false">只看未读</button>
-        <input type="search" aria-label="搜索文章" placeholder="搜索标题或摘要"><button class="fx-btn" data-read disabled>全部标为已读</button></div>
-      <div data-list></div><button class="fx-btn" data-more hidden>显示更多</button>
+      <div class="rss-tools"><button class="fx-btn" aria-pressed="false">${t('只看未读')}</button>
+        <input type="search" aria-label="${t('搜索文章')}" placeholder="${t('搜索标题或摘要')}"><button class="fx-btn" data-read disabled>${t('全部标为已读')}</button></div>
+      <div data-list></div><button class="fx-btn" data-more hidden>${t('显示更多')}</button>
     </div>`
   const get = selector => node.querySelector(selector)
   const automatic = side.querySelector('.rss-auto')
@@ -188,7 +191,7 @@ function page({ sidebar, closeSidebar }, save) {
   function render() {
     const rows = new Map([...nav.children].map(row => [row.dataset.id, row]))
     const buttons = []
-    for (const feed of [{ id: '', title: '全部文章', items: feeds.flatMap(f => f.items) }, ...feeds]) {
+    for (const feed of [{ id: '', title: t('全部文章'), items: feeds.flatMap(f => f.items) }, ...feeds]) {
       let button = rows.get(feed.id)
       if (!button) {
         button = el('button', '', 'fx-side-row')
@@ -205,18 +208,18 @@ function page({ sidebar, closeSidebar }, save) {
     }
     reconcile(nav, buttons)
     const sources = feeds.filter(feed => !selected || feed.id === selected)
-    get('h1').textContent = selected ? sources[0]?.title || '订阅' : '全部文章'
+    get('h1').textContent = selected ? sources[0]?.title || t('订阅') : t('全部文章')
     get('[data-remove]').hidden = !selected
-    get('[role=alert]').textContent = sources.filter(f => f.error).map(f => f.title + ' 刷新失败，保留上次结果。' + f.error).join(' · ')
+    get('[role=alert]').textContent = sources.filter(f => f.error).map(f => f.title + t(' 刷新失败，保留上次结果。') + f.error).join(' · ')
     const text = search.value.trim().toLowerCase()
     const items = sources.flatMap(f => f.items)
     visible = items.filter(item => (!item.read || unread.getAttribute('aria-pressed') === 'false') &&
       (item.title + ' ' + item.summary).toLowerCase().includes(text)).sort((a,b) => b.publishedAt.localeCompare(a.publishedAt))
-    get('[data-info]').textContent = sources.length + ' 个来源 · ' + visible.length + ' 篇文章 · ' +
-      visible.filter(item => !item.read).length + ' 篇未读'
+    get('[data-info]').textContent = sources.length + t(' 个来源 · ') + visible.length + t(' 篇文章 · ') +
+      visible.filter(item => !item.read).length + t(' 篇未读')
     const articles = new Map([...list.children].map(row => [row.dataset.id, row]))
     const next = []
-    if (!visible.length) next.push(el('p', feeds.length ? '没有符合条件的文章' : '在侧栏粘贴 RSS 或 Atom 地址，开始阅读。', 'rss-empty'))
+    if (!visible.length) next.push(el('p', feeds.length ? t('没有符合条件的文章') : t('在侧栏粘贴 RSS 或 Atom 地址，开始阅读。'), 'rss-empty'))
     for (const item of visible.slice(0, limit)) {
       let article = articles.get(item.id)
       if (!article || article.querySelector('h2 a')?.getAttribute('href') !== (item.url || undefined)) {
@@ -239,8 +242,8 @@ function page({ sidebar, closeSidebar }, save) {
       const [source, author, date, action] = meta.children
       source.textContent = item.source
       author.textContent = item.author
-      date.textContent = item.publishedAt && new Date(item.publishedAt).toLocaleString('zh-CN')
-      action.textContent = item.read ? '标为未读' : '标为已读'
+      date.textContent = item.publishedAt && new Date(item.publishedAt).toLocaleString(t.tag)
+      action.textContent = item.read ? t('标为未读') : t('标为已读')
       action.onclick = () => mark([item.id], !item.read)
       heading.firstChild.textContent = item.title
       if (item.url) heading.firstChild.onclick = () => { if (!item.read) void mark([item.id], true) }
@@ -279,13 +282,13 @@ function page({ sidebar, closeSidebar }, save) {
   async function update(path, body, method) {
     if (busy) return
     setBusy(true)
-    if (path === 'refresh') get('[data-refresh]').textContent = '正在刷新'
+    if (path === 'refresh') get('[data-refresh]').textContent = t('正在刷新')
     side.querySelector('[role=alert]').textContent = ''
     try {
       await save(path, body, method)
     } finally {
       setBusy(false)
-      get('[data-refresh]').textContent = '刷新订阅'
+      get('[data-refresh]').textContent = t('刷新订阅')
     }
   }
   automatic.onclick = () => update('settings', { autoRefresh: automatic.getAttribute('aria-checked') !== 'true' })
@@ -294,7 +297,7 @@ function page({ sidebar, closeSidebar }, save) {
   get('[data-remove]').onclick = async () => {
     if (busy) return
     const id = selected
-    if (await confirmModal(node, { title: '取消订阅', message: '移除这个订阅源及其文章？', action: '确认移除', danger: true })) {
+    if (await confirmModal(node, { title: t('取消订阅'), message: t('移除这个订阅源及其文章？'), action: t('确认移除'), danger: true })) {
       void update('feeds/' + id, undefined, 'DELETE')
     }
   }
@@ -305,6 +308,24 @@ function page({ sidebar, closeSidebar }, save) {
   search.oninput = () => { limit = 30; render() }
   return {
     node, receive,
+    translate() {
+      const top = node.scrollTop
+      const sideTop = nav.scrollTop
+      side.querySelector('label').textContent = t('订阅地址')
+      side.querySelector('form button').textContent = t('添加订阅')
+      automatic.firstChild.data = t('每天零点自动刷新')
+      side.querySelector('.fx-side-heading').textContent = t('我的订阅')
+      search.setAttribute('aria-label', t('搜索文章'))
+      search.placeholder = t('搜索标题或摘要')
+      unread.textContent = t('只看未读')
+      get('[data-remove]').textContent = t('取消订阅')
+      get('[data-refresh]').textContent = t('刷新订阅')
+      get('[data-read]').textContent = t('全部标为已读')
+      get('[data-more]').textContent = t('显示更多')
+      render()
+      nav.scrollTop = sideTop
+      node.scrollTop = top
+    },
     error(error) { side.querySelector('[role=alert]').textContent = error.message },
     dispose() { side.remove() },
   }

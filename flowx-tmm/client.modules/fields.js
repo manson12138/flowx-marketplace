@@ -1,3 +1,4 @@
+import { t } from './locale.js'
 import { apiRequest, h } from '@flowx/client-modules/ui'
 import { dropdown } from '@flowx/client-modules/dropdown'
 export const nodeView = {
@@ -6,7 +7,7 @@ export const nodeView = {
     const config = node.config || {}
     const chat = node.fieldLabels?.chatId?.label !== config.chatId && node.fieldLabels?.chatId?.label
     const content = node.type === 'tmm.card' ? config.title : node.type === 'tmm.receive'
-      ? (config.replyTo ? '等待关联回复' : config.filter || '等待新消息') : config.messageType === 'image' ? '图片' : config.text
+      ? (config.replyTo ? t('等待关联回复') : config.filter || t('等待新消息')) : config.messageType === 'image' ? t('图片') : config.text
     return [chat, content].filter(Boolean).join(' · ')
   },
   field({ node, key, property, value, field, changed, picker, upstream }) {
@@ -18,7 +19,7 @@ export const nodeView = {
   optionValues({ node, key, upstream }) {
     if (key !== 'sender' || !node.config?.replyTo) return
     const source = upstream().find(({ node: from }) => '{{' + from.id + '}}' === node.config.replyTo.message)
-    if (!source?.node.config?.chatId) throw new Error('请先在关联节点选择会话')
+    if (!source?.node.config?.chatId) throw new Error(t('请先在关联节点选择会话'))
     return { chatId: source.node.config.chatId }
   },
   resetFields({ node, key, value, previous }) {
@@ -34,13 +35,13 @@ function actionFields(value, changed) {
   const data = h('input', { type: 'hidden', 'data-config-key': 'actions', 'data-config-kind': 'smart' })
   const rows = h('div', { class: 'fx-output-rows' })
   const error = h('div', { class: 'fx-field-error' })
-  const add = h('button', { type: 'button', class: 'fx-btn fx-btn-sm', text: '＋ 添加按钮', onclick() {
+  const add = h('button', { type: 'button', class: 'fx-btn fx-btn-sm', text: t('＋ 添加按钮'), onclick() {
     // Replacing a removed button must not silently relink a downstream wait.
     const labels = new Set(values().map(item => item.label))
     let n = 1
-    while (labels.has('按钮 ' + n)) n++
+    while (labels.has(t('按钮 ') + n)) n++
     const id = 'a' + Array.from(crypto.getRandomValues(new Uint8Array(8)), v => v.toString(16).padStart(2, '0')).join('')
-    const label = append({ id, label: '按钮 ' + n })
+    const label = append({ id, label: t('按钮 ') + n })
     save()
     label.select()
   } })
@@ -49,7 +50,7 @@ function actionFields(value, changed) {
   }
   function validate(items) {
     add.disabled = items.length >= 4
-    error.textContent = items.some(a => !a.label.trim()) ? '请填写按钮文字' : ''
+    error.textContent = items.some(a => !a.label.trim()) ? t('请填写按钮文字') : ''
   }
   function save(event) {
     const items = values()
@@ -60,9 +61,9 @@ function actionFields(value, changed) {
   }
   function append(item) {
     const attrs = { class: 'fx-input', oninput: save, onchange: save }
-    const label = h('input', { ...attrs, 'aria-label': '按钮文字', placeholder: '按钮文字', maxlength: 20, value: item.label })
+    const label = h('input', { ...attrs, 'aria-label': t('按钮文字'), placeholder: t('按钮文字'), maxlength: 20, value: item.label })
     rows.append(h('div', { class: 'fx-field-row', 'data-tmm-button': item.id }, label,
-      h('button', { type: 'button', class: 'fx-mini', text: '移除', onclick() { label.parentElement.remove(); save() } })))
+      h('button', { type: 'button', class: 'fx-mini', text: t('移除'), onclick() { label.parentElement.remove(); save() } })))
     return label
   }
   if (Array.isArray(value)) for (const item of value) append(item || {})
@@ -71,7 +72,7 @@ function actionFields(value, changed) {
 }
 
 function replyField(upstream, value) {
-  const options = [['', '不关联，等待新消息']]
+  const options = [['', t('不关联，等待新消息')]]
   const names = new Map()
   for (const { node, title } of upstream) {
     if (!['tmm.send', 'tmm.card'].includes(node.type)) continue
@@ -84,14 +85,14 @@ function replyField(upstream, value) {
     const name = captionText + (n > 1 ? ' (' + n + ')' : '') + ' · '
     const message = '{{' + node.id + '}}'
     const actions = node.type === 'tmm.card' ? node.config?.actions : undefined
-    options.push([JSON.stringify({ message }), name + (actions?.length ? '任意按钮' : '引用回复')])
+    options.push([JSON.stringify({ message }), name + (actions?.length ? t('任意按钮') : t('引用回复'))])
     if (Array.isArray(actions)) for (const item of actions) {
       if (item?.id) options.push([JSON.stringify({ message, action: item.id }), name + item.label])
     }
   }
   const selected = value ? JSON.stringify({ message: value.message, action: value.action }) : ''
-  if (selected && !options.some(([id]) => id === selected)) options.push([selected, '关联已失效，请重新选择', true])
-  const control = dropdown({ label: '关联发送', options, value: selected })
+  if (selected && !options.some(([id]) => id === selected)) options.push([selected, t('关联已失效，请重新选择'), true])
+  const control = dropdown({ label: t('关联发送'), options, value: selected })
   control.dataset.configKey = 'replyTo'
   control.dataset.configKind = 'smart'
   return control
@@ -109,19 +110,19 @@ function memberField(node, value, field, changed, picker) {
   }
   function render() {
     rows.replaceChildren(...Array.from(selected, id => h('div', { class: 'fx-field-row' },
-      h('span', { text: labels.get(id) || '已选择的成员' }),
-      h('button', { type: 'button', class: 'fx-mini', text: '移除', onclick() { selected.delete(id); save() } }))))
+      h('span', { text: labels.get(id) || t('已选择的成员') }),
+      h('button', { type: 'button', class: 'fx-mini', text: t('移除'), onclick() { selected.delete(id); save() } }))))
   }
   async function load() {
-    if (!node.config?.chatId) throw new Error('请先选择会话')
+    if (!node.config?.chatId) throw new Error(t('请先选择会话'))
     const page = await apiRequest('/apps/tmm/options', { method: 'POST', headers: { 'x-flowx-apps': '1' },
       body: { field: 'members', chatId: node.config.chatId } })
     for (const item of page.items) labels.set(item.value, item.label)
     render()
     return { items: page.items.filter(item => !selected.has(item.value)) }
   }
-  const add = h('button', { type: 'button', class: 'fx-btn fx-btn-sm', text: '＋ 选择成员', onclick() {
-    picker(field, add, '搜索成员', load, item => { selected.add(item.value); save() }, false, true)
+  const add = h('button', { type: 'button', class: 'fx-btn fx-btn-sm', text: t('＋ 选择成员'), onclick() {
+    picker(field, add, t('搜索成员'), load, item => { selected.add(item.value); save() }, false, true)
   } })
   render()
   if (selected.size) void load().catch(() => {})

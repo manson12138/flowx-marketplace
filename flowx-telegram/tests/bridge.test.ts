@@ -67,7 +67,7 @@ async function fixture(t: TestContext, multiple = false) {
   async function start(dataDir?: string) {
     const h = await startExampleHost({ dataDir, workflowDir: dir,
       externalPluginDirs: [join(import.meta.dirname, '..')],
-      enabledPlugins: [...BASE_ENABLED, 'flowx-apps', 'flowx-agent', 'flowx-node-agent', 'flowx-telegram'] })
+      enabledPlugins: [...BASE_ENABLED, 'flowx-apps', 'flowx-agent', 'flowx-telegram'] })
     provider = h.host.ctx.plugin({ name: 'test-provider', inject: ['agents'], apply(ctx) {
       ctx.agents.register({ id: 'codex', name: 'test', defaultChatMode: 'auto',
         modes: [{ id: 'ask', name: '由我批准', policy: 'ask' }, { id: 'auto', name: '帮我批准', policy: 'auto' }],
