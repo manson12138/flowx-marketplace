@@ -1,6 +1,6 @@
 {
   "name": "workshop",
-  "version": "1.9.0-alpha.25",
+  "version": "1.9.0-alpha.30",
   "description": "把需求文档、Figma 设计稿和研发任务串成工作流。支持 Docmost、UI Spec 生成、Codex 会话、运行监控和断点续跑。",
   "entry": "./index.mjs",
   "client": "./client.js",
@@ -82,6 +82,7 @@
       "GET /api/workshop/design/read",
       "GET /api/workshop/design/detail",
       "GET /api/workshop/design/slice",
+      "POST /api/workshop/manual/target",
       "POST /api/workshop/manual/slice",
       "GET /api/workshop/design/inventory",
       "GET /api/workshop/design/export",

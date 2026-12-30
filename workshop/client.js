@@ -9429,8 +9429,31 @@ function RefreshStatus({ state, created }) {
   );
 }
 
+// client.modules/build-option.js
+import { createElement as h4 } from "react";
+function BuildOption({ checked, change, disabled, launch = false }) {
+  return h4(
+    "div",
+    { style: { display: "grid", gap: 4, minWidth: 0 } },
+    h4(
+      "label",
+      { style: { display: "flex", alignItems: "center", gap: 8, cursor: disabled ? "default" : "pointer" } },
+      h4("input", {
+        type: "checkbox",
+        checked,
+        disabled,
+        onChange: (e) => change(e.target.checked),
+        style: { width: 16, height: 16, minHeight: 0, margin: 0, padding: 0, flex: "none", accentColor: "var(--accent)" }
+      }),
+      "\u6784\u5EFA\u4E0E\u6D4B\u8BD5",
+      launch && h4("small", null, "\u4EC5\u7528\u4E8E\u300C\u521B\u5EFA\u5E76\u8FD0\u884C\u300D")
+    ),
+    h4("small", { style: { lineHeight: 1.55 } }, "\u9ED8\u8BA4\u53EA\u505A\u9759\u6001\u6821\u9A8C\uFF0C\u4ECD\u7F16\u5199\u5355\u5143\u6D4B\u8BD5\u3001\u7528\u8F7B\u91CF\u811A\u672C\u9A8C\u8BC1\u903B\u8F91\u3002\u52FE\u9009\u540E\u989D\u5916\u6784\u5EFA\u5DE5\u7A0B\u5E76\u8FD0\u884C\u6D4B\u8BD5\uFF0C\u8017\u65F6\u8F83\u957F\u3002")
+  );
+}
+
 // client.modules/new-requirement.js
-import { createElement as h4, useEffect as useEffect3, useRef as useRef3, useState as useState3 } from "react";
+import { createElement as h5, useEffect as useEffect3, useRef as useRef3, useState as useState3 } from "react";
 var css2 = `
 .lb dialog.ws-launch[open]{display:flex;flex-direction:column;max-height:min(92vh,950px);overflow:hidden;padding:0;margin-block-start:max(4vh,calc((100vh - 950px)/2))}
 .lb .ws-launch form{display:flex;flex-direction:column;min-height:0}
@@ -9455,9 +9478,9 @@ var css2 = `
 .lb .ws-launch .ws-auto{background:var(--soft);padding:9px 22px;flex:none;display:block;max-height:15vh;overflow:auto}
 @media(max-width:530px){.lb .ws-launch .ws-pair{grid-template-columns:minmax(0,1fr)}}
 `;
-var field = (title, control) => h4("label", null, title, control);
-var option = (value, label) => h4("option", { key: value, value }, label);
-var row = (...children) => h4("div", { className: "ws-bar" }, ...children);
+var field = (title, control) => h5("label", null, title, control);
+var option = (value, label) => h5("option", { key: value, value }, label);
+var row = (...children) => h5("div", { className: "ws-bar" }, ...children);
 function Picker({ value, change, busy }) {
   const [search2, edit] = useState3("");
   const [page, set] = useState3({ items: [] });
@@ -9485,11 +9508,11 @@ function Picker({ value, change, busy }) {
       seq.current++;
     };
   }, []);
-  return h4(
+  return h5(
     "div",
     { className: "ws-choice" },
     row(
-      h4("input", {
+      h5("input", {
         type: "search",
         "aria-label": "\u6309\u4F1A\u8BDD\u6807\u9898\u641C\u7D22",
         placeholder: "\u6309\u4F1A\u8BDD\u6807\u9898\u641C\u7D22",
@@ -9506,15 +9529,15 @@ function Picker({ value, change, busy }) {
       }),
       button(loading ? "\u8BFB\u53D6\u4E2D\u2026" : "\u641C\u7D22", () => load(), "", { disabled: busy || loading })
     ),
-    h4(
+    h5(
       "select",
       { "aria-label": "\u9009\u62E9\u5DF2\u6709\u4F1A\u8BDD", value, disabled: busy || loading, onChange: (e) => change(e.target.value) },
       option("", "\u9009\u62E9\u5DF2\u6709\u4F1A\u8BDD"),
       page.items.map((t) => option(t.value, t.label + " \xB7 " + t.value.slice(-8)))
     ),
-    value && h4("small", null, page.items.find((t) => t.value === value)?.description),
+    value && h5("small", null, page.items.find((t) => t.value === value)?.description),
     page.next && button("\u52A0\u8F7D\u66F4\u591A", () => load(page.next), "lb-quiet", { disabled: busy || loading }),
-    page.warning && h4("small", null, page.warning)
+    page.warning && h5("small", null, page.warning)
   );
 }
 function NewRequirement({ project, projects, close, busy, error, submit }) {
@@ -9525,6 +9548,7 @@ function NewRequirement({ project, projects, close, busy, error, submit }) {
   const [options, setOptions] = useState3(null), [failure, fail] = useState3("");
   const [workflow, choose] = useState3(""), [mode, execution] = useState3("confirm");
   const [manual, sessionMode] = useState3(false), [threadId, session] = useState3("");
+  const [verify, setVerify] = useState3(false);
   const [working, setWorking] = useState3("");
   useEffect3(() => {
     let alive = true;
@@ -9577,7 +9601,7 @@ function NewRequirement({ project, projects, close, busy, error, submit }) {
       project: selected,
       title: title.trim(),
       source: markdown ? { kind: "markdown", text: text4 } : { kind: "url", url: url.trim() },
-      ...run ? { run: { id: flow3.id, revision: flow3.revision, edit: info.edit, mode, threadId: manual ? threadId : null } } : {}
+      ...run ? { run: { id: flow3.id, revision: flow3.revision, edit: info.edit, mode, verify, threadId: manual ? threadId : null } } : {}
     };
     const signature = JSON.stringify(data);
     if (last.current?.signature !== signature) last.current = { signature, id: crypto.randomUUID() };
@@ -9585,21 +9609,21 @@ function NewRequirement({ project, projects, close, busy, error, submit }) {
     setWorking(run ? "run" : "save");
     submit({ ...data, requestId: last.current.id });
   }
-  return h4(
+  return h5(
     "dialog",
     { ref: dialog, className: "ws-launch", "aria-label": "\u65B0\u5EFA\u9700\u6C42", onCancel: (e) => {
       e.preventDefault();
       if (!busy) close();
     } },
-    h4("style", null, css2),
-    h4(
+    h5("style", null, css2),
+    h5(
       "form",
       { onSubmit: (e) => e.preventDefault() },
-      h4("div", { className: "ws-head ws-bar" }, h4("h2", { className: "lb-grow", tabIndex: -1 }, "\u65B0\u5EFA\u9700\u6C42"), button("\u5173\u95ED", close, "lb-quiet", { disabled: busy })),
-      h4(
+      h5("div", { className: "ws-head ws-bar" }, h5("h2", { className: "lb-grow", tabIndex: -1 }, "\u65B0\u5EFA\u9700\u6C42"), button("\u5173\u95ED", close, "lb-quiet", { disabled: busy })),
+      h5(
         "div",
         { className: "ws-fields" },
-        field("\u9879\u76EE", h4(
+        field("\u9879\u76EE", h5(
           "select",
           { value: selected, disabled, "aria-label": "\u9879\u76EE", onChange: (e) => {
             select(e.target.value);
@@ -9607,40 +9631,41 @@ function NewRequirement({ project, projects, close, busy, error, submit }) {
           } },
           (options?.projects || projects).map((p) => option(p.id, p.name))
         )),
-        field("\u9700\u6C42\u6807\u9898", h4("input", { value: title, disabled, maxLength: 120, placeholder: "\u4F8B\u5982 \xB7 \u4F1A\u8BDD\u5217\u8868\u6539\u7248", onChange: (e) => setTitle(e.target.value) })),
-        h4(
+        field("\u9700\u6C42\u6807\u9898", h5("input", { value: title, disabled, maxLength: 120, placeholder: "\u4F8B\u5982 \xB7 \u4F1A\u8BDD\u5217\u8868\u6539\u7248", onChange: (e) => setTitle(e.target.value) })),
+        h5(
           "div",
           { className: "ws-choice" },
           row(
-            h4("label", { className: "lb-grow", htmlFor: "ws-input" }, markdown ? "\u9700\u6C42\u6B63\u6587" : "\u9700\u6C42\u6587\u6863\u94FE\u63A5"),
+            h5("label", { className: "lb-grow", htmlFor: "ws-input" }, markdown ? "\u9700\u6C42\u6B63\u6587" : "\u9700\u6C42\u6587\u6863\u94FE\u63A5"),
             button(markdown ? "\u4F7F\u7528\u94FE\u63A5" : "\u7C98\u8D34\u6B63\u6587", () => changeSource(!markdown), "lb-quiet", { disabled }),
             button("\u5BFC\u5165 Markdown", () => file.current.click(), "lb-quiet lb-accent", { disabled }),
-            h4("input", { hidden: true, type: "file", ref: file, accept: ".md,.markdown,.txt", onChange: read2 })
+            h5("input", { hidden: true, type: "file", ref: file, accept: ".md,.markdown,.txt", onChange: read2 })
           ),
-          markdown ? h4("textarea", { id: "ws-input", value: text4, disabled, placeholder: "\u7C98\u8D34 Markdown \u6216\u7EAF\u6587\u672C\uFF0C\u4FDD\u7559 Figma \u8282\u70B9\u94FE\u63A5", onChange: (e) => setText(e.target.value) }) : h4("input", { id: "ws-input", type: "url", placeholder: "\u7C98\u8D34 Docmost \u9875\u9762\u94FE\u63A5", value: url, disabled, onChange: (e) => setUrl(e.target.value) })
+          markdown ? h5("textarea", { id: "ws-input", value: text4, disabled, placeholder: "\u7C98\u8D34 Markdown \u6216\u7EAF\u6587\u672C\uFF0C\u4FDD\u7559 Figma \u8282\u70B9\u94FE\u63A5", onChange: (e) => setText(e.target.value) }) : h5("input", { id: "ws-input", type: "url", placeholder: "\u7C98\u8D34 Docmost \u9875\u9762\u94FE\u63A5", value: url, disabled, onChange: (e) => setUrl(e.target.value) })
         ),
-        h4("p", { className: "ws-explain" }, h4("strong", null, "\u4EC5\u521B\u5EFA\u9700\u6C42"), " \u4F1A\u4FDD\u5B58\u6B63\u6587\uFF0C\u91C7\u96C6 Figma \u8BBE\u8BA1\u7A3F\u548C\u5207\u56FE\uFF0C\u4E0D\u8C03\u7528 Codex\u3002"),
-        h4(
+        h5("p", { className: "ws-explain" }, h5("strong", null, "\u4EC5\u521B\u5EFA\u9700\u6C42"), " \u4F1A\u4FDD\u5B58\u6B63\u6587\uFF0C\u91C7\u96C6 Figma \u8BBE\u8BA1\u7A3F\u548C\u5207\u56FE\uFF0C\u4E0D\u8C03\u7528 Codex\u3002"),
+        h5(BuildOption, { checked: verify, change: setVerify, disabled: disabled || !flow3, launch: true }),
+        h5(
           "details",
           { className: "ws-options" },
-          h4("summary", null, "\u8FD0\u884C\u8BBE\u7F6E", h4("small", null, "\u4EC5\u7528\u4E8E\u300C\u521B\u5EFA\u5E76\u8FD0\u884C\u300D")),
-          h4(
+          h5("summary", null, "\u8FD0\u884C\u8BBE\u7F6E", h5("small", null, "\u4EC5\u7528\u4E8E\u300C\u521B\u5EFA\u5E76\u8FD0\u884C\u300D")),
+          h5(
             "div",
             { className: "ws-choice" },
-            h4(
+            h5(
               "div",
               { className: "ws-pair" },
-              field("Flowx \u5DE5\u4F5C\u6D41", h4("select", { value: workflow, disabled: disabled || !flow3 || options?.flows.length === 1, onChange: (e) => {
+              field("Flowx \u5DE5\u4F5C\u6D41", h5("select", { value: workflow, disabled: disabled || !flow3 || options?.flows.length === 1, onChange: (e) => {
                 choose(e.target.value);
                 execution(options.flows.find((f) => f.id === e.target.value).mode);
               } }, flow3 ? options.flows.map((f) => option(f.id, f.title)) : option("", options ? "\u6682\u65E0\u517C\u5BB9\u5DE5\u4F5C\u6D41" : "\u6B63\u5728\u8BFB\u53D6\u2026"))),
-              field("\u6267\u884C\u6A21\u5F0F", h4("select", { value: mode, disabled, onChange: (e) => execution(e.target.value) }, option("confirm", "\u5148\u786E\u8BA4\u7814\u53D1\u8BA1\u5212"), option("auto", "\u81EA\u52A8\u5B9E\u65BD")))
+              field("\u6267\u884C\u6A21\u5F0F", h5("select", { value: mode, disabled, onChange: (e) => execution(e.target.value) }, option("confirm", "\u5148\u786E\u8BA4\u7814\u53D1\u8BA1\u5212"), option("auto", "\u81EA\u52A8\u5B9E\u65BD")))
             ),
-            h4("small", null, "\u5DE5\u4F5C\u6D41\u51B3\u5B9A\u4F9D\u6B21\u6267\u884C\u54EA\u4E9B\u8282\u70B9\u3002\u300C\u5148\u786E\u8BA4\u7814\u53D1\u8BA1\u5212\u300D\u4F1A\u5728\u5199\u5165\u4EE3\u7801\u524D\u6682\u505C\uFF0C\u7B49\u4F60\u5BA1\u6838\u3002"),
-            h4(
+            h5("small", null, "\u5DE5\u4F5C\u6D41\u51B3\u5B9A\u4F9D\u6B21\u6267\u884C\u54EA\u4E9B\u8282\u70B9\u3002\u300C\u5148\u786E\u8BA4\u7814\u53D1\u8BA1\u5212\u300D\u4F1A\u5728\u5199\u5165\u4EE3\u7801\u524D\u6682\u505C\uFF0C\u7B49\u4F60\u5BA1\u6838\u3002"),
+            h5(
               "div",
               { className: "ws-choice" },
-              field("Codex \u4F1A\u8BDD", h4(
+              field("Codex \u4F1A\u8BDD", h5(
                 "select",
                 { value: manual ? "manual" : "auto", disabled, onChange: (e) => {
                   sessionMode(e.target.value === "manual");
@@ -9649,14 +9674,14 @@ function NewRequirement({ project, projects, close, busy, error, submit }) {
                 option("auto", "\u81EA\u52A8\u521B\u5EFA\u72EC\u7ACB\u4F1A\u8BDD"),
                 option("manual", "\u6307\u5B9A\u5DF2\u6709\u4F1A\u8BDD")
               )),
-              manual ? h4(Picker, { key: selected, value: threadId, change: session, busy: disabled }) : h4("small", null, "\u6309\u9700\u6C42\u6807\u9898\u547D\u540D\uFF0C\u9996\u6B21\u53D1\u9001\u6D88\u606F\u540E\u53EF\u5728 Codex \u4F1A\u8BDD\u5217\u8868\u4E2D\u67E5\u770B\u3002\u540C\u4E00\u9700\u6C42\u518D\u6B21\u8FD0\u884C\u65F6\u6CBF\u7528\u72EC\u7ACB\u4F1A\u8BDD\u3002")
+              manual ? h5(Picker, { key: selected, value: threadId, change: session, busy: disabled }) : h5("small", null, "\u6309\u9700\u6C42\u6807\u9898\u547D\u540D\uFF0C\u9996\u6B21\u53D1\u9001\u6D88\u606F\u540E\u53EF\u5728 Codex \u4F1A\u8BDD\u5217\u8868\u4E2D\u67E5\u770B\u3002\u540C\u4E00\u9700\u6C42\u518D\u6B21\u8FD0\u884C\u65F6\u6CBF\u7528\u72EC\u7ACB\u4F1A\u8BDD\u3002")
             )
           )
         ),
-        (failure || error) && h4("div", { className: "lb-error", role: "alert" }, failure || error)
+        (failure || error) && h5("div", { className: "lb-error", role: "alert" }, failure || error)
       ),
-      options && h4("small", { className: "ws-auto" }, !info?.cwd ? "\u9879\u76EE\u672A\u7ED1\u5B9A\u5DE5\u7A0B\uFF0C\u4ECD\u53EF\u4EC5\u521B\u5EFA\u9700\u6C42\u3002" : !flow3 ? "\u6CA1\u6709\u517C\u5BB9\u7684\u5DE5\u4F5C\u6D41\uFF0C\u4ECD\u53EF\u4EC5\u521B\u5EFA\u9700\u6C42\u3002" : manual && !threadId ? "\u8BF7\u5728\u8FD0\u884C\u8BBE\u7F6E\u4E2D\u9009\u62E9 Codex \u4F1A\u8BDD\uFF0C\u6216\u4EC5\u521B\u5EFA\u9700\u6C42\u3002" : "\u521B\u5EFA\u5E76\u8FD0\u884C \xB7 " + (manual ? "\u6307\u5B9A\u4F1A\u8BDD" : "\u72EC\u7ACB\u4F1A\u8BDD") + " \xB7 " + (mode === "auto" ? "\u81EA\u52A8\u5B9E\u65BD\uFF0C\u4F1A\u76F4\u63A5\u4FEE\u6539\u5DE5\u7A0B" : "\u786E\u8BA4\u8BA1\u5212\u540E\u5199\u5165\u5DE5\u7A0B") + " \xB7 " + info.cwd),
-      h4(
+      options && h5("small", { className: "ws-auto" }, !info?.cwd ? "\u9879\u76EE\u672A\u7ED1\u5B9A\u5DE5\u7A0B\uFF0C\u4ECD\u53EF\u4EC5\u521B\u5EFA\u9700\u6C42\u3002" : !flow3 ? "\u6CA1\u6709\u517C\u5BB9\u7684\u5DE5\u4F5C\u6D41\uFF0C\u4ECD\u53EF\u4EC5\u521B\u5EFA\u9700\u6C42\u3002" : manual && !threadId ? "\u8BF7\u5728\u8FD0\u884C\u8BBE\u7F6E\u4E2D\u9009\u62E9 Codex \u4F1A\u8BDD\uFF0C\u6216\u4EC5\u521B\u5EFA\u9700\u6C42\u3002" : "\u521B\u5EFA\u5E76\u8FD0\u884C \xB7 " + (manual ? "\u6307\u5B9A\u4F1A\u8BDD" : "\u72EC\u7ACB\u4F1A\u8BDD") + " \xB7 " + (mode === "auto" ? "\u81EA\u52A8\u5B9E\u65BD\uFF0C\u4F1A\u76F4\u63A5\u4FEE\u6539\u5DE5\u7A0B" : "\u786E\u8BA4\u8BA1\u5212\u540E\u5199\u5165\u5DE5\u7A0B") + " \xB7 " + info.cwd),
+      h5(
         "div",
         { className: "ws-foot ws-bar" },
         button(busy && working === "save" ? "\u521B\u5EFA\u4E2D\u2026" : "\u4EC5\u521B\u5EFA\u9700\u6C42", () => send2(false), "", { disabled: !ready }),
@@ -9667,14 +9692,17 @@ function NewRequirement({ project, projects, close, busy, error, submit }) {
 }
 
 // client.modules/manual.js
-import { createElement as h5, useState as useState4, useEffect as useEffect4, useRef as useRef4 } from "react";
+import { createElement as h6, useState as useState4, useEffect as useEffect4, useRef as useRef4 } from "react";
 function Manual({ doc, post: post2, action: action2, busy }) {
   const { project, id, revision } = doc;
   const [data, setData] = useState4(null);
   const [error, fail] = useState4("");
   const [query, search2] = useState4("");
+  const [verify, setVerify] = useState4(false);
   const [notes, edit] = useState4("");
   const [threadId, choose] = useState4("");
+  const [mode, setMode] = useState4("session");
+  const [preview, setPreview] = useState4(null);
   const [confirm, setConfirm] = useState4(false);
   const [page, setPage] = useState4({ items: [] });
   const [loading, setLoading] = useState4(false);
@@ -9696,6 +9724,11 @@ function Manual({ doc, post: post2, action: action2, busy }) {
   }
   useEffect4(() => {
     let active3 = true;
+    setData(null);
+    fail("");
+    choose("");
+    setMode("session");
+    setVerify(false);
     post2("manual/context", { project, id, revision }).then((result) => {
       if (active3) setData(result);
     }).catch((e) => {
@@ -9707,19 +9740,33 @@ function Manual({ doc, post: post2, action: action2, busy }) {
       seq.current++;
     };
   }, [project, id, revision, doc.edit]);
+  const selection = JSON.stringify([project, id, revision, threadId, mode, data?.token]);
+  useEffect4(() => {
+    let active3 = true;
+    setPreview(null);
+    if (threadId && data) post2("manual/target", { project, id, revision, threadId, mode }).then((value) => {
+      if (active3) setPreview({ ...value, selection });
+    }).catch((e) => {
+      if (active3) setPreview({ error: e.message, selection });
+    });
+    return () => {
+      active3 = false;
+    };
+  }, [selection]);
+  const target = preview?.selection === selection ? preview : null;
   const hasDesign = data?.batches.some((b) => b.count);
-  const disabled = busy || loading || !threadId || !data?.project || !hasDesign || !page.items.some((t) => t.value === threadId);
-  const row5 = (...c) => h5("div", { className: "lb-row lb-wrap" }, ...c);
-  return h5(
+  const disabled = busy || loading || !threadId || !target?.proof || !hasDesign || !page.items.some((t) => t.value === threadId);
+  const row5 = (...c) => h6("div", { className: "lb-row lb-wrap" }, ...c);
+  return h6(
     "div",
     { className: "lb-stack", style: { maxWidth: 820 } },
-    h5(
+    h6(
       "section",
       { className: "lb-panel lb-stack", style: { minWidth: 0 } },
-      h5("h3", null, "\u4EA4\u7ED9 Codex \u6267\u884C"),
-      error ? h5("p", { className: "lb-error" }, error) : data ? h5("small", null, "\u9700\u6C42 r" + revision + " \xB7 " + (hasDesign ? data.batches.filter((b) => b.count).map((b) => "\u8BBE\u8BA1 v" + b.version + "\uFF08" + b.count + " \u5F20\uFF09").join("\u3001") : "\u8BF7\u5148\u91C7\u96C6\u8BBE\u8BA1\u7A3F")) : null,
+      h6("h3", null, "\u4EA4\u7ED9 Codex \u6267\u884C"),
+      error ? h6("p", { className: "lb-error" }, error) : data ? h6("small", null, "\u9700\u6C42 r" + revision + " \xB7 " + (hasDesign ? data.batches.filter((b) => b.count).map((b) => "\u8BBE\u8BA1 v" + b.version + "\uFF08" + b.count + " \u5F20\uFF09").join("\u3001") : "\u8BF7\u5148\u91C7\u96C6\u8BBE\u8BA1\u7A3F")) : null,
       row5(
-        h5("input", {
+        h6("input", {
           type: "search",
           className: "lb-grow",
           placeholder: "\u6309\u4F1A\u8BDD\u6807\u9898\u641C\u7D22",
@@ -9732,15 +9779,45 @@ function Manual({ doc, post: post2, action: action2, busy }) {
         }),
         button(loading ? "\u8BFB\u53D6\u4E2D\u2026" : query ? "\u641C\u7D22" : "\u5237\u65B0\u4F1A\u8BDD", () => sessions(), "", { disabled: busy || loading })
       ),
-      h5(
+      h6(
         "select",
-        { "aria-label": "Codex \u684C\u9762\u4F1A\u8BDD", value: threadId, disabled: busy || loading, onChange: (e) => choose(e.target.value) },
-        h5("option", { value: "" }, "\u9009\u62E9 Codex \u684C\u9762\u4F1A\u8BDD"),
-        page.items.map((t) => h5("option", { key: t.value, value: t.value }, t.label + " \xB7 " + t.description))
+        { "aria-label": "Codex \u684C\u9762\u4F1A\u8BDD", value: threadId, disabled: busy || loading, onChange: (e) => {
+          choose(e.target.value);
+          setMode("session");
+        } },
+        h6("option", { value: "" }, "\u9009\u62E9 Codex \u684C\u9762\u4F1A\u8BDD"),
+        page.items.map((t) => h6("option", { key: t.value, value: t.value }, t.label + " \xB7 " + t.description))
       ),
       page.next && button("\u52A0\u8F7D\u66F4\u591A", () => sessions(page.next), "lb-quiet", { disabled: busy || loading }),
-      page.warning && h5("small", null, page.warning),
-      h5("label", null, "\u8865\u5145\u8BF4\u660E", h5("textarea", {
+      page.warning && h6("small", null, page.warning),
+      h6("label", null, "\u6267\u884C\u5DE5\u7A0B", h6(
+        "select",
+        {
+          "aria-label": "\u6267\u884C\u5DE5\u7A0B",
+          value: mode,
+          disabled: busy || loading,
+          style: { display: "block", width: "100%", marginTop: 6 },
+          onChange: (e) => setMode(e.target.value)
+        },
+        h6("option", { value: "session" }, "\u6240\u9009 Codex \u4F1A\u8BDD\u7684\u5DE5\u7A0B"),
+        h6("option", { value: "bound", disabled: !data?.project }, data?.project ? "workshop \u7ED1\u5B9A\u7684\u5DE5\u7A0B" : "workshop \u7ED1\u5B9A\u7684\u5DE5\u7A0B\uFF08\u672A\u7ED1\u5B9A\uFF09")
+      )),
+      h6(
+        "div",
+        {
+          role: "status",
+          className: "ws-execution-path" + (target?.error ? " lb-error" : ""),
+          style: { height: 68, overflow: "auto", overflowWrap: "anywhere", lineHeight: "21px", fontSize: 13 }
+        },
+        !threadId ? "\u5148\u9009\u62E9 Codex \u4F1A\u8BDD\uFF0C\u6838\u5BF9\u6267\u884C\u8DEF\u5F84\u540E\u518D\u53D1\u9001\u3002" : target?.error || (!target ? "\u6B63\u5728\u6838\u5BF9\u6267\u884C\u5DE5\u7A0B\u2026" : h6(
+          "div",
+          null,
+          h6("strong", null, "\u5C06\u4FEE\u6539 "),
+          target.cwd,
+          h6("div", null, [target.platform, target.assets && "\u8D44\u6E90\u76EE\u5F55 " + target.assets].filter(Boolean).join(" \xB7 "))
+        ))
+      ),
+      h6("label", null, "\u8865\u5145\u8BF4\u660E", h6("textarea", {
         rows: 5,
         style: { width: "100%", display: "block", marginTop: 6 },
         value: notes,
@@ -9749,22 +9826,22 @@ function Manual({ doc, post: post2, action: action2, busy }) {
         placeholder: "\u8BF4\u660E\u672C\u6B21\u8981\u6539\u7684\u5185\u5BB9\u3001\u8303\u56F4\u6216\u9A8C\u6536\u6761\u4EF6",
         onChange: (e) => edit(e.target.value)
       })),
-      h5("small", null, "\u5C06\u53D1\u9001\u9700\u6C42\u3001\u8BBE\u8BA1\u8D44\u6599\u548C\u5DF2\u6709\u6210\u679C\uFF0C\u7F3A\u5C11\u6216\u8FC7\u671F\u7684 UI Spec \u4F1A\u5148\u91CD\u65B0\u751F\u6210\u3002\u684C\u9762\u7AEF\u5360\u7528\u65F6\u53EF\u80FD\u4F7F\u7528\u4F1A\u8BDD\u5206\u652F\u3002"),
-      data && h5("small", { style: { overflowWrap: "anywhere" } }, data.project ? "\u5141\u8BB8\u4FEE\u6539\u7ED1\u5B9A\u5DE5\u7A0B " + data.project : "\u8BF7\u5148\u5728\u9879\u76EE\u8BBE\u7F6E\u4E2D\u7ED1\u5B9A\u5DE5\u7A0B"),
-      row5(button("\u53D1\u9001\u7ED9 Codex \u6267\u884C", () => action2("execute", { token: data.token, threadId, notes }), "lb-primary", { disabled }))
+      h6(BuildOption, { checked: verify, change: setVerify, disabled: busy }),
+      h6("small", null, "\u5C06\u53D1\u9001\u9700\u6C42\u3001\u8BBE\u8BA1\u8D44\u6599\u548C\u5DF2\u6709\u6210\u679C\uFF0C\u7F3A\u5C11\u6216\u8FC7\u671F\u7684 UI Spec \u4F1A\u5148\u91CD\u65B0\u751F\u6210\u3002\u684C\u9762\u7AEF\u5360\u7528\u65F6\u53EF\u80FD\u4F7F\u7528\u4F1A\u8BDD\u5206\u652F\u3002"),
+      row5(button("\u53D1\u9001\u7ED9 Codex \u6267\u884C", () => action2("execute", { token: data.token, threadId, mode, proof: target.proof, notes, verify }), "lb-primary", { disabled }))
     ),
-    h5(
+    h6(
       "section",
       { className: "lb-panel lb-stack" },
-      h5("h3", null, "\u5F52\u6863\u4EFB\u52A1"),
-      h5("small", null, "\u5F52\u6863\u540E\u9501\u5B9A\u9700\u6C42\u4E0E\u8BBE\u8BA1\u7248\u672C\uFF0C\u4ECE\u9700\u6C42\u5E93\u79FB\u9664\u3002\u53EF\u5728\u300C\u5DF2\u5F52\u6863\u300D\u4E2D\u53EA\u8BFB\u67E5\u770B\u3002"),
+      h6("h3", null, "\u5F52\u6863\u4EFB\u52A1"),
+      h6("small", null, "\u5F52\u6863\u540E\u9501\u5B9A\u9700\u6C42\u4E0E\u8BBE\u8BA1\u7248\u672C\uFF0C\u4ECE\u9700\u6C42\u5E93\u79FB\u9664\u3002\u53EF\u5728\u300C\u5DF2\u5F52\u6863\u300D\u4E2D\u53EA\u8BFB\u67E5\u770B\u3002"),
       confirm ? row5(button("\u53D6\u6D88", () => setConfirm(false)), button("\u786E\u8BA4\u5F52\u6863", () => action2("archive", { token: data.token }), "", { disabled: busy || !data })) : row5(button("\u5F52\u6863\u6B64\u4EFB\u52A1", () => setConfirm(true), "", { disabled: busy || !data }))
     )
   );
 }
 
 // client.modules/run-monitor.js
-import { createElement as h6, useState as useState5, useEffect as useEffect5, useRef as useRef5 } from "react";
+import { createElement as h7, useState as useState5, useEffect as useEffect5, useRef as useRef5 } from "react";
 var labels2 = {
   failed: "\u5931\u8D25",
   completed: "\u5B8C\u6210",
@@ -9780,8 +9857,8 @@ var labels2 = {
 var active = (status) => ["running", "waiting", "retry_wait", "interrupted"].includes(status);
 var duration = (ms) => ms < 1e3 ? ms + " ms" : ms < 6e4 ? (ms / 1e3).toFixed(1) + " \u79D2" : Math.floor(ms / 6e4) + " \u5206 " + Math.floor(ms % 6e4 / 1e3) + " \u79D2";
 var time = (v) => new Date(v).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-var button2 = (text4, onClick, disabled = false) => h6("button", { type: "button", onClick, disabled }, text4);
-var badge = (state) => h6("span", { className: "rm-state", "data-state": state }, labels2[state] || state);
+var button2 = (text4, onClick, disabled = false) => h7("button", { type: "button", onClick, disabled }, text4);
+var badge = (state) => h7("span", { className: "rm-state", "data-state": state }, labels2[state] || state);
 var css3 = `
 .rm-panel,.rm-toast{--rm-line:var(--fx-border,light-dark(#d8dfe3,#39414a));--rm-soft:light-dark(#eff9f7,#193432);--rm-tint:light-dark(#047361,#78dcc7);--rm-bad:light-dark(#a13821,#ffae97);--rm-muted:light-dark(#5b6876,#afb9c5);background:var(--fx-card,light-dark(white,#1c2026));color:var(--fx-ink,light-dark(#172333,#eff4f7));border:1px solid var(--rm-line);font:14px/1.55 system-ui,sans-serif;border-radius:16px;box-shadow:0 20px 60px #0003;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .rm-panel{width:min(1040px,96vw);height:min(770px,92dvh);max-width:96vw;max-height:94dvh;padding:0;overflow:hidden;box-sizing:border-box}
@@ -9818,7 +9895,7 @@ function Reuse({ run }) {
   const [copy, setCopy] = useState5(null);
   const c = run.capture;
   if (!c) return null;
-  if (c.error) return h6("div", { className: "rm-box" }, "\u6682\u4E0D\u53EF\u590D\u7528 \xB7 " + c.error);
+  if (c.error) return h7("div", { className: "rm-box" }, "\u6682\u4E0D\u53EF\u590D\u7528 \xB7 " + c.error);
   async function create(development) {
     if (!window.confirm("\u4E3A\u300C" + c.name + "\u300Dr" + c.revision + " \u65B0\u5EFA\u624B\u52A8\u753B\u5E03\uFF1F" + (c.session ? "\u6CBF\u7528\u8BE5\u6B21 Codex \u4F1A\u8BDD\uFF08\u5C3E\u53F7 " + c.session + "\uFF09\u3002" : "\u4F7F\u7528\u7ED1\u5B9A\u7684 Flowx Agent\u3002") + (development ? "\u6267\u884C\u7814\u53D1\u4EFB\u52A1\u65F6\u9700\u8981\u786E\u8BA4\u8BA1\u5212\u3002" : "\u4EC5\u751F\u6210 UI Spec\u3002") + "\u521B\u5EFA\u540E\u4E0D\u4F1A\u542F\u52A8\u3002")) return;
     setBusy(true);
@@ -9831,28 +9908,29 @@ function Reuse({ run }) {
       setBusy(false);
     }
   }
-  return h6(
+  return h7(
     "div",
     { className: "rm-box" },
-    h6("strong", null, "\u5386\u53F2\u91C7\u96C6 \xB7 " + c.designs + " \u5F20\u8BBE\u8BA1\u7A3F \xB7 " + c.originals + " \u5F20\u539F\u56FE"),
-    h6("div", null, c.name + " \xB7 r" + c.revision + (c.session ? " \xB7 Codex \u2026" + c.session : " \xB7 Flowx Agent")),
-    c.reviews.map((msg, i) => h6("div", { key: i, className: "rm-muted" }, msg)),
-    c.available && h6(
+    h7("strong", null, "\u5386\u53F2\u91C7\u96C6 \xB7 " + c.designs + " \u5F20\u8BBE\u8BA1\u7A3F \xB7 " + c.originals + " \u5F20\u539F\u56FE"),
+    h7("div", null, c.name + " \xB7 r" + c.revision + (c.session ? " \xB7 Codex \u2026" + c.session : " \xB7 Flowx Agent")),
+    c.reviews.map((msg, i) => h7("div", { key: i, className: "rm-muted" }, msg)),
+    c.available && h7(
       "div",
       null,
-      h6("div", { className: "rm-muted" }, "\u8DF3\u8FC7\u9700\u6C42\u5BFC\u5165\u548C Figma \u91C7\u96C6\uFF0C\u53E6\u5EFA\u624B\u52A8\u753B\u5E03\u3002\u539F\u753B\u5E03\u4FDD\u6301\u4E0D\u53D8\u3002"),
-      h6(
+      h7("div", { className: "rm-muted" }, "\u8DF3\u8FC7\u9700\u6C42\u5BFC\u5165\u548C Figma \u91C7\u96C6\uFF0C\u53E6\u5EFA\u624B\u52A8\u753B\u5E03\u3002\u539F\u753B\u5E03\u4FDD\u6301\u4E0D\u53D8\u3002"),
+      h7(
         "div",
         { className: "rm-bar" },
         button2("\u590D\u7528\u5E76\u65B0\u5EFA\u89C4\u683C\u753B\u5E03", () => create(false), busy),
         c.session && button2("\u590D\u7528\u5E76\u65B0\u5EFA\u7814\u53D1\u753B\u5E03", () => create(true), busy)
       ),
-      copy && h6("div", { role: "status" }, "\u8BF7\u5728 Flowx \u5DE5\u4F5C\u6D41\u5217\u8868\u6253\u5F00\u300C" + copy.title + "\u300D\u3002\u753B\u5E03\u672A\u542F\u52A8\u3002"),
-      error && h6("div", { role: "alert", className: "rm-error" }, error)
+      copy && h7("div", { role: "status" }, "\u8BF7\u5728 Flowx \u5DE5\u4F5C\u6D41\u5217\u8868\u6253\u5F00\u300C" + copy.title + "\u300D\u3002\u753B\u5E03\u672A\u542F\u52A8\u3002"),
+      error && h7("div", { role: "alert", className: "rm-error" }, error)
     )
   );
 }
 function Recovery({ run, jump }) {
+  const [verify, setVerify] = useState5(false);
   const [picker, pick] = useState5(false);
   const [busy, working] = useState5(false);
   const [query, search2] = useState5("");
@@ -9894,7 +9972,7 @@ function Recovery({ run, jump }) {
   async function resume(threadId) {
     working(true);
     fail("");
-    const body = { runId: run.runId, token: plan.token, ...threadId ? { threadId } : {} };
+    const body = { runId: run.runId, token: plan.token, ...plan.chooseVerify ? { verify } : {}, ...threadId ? { threadId } : {} };
     try {
       const info = await post("monitor/continue", body);
       const cp = info.preview;
@@ -9907,7 +9985,8 @@ function Recovery({ run, jump }) {
         cp ? "\u7814\u53D1\u65AD\u70B9\u5DF2\u6838\u5BF9 " + cp.saved + "/" + cp.total + " \u9879\u3002" : "",
         cp?.pending ? "\u5F85\u6838\u5B9E\u7684\u64CD\u4F5C\u53EF\u80FD\u518D\u6B21\u6267\u884C \xB7 " + cp.pending : "",
         cp?.changed?.length ? "\u8BF7\u6838\u5BF9\u5DF2\u4FEE\u6539\u7684\u6587\u4EF6\n" + cp.changed.join("\n") : "",
-        info.auto ? "\u81EA\u52A8\u5B9E\u65BD\u5DF2\u5F00\u542F\uFF0C\u540E\u7EED\u53EF\u80FD\u76F4\u63A5\u5199\u5165\u5DE5\u7A0B\u5E76\u6267\u884C\u6784\u5EFA\u548C\u6D4B\u8BD5\u3002" : ""
+        info.auto ? "\u81EA\u52A8\u5B9E\u65BD\u5DF2\u5F00\u542F\uFF0C\u540E\u7EED\u53EF\u80FD\u76F4\u63A5\u5199\u5165\u5DE5\u7A0B\u3002" : "",
+        plan.chooseVerify ? verify ? "\u5C06\u6784\u5EFA\u5DE5\u7A0B\u5E76\u8FD0\u884C\u6D4B\u8BD5\u3002" : "\u4EC5\u9759\u6001\u6821\u9A8C\uFF0C\u4FDD\u7559\u8F7B\u91CF\u811A\u672C\u9A8C\u8BC1\u3002" : ""
       ].filter(Boolean).join("\n");
       if (!mounted.current || !window.confirm(question)) return;
       const next = await post("monitor/continue", { ...body, proof: info.proof });
@@ -9918,35 +9997,36 @@ function Recovery({ run, jump }) {
       working(false);
     }
   }
-  return h6(
+  return h7(
     "div",
     null,
-    (run.parent || run.child) && h6(
+    (run.parent || run.child) && h7(
       "div",
       { className: "rm-bar" },
       run.parent && button2("\u67E5\u770B\u6765\u6E90\u8FD0\u884C", () => jump(run.parent)),
       run.child && button2("\u67E5\u770B\u63A5\u7EED\u8FD0\u884C", () => jump(run.child))
     ),
-    run.session && h6("div", { className: "rm-muted" }, "\u63A5\u7EED\u4F1A\u8BDD \u2026" + run.session),
-    run.recoveryError && h6("div", { className: "rm-muted" }, run.recoveryError),
-    plan && h6(
+    run.session && h7("div", { className: "rm-muted" }, "\u63A5\u7EED\u4F1A\u8BDD \u2026" + run.session),
+    run.recoveryError && h7("div", { className: "rm-muted" }, run.recoveryError),
+    plan && h7(
       "div",
       { className: "rm-box" },
-      h6("strong", null, "\u7EE7\u7EED\u6267\u884C \xB7 " + plan.step),
-      h6("div", { className: "rm-muted" }, (plan.reuse.length ? "\u590D\u7528 " + plan.reuse.join("\u3001") + "\u3002" : "") + (plan.session ? "\u4F1A\u8BDD \u2026" + plan.session + "\uFF0C\u5360\u7528\u65F6\u81EA\u52A8\u521B\u5EFA\u5206\u652F\u3002" : "") + (plan.auto ? "\u540E\u7EED\u81EA\u52A8\u5B9E\u65BD\u3002" : "")),
-      h6(
+      h7("strong", null, "\u7EE7\u7EED\u6267\u884C \xB7 " + plan.step),
+      h7("div", { className: "rm-muted" }, (plan.reuse.length ? "\u590D\u7528 " + plan.reuse.join("\u3001") + "\u3002" : "") + (plan.session ? "\u4F1A\u8BDD \u2026" + plan.session + "\uFF0C\u5360\u7528\u65F6\u81EA\u52A8\u521B\u5EFA\u5206\u652F\u3002" : "") + (plan.auto ? "\u540E\u7EED\u81EA\u52A8\u5B9E\u65BD\u3002" : "")),
+      plan.chooseVerify && h7(BuildOption, { checked: verify, change: setVerify, disabled: busy }),
+      h7(
         "div",
         { className: "rm-bar" },
         button2(run.status === "interrupted" ? "\u4ECE\u65AD\u70B9\u7EE7\u7EED" : "\u4ECE\u5931\u8D25\u8282\u70B9\u7EE7\u7EED", () => resume(), busy),
         plan.canSwitch && button2(picker ? "\u6536\u8D77\u4F1A\u8BDD" : "\u4FEE\u6539\u4F1A\u8BDD\u540E\u7EE7\u7EED", () => picker ? pick(false) : load(), busy)
       ),
-      picker && h6(
+      picker && h7(
         "div",
         null,
-        h6(
+        h7(
           "div",
           { className: "rm-bar" },
-          h6("input", {
+          h7("input", {
             type: "search",
             className: "rm-fill",
             "aria-label": "\u641C\u7D22\u684C\u9762\u4F1A\u8BDD",
@@ -9965,61 +10045,61 @@ function Recovery({ run, jump }) {
           }),
           button2("\u641C\u7D22", () => load(), busy)
         ),
-        h6(
+        h7(
           "div",
           { className: "rm-bar" },
-          h6(
+          h7(
             "select",
             { className: "rm-fill", "aria-label": "\u9009\u62E9 Codex \u4F1A\u8BDD", value: session, disabled: busy, onChange: (e) => choose(e.target.value) },
-            h6("option", { value: "" }, "\u8BF7\u9009\u62E9\u684C\u9762\u4F1A\u8BDD"),
-            choices.map((t) => h6("option", { key: t.value, value: t.value }, t.label + " \xB7 \u2026" + t.value.slice(-8)))
+            h7("option", { value: "" }, "\u8BF7\u9009\u62E9\u684C\u9762\u4F1A\u8BDD"),
+            choices.map((t) => h7("option", { key: t.value, value: t.value }, t.label + " \xB7 \u2026" + t.value.slice(-8)))
           ),
           cursor && button2("\u66F4\u591A", () => load(cursor), busy)
         ),
-        h6("div", { className: "rm-muted" }, choices.find((t) => t.value === session)?.description || "\u4EC5\u4FEE\u6539\u672C\u6B21\u63A5\u7EED\u4F7F\u7528\u7684\u4F1A\u8BDD\uFF0C\u4FDD\u7559\u753B\u5E03\u914D\u7F6E\u3002"),
+        h7("div", { className: "rm-muted" }, choices.find((t) => t.value === session)?.description || "\u4EC5\u4FEE\u6539\u672C\u6B21\u63A5\u7EED\u4F7F\u7528\u7684\u4F1A\u8BDD\uFF0C\u4FDD\u7559\u753B\u5E03\u914D\u7F6E\u3002"),
         button2("\u4F7F\u7528\u6240\u9009\u4F1A\u8BDD\u7EE7\u7EED", () => resume(session), busy || !session)
       ),
-      busy && h6("div", { role: "status" }, "\u6B63\u5728\u6838\u5BF9\uFF0C\u8BF7\u7A0D\u5019\u2026"),
-      error && h6("div", { role: "alert", className: "rm-error" }, error)
+      busy && h7("div", { role: "status" }, "\u6B63\u5728\u6838\u5BF9\uFF0C\u8BF7\u7A0D\u5019\u2026"),
+      error && h7("div", { role: "alert", className: "rm-error" }, error)
     )
   );
 }
 function Detail({ run, jump }) {
-  return h6(
+  return h7(
     "div",
     null,
-    h6("div", { className: "rm-bar" }, h6("strong", { className: "rm-fill", title: run.title }, run.title), badge(run.status), duration(run.duration)),
-    h6("div", { className: "rm-muted" }, "\u8FD0\u884C " + run.runId),
-    run.codex && h6("div", { className: "rm-muted", style: { userSelect: "text" } }, "Codex \xB7 " + run.codex.title + (run.codex.branch ? " \xB7 \u5206\u652F" : "") + " \xB7 " + run.codex.threadId),
-    h6("div", { className: "rm-muted" }, "\u753B\u5E03 " + run.definitionId + " \xB7 \u8FD0\u884C\u7248\u672C " + run.revision.slice(0, 10)),
-    run.current && h6("div", { className: "rm-box" }, run.current),
-    (run.message || run.hint) && h6(
+    h7("div", { className: "rm-bar" }, h7("strong", { className: "rm-fill", title: run.title }, run.title), badge(run.status), duration(run.duration)),
+    h7("div", { className: "rm-muted" }, "\u8FD0\u884C " + run.runId),
+    run.codex && h7("div", { className: "rm-muted", style: { userSelect: "text" } }, "Codex \xB7 " + run.codex.title + (run.codex.branch ? " \xB7 \u5206\u652F" : "") + " \xB7 " + run.codex.threadId),
+    h7("div", { className: "rm-muted" }, "\u753B\u5E03 " + run.definitionId + " \xB7 \u8FD0\u884C\u7248\u672C " + run.revision.slice(0, 10)),
+    run.current && h7("div", { className: "rm-box" }, run.current),
+    (run.message || run.hint) && h7(
       "div",
       { className: "rm-box rm-problem" },
-      h6("strong", { className: "rm-error" }, (labels2[run.status] || run.status) + (run.focus ? " \xB7 " + run.focus + "\uFF08" + run.focusId + "\uFF09" : "")),
-      h6("div", null, run.message),
-      h6("div", null, run.hint)
+      h7("strong", { className: "rm-error" }, (labels2[run.status] || run.status) + (run.focus ? " \xB7 " + run.focus + "\uFF08" + run.focusId + "\uFF09" : "")),
+      h7("div", null, run.message),
+      h7("div", null, run.hint)
     ),
-    h6(Recovery, { key: run.recovery?.token || run.runId, run, jump }),
-    h6("div", { className: "rm-cell" }, h6("strong", null, "\u8282\u70B9\u8BB0\u5F55 \xB7 \u5DF2\u5B8C\u6210 " + run.completed + " \u6B65")),
-    run.steps.map((s) => h6(
+    h7(Recovery, { key: run.recovery?.token || run.runId, run, jump }),
+    h7("div", { className: "rm-cell" }, h7("strong", null, "\u8282\u70B9\u8BB0\u5F55 \xB7 \u5DF2\u5B8C\u6210 " + run.completed + " \u6B65")),
+    run.steps.map((s) => h7(
       "div",
       { key: s.key, className: "rm-cell" },
-      h6(
+      h7(
         "div",
         { className: "rm-bar" },
         badge(s.state),
-        h6("b", { className: "rm-fill", title: s.title }, s.title),
-        h6("span", { className: "rm-muted" }, s.id),
-        s.attempt > 1 && h6("span", { className: "rm-muted" }, "\u7B2C " + s.attempt + " \u6B21"),
-        s.start && h6("span", null, duration(s.duration))
+        h7("b", { className: "rm-fill", title: s.title }, s.title),
+        h7("span", { className: "rm-muted" }, s.id),
+        s.attempt > 1 && h7("span", { className: "rm-muted" }, "\u7B2C " + s.attempt + " \u6B21"),
+        s.start && h7("span", null, duration(s.duration))
       ),
-      s.note && h6("div", { className: "rm-muted" }, s.note),
-      s.message && h6("div", { className: "rm-error" }, s.message),
-      s.hint && s.id !== run.focusId && h6("div", null, s.hint),
-      s.raw && h6("details", null, h6("summary", null, "\u6280\u672F\u4FE1\u606F"), h6("code", null, s.raw))
+      s.note && h7("div", { className: "rm-muted" }, s.note),
+      s.message && h7("div", { className: "rm-error" }, s.message),
+      s.hint && s.id !== run.focusId && h7("div", null, s.hint),
+      s.raw && h7("details", null, h7("summary", null, "\u6280\u672F\u4FE1\u606F"), h7("code", null, s.raw))
     )),
-    h6(Reuse, { run })
+    h7(Reuse, { run })
   );
 }
 function RunMonitor({ close, initial = "" }) {
@@ -10093,43 +10173,43 @@ function RunMonitor({ close, initial = "" }) {
     reload((n) => n + 1);
   }
   const pages = Math.ceil((list2?.total || 0) / 15);
-  return h6(
+  return h7(
     "dialog",
     { ref: dialog, className: "rm-panel", "aria-label": "\u5DE5\u4F5C\u6D41\u8FD0\u884C\u76D1\u63A7", onCancel: close },
-    h6("style", null, css3),
-    h6(
+    h7("style", null, css3),
+    h7(
       "div",
       { className: "rm-head rm-bar" },
-      h6("b", null, "\u8FD0\u884C\u76D1\u63A7"),
-      h6("span", { className: "rm-fill rm-muted rm-subtitle" }, "\u542B workshop \u8282\u70B9\u7684\u753B\u5E03 \xB7 \u81EA\u52A8\u5237\u65B0"),
-      h6(
+      h7("b", null, "\u8FD0\u884C\u76D1\u63A7"),
+      h7("span", { className: "rm-fill rm-muted rm-subtitle" }, "\u542B workshop \u8282\u70B9\u7684\u753B\u5E03 \xB7 \u81EA\u52A8\u5237\u65B0"),
+      h7(
         "select",
         { "aria-label": "\u8FD0\u884C\u72B6\u6001", value: filter, onChange: (e) => change(0, e.target.value) },
-        [["all", "\u5168\u90E8\u8FD0\u884C"], ["active", "\u8FDB\u884C\u4E2D"], ["failed", "\u4EC5\u5931\u8D25"]].map(([value, text4]) => h6("option", { key: value, value }, text4))
+        [["all", "\u5168\u90E8\u8FD0\u884C"], ["active", "\u8FDB\u884C\u4E2D"], ["failed", "\u4EC5\u5931\u8D25"]].map(([value, text4]) => h7("option", { key: value, value }, text4))
       ),
       button2("\u5237\u65B0", () => reload((n) => n + 1)),
       button2("\u5173\u95ED", close)
     ),
-    error && h6("div", { role: "alert", className: "rm-error" }, error),
-    h6(
+    error && h7("div", { role: "alert", className: "rm-error" }, error),
+    h7(
       "div",
       { className: "rm-main" },
-      h6(
+      h7(
         "div",
         { className: "rm-left" },
-        h6(
+        h7(
           "div",
           { className: "rm-scroll", key: filter + page },
-          list2?.runs.map((r) => h6(
+          list2?.runs.map((r) => h7(
             "button",
             { key: r.runId, type: "button", className: "rm-run", "aria-pressed": r.runId === id, onClick: () => select(r.runId) },
-            h6("span", null, h6("b", { className: "rm-fill", title: r.title }, r.title), badge(r.status)),
-            h6("span", { className: "rm-fill" }, r.focus || "\u7B49\u5F85\u6B65\u9AA4"),
-            h6("span", { className: "rm-muted" }, time(r.created), " \xB7 ", duration(r.duration))
+            h7("span", null, h7("b", { className: "rm-fill", title: r.title }, r.title), badge(r.status)),
+            h7("span", { className: "rm-fill" }, r.focus || "\u7B49\u5F85\u6B65\u9AA4"),
+            h7("span", { className: "rm-muted" }, time(r.created), " \xB7 ", duration(r.duration))
           )),
-          !list2?.runs.length && h6("div", null, error || (list2 ? "\u6682\u65E0\u5339\u914D\u7684\u8FD0\u884C" : "\u6B63\u5728\u52A0\u8F7D\u2026"))
+          !list2?.runs.length && h7("div", null, error || (list2 ? "\u6682\u65E0\u5339\u914D\u7684\u8FD0\u884C" : "\u6B63\u5728\u52A0\u8F7D\u2026"))
         ),
-        h6(
+        h7(
           "div",
           { className: "rm-pages rm-bar" },
           button2("\u4E0A\u4E00\u9875", () => change(page - 1, filter), !page),
@@ -10137,29 +10217,29 @@ function RunMonitor({ close, initial = "" }) {
           button2("\u4E0B\u4E00\u9875", () => change(page + 1, filter), page + 1 >= pages)
         )
       ),
-      h6(
+      h7(
         "div",
         { className: "rm-scroll rm-detail", key: id },
-        detail?.runId === id && detail?.error && h6("div", { role: "alert" }, detail.error),
-        id && detail?.runId === id && detail.steps ? h6(Detail, { run: detail, jump }) : h6("div", null, id ? "\u6B63\u5728\u8BFB\u53D6\u8282\u70B9\u8BB0\u5F55\u2026" : "\u9009\u62E9\u8FD0\u884C\u67E5\u770B\u8282\u70B9")
+        detail?.runId === id && detail?.error && h7("div", { role: "alert" }, detail.error),
+        id && detail?.runId === id && detail.steps ? h7(Detail, { run: detail, jump }) : h7("div", null, id ? "\u6B63\u5728\u8BFB\u53D6\u8282\u70B9\u8BB0\u5F55\u2026" : "\u9009\u62E9\u8FD0\u884C\u67E5\u770B\u8282\u70B9")
       )
     )
   );
 }
 function FailureNotice({ item, open, hide }) {
-  return h6(
+  return h7(
     "div",
     { className: "rm-toast", role: "alert" },
-    h6("style", null, css3),
-    h6("div", { className: "rm-bar" }, h6("strong", { className: "rm-fill" }, "\u5931\u8D25 \xB7 " + (item.focus || item.title)), button2("\u5173\u95ED", hide)),
-    h6("div", null, item.message),
-    h6("div", { className: "rm-muted" }, item.hint),
+    h7("style", null, css3),
+    h7("div", { className: "rm-bar" }, h7("strong", { className: "rm-fill" }, "\u5931\u8D25 \xB7 " + (item.focus || item.title)), button2("\u5173\u95ED", hide)),
+    h7("div", null, item.message),
+    h7("div", { className: "rm-muted" }, item.hint),
     button2("\u67E5\u770B\u8282\u70B9\u8BB0\u5F55", open)
   );
 }
 
 // client.modules/ai-activity.js
-import { createElement as h7, useState as useState6, useEffect as useEffect6 } from "react";
+import { createElement as h8, useState as useState6, useEffect as useEffect6 } from "react";
 import { createRoot } from "react-dom/client";
 var states = {
   running: "\u6267\u884C\u4E2D",
@@ -10181,12 +10261,14 @@ var time2 = (ms) => {
 };
 var active2 = (job) => ["running", "confirm"].includes(job.state);
 var tone = (job) => ["running", "complete", "completed", "accepted"].includes(job.state) ? "var(--ai-green)" : "var(--ai-warn)";
-var action = (text4, onClick, disabled) => h7("button", { type: "button", onClick, disabled }, text4);
+var action = (text4, onClick, disabled) => h8("button", { type: "button", onClick, disabled }, text4);
 function activityLabel(job, now, offline) {
   if (offline) return "\u8FDB\u5EA6\u8FDE\u63A5\u4E2D\u65AD\uFF0C\u6B63\u5728\u91CD\u8FDE";
   if (!active2(job)) return job.message || states[job.state];
+  if (job.correcting) return "\u6B63\u5728\u8865\u6B63 AI \u56DE\u6267 \xB7 " + job.correcting + " \xB7 \u53EA\u8BFB";
   if (job.pauseRequested) return "\u5DF2\u8BF7\u6C42\u6682\u505C\uFF0C\u7B49\u5F85\u672C\u8F6E\u7ED3\u675F\u540E\u4FDD\u5B58\u65AD\u70B9";
   if (job.state === "confirm") return "\u8BF7\u6838\u5BF9\u4E0B\u65B9\u8BA1\u5212\u540E\u786E\u8BA4\u5B9E\u65BD";
+  if (job.workers?.length) return "\u5B50\u4EE3\u7406 " + job.workers.length + " \u4E2A \xB7 " + job.workers.filter((w) => ["\u7B49\u5F85\u5408\u5165", "\u5DF2\u8FD4\u56DE", "\u5408\u5165\u5DE5\u7A0B"].includes(w.state)).length + " \u4E2A\u5DF2\u8FD4\u56DE";
   if (!job.ai) return "\u672C\u5730\u5904\u7406 \xB7 " + job.phase;
   const gap = now - (job.lastEvent || job.requestAt);
   if (!job.threadId) return "\u7B49\u5F85 Flowx Agent \u56DE\u590D \xB7 \u65E0\u5B9E\u65F6\u4E8B\u4EF6";
@@ -10210,125 +10292,137 @@ function Patch({ taskId, diff, index: index2 }) {
       setBusy(false);
     }
   }
-  return h7(
+  return h8(
     "div",
     null,
-    h7(
+    h8(
       "div",
       { className: "ai-row" },
-      h7("span", { className: "ai-fill", title: diff.file }, diff.file),
+      h8("span", { className: "ai-fill", title: diff.file }, diff.file),
       action(text4 ? "\u6536\u8D77\u5DEE\u5F02" : busy ? "\u8BFB\u53D6\u4E2D" : "\u67E5\u770B\u5DEE\u5F02", load, busy)
     ),
-    h7("div", { className: "ai-muted" }, diff.items.join("\u3001") + " \xB7 " + (diff.round ? "\u4FEE\u590D " + diff.round : "\u5B9E\u65BD") + " \xB7 " + diff.kind),
-    error && h7("div", { role: "alert" }, error),
-    text4 && h7("pre", { className: "ai-report", tabIndex: 0 }, text4.length > 12e4 ? text4 : text4.split("\n").map((line, i) => h7("span", { key: i, style: { color: line.startsWith("+") ? "var(--ai-green)" : line.startsWith("-") ? "var(--ai-warn)" : void 0 } }, line + "\n")))
+    h8("div", { className: "ai-muted" }, diff.items.join("\u3001") + " \xB7 " + (diff.round ? "\u4FEE\u590D " + diff.round : "\u5B9E\u65BD") + " \xB7 " + diff.kind),
+    error && h8("div", { role: "alert" }, error),
+    text4 && h8("pre", { className: "ai-report", tabIndex: 0 }, text4.length > 12e4 ? text4 : text4.split("\n").map((line, i) => h8("span", { key: i, style: { color: line.startsWith("+") ? "var(--ai-green)" : line.startsWith("-") ? "var(--ai-warn)" : void 0 } }, line + "\n")))
   );
 }
 function itemProgress(job, id, now) {
   const work = job.work?.find((w) => w.id === id);
-  const current = active2(job) && job.currentItem === id;
-  const label = current ? "\u6267\u884C\u4E2D" : { done: "\u5DF2\u5B9E\u65BD", existing: "\u5DF2\u6709\u5B9E\u73B0", blocked: "\u53D7\u963B", checked: "\u5DF2\u6838\u5BF9", pending: "\u5F85\u6838\u5BF9" }[work?.status] || "\u5F85\u5B9E\u65BD";
-  const start = current ? job.currentStarted : work?.started;
+  const current = active2(job) && (job.currentItem === id || job.workers?.some((w) => w.id === id));
+  const label = current ? "\u6267\u884C\u4E2D" : { done: "\u5DF2\u5B9E\u65BD", existing: "\u5DF2\u6709\u5B9E\u73B0", blocked: "\u53D7\u963B", checked: "\u5DF2\u6838\u5BF9", pending: "\u5F85\u5B9E\u65BD" }[work?.status] || "\u5F85\u5B9E\u65BD";
+  const start = current ? job.currentStarted || work?.started : work?.started;
   return label + (start ? " \xB7 " + time2((current ? now : work?.finished || job.ended || now) - start) : "");
 }
 function Detail2({ job, report, now }) {
   const steps = job.steps || [];
-  return h7(
+  const validation = report?.rounds?.at(-1)?.review;
+  return h8(
     "div",
     null,
-    h7(
+    h8(
       "div",
       { className: "ai-muted" },
       "\u8FD0\u884C " + job.runId,
-      job.threadId && h7("div", null, "\u4F1A\u8BDD " + job.threadId),
-      job.cwd && h7("div", null, "\u5DE5\u7A0B " + job.cwd),
-      job.skills?.length > 0 && h7("div", null, "\u6280\u80FD " + job.skills.map((x) => x.name + (x.file ? "" : "\uFF08\u672A\u5B89\u88C5\uFF09")).join(" \xB7 "))
+      job.threadId && h8("div", null, "\u4F1A\u8BDD " + job.threadId),
+      job.cwd && h8("div", null, "\u5DE5\u7A0B " + job.cwd),
+      job.skills?.length > 0 && h8("div", null, "\u6280\u80FD " + job.skills.map((x) => x.name + (x.file ? "" : "\uFF08\u672A\u5B89\u88C5\uFF09")).join(" \xB7 "))
     ),
-    steps.length > 0 && h7(
+    steps.length > 0 && h8(
       "details",
       null,
-      h7("summary", null, "\u9636\u6BB5\u8017\u65F6 \xB7 " + steps.length),
-      h7("div", { className: "ai-detail" }, steps.map((step, i) => h7(
+      h8("summary", null, "\u9636\u6BB5\u8017\u65F6 \xB7 " + steps.length),
+      h8("div", { className: "ai-detail" }, steps.map((step, i) => h8(
         "div",
         { key: i, className: "ai-row" },
-        h7("span", { className: "ai-fill", title: step.phase }, step.phase),
-        h7("span", null, time2((steps[i + 1]?.at || job.ended || now) - step.at))
+        h8("span", { className: "ai-fill", title: step.phase }, step.phase),
+        h8("span", null, time2((steps[i + 1]?.at || job.ended || now) - step.at))
       )))
     ),
-    job.plan && h7(
+    job.batches?.length > 0 && h8(
+      "details",
+      null,
+      h8("summary", null, "AI \u5206\u6279\u8BA1\u5212 \xB7 " + job.batches.length + " \u6279"),
+      h8("div", { className: "ai-detail" }, job.batches.map((ids, i) => h8("div", { key: i }, "\u7B2C " + (i + 1) + " \u6279 \xB7 " + (ids.length > 1 ? "\u5E76\u884C" : "\u5355\u9879") + " \xB7 " + ids.join("\u3001"))))
+    ),
+    job.plan && h8(
       "details",
       { open: job.state === "confirm" || void 0 },
-      h7("summary", null, "\u7814\u53D1\u8BA1\u5212 \xB7 " + job.plan.length),
-      h7(
+      h8("summary", null, "\u7814\u53D1\u8BA1\u5212 \xB7 " + job.plan.length),
+      h8(
         "div",
         { className: "ai-detail" },
-        job.plan.map((item) => h7(
+        job.plan.map((item) => h8(
           "div",
           { key: item.id },
-          h7("strong", null, item.id + " \xB7 " + item.goal),
-          h7("div", null, item.acceptance),
-          h7("div", { className: "ai-muted" }, item.files.join(" \xB7 ")),
-          h7("div", null, itemProgress(job, item.id, now)),
-          h7("div", { className: "ai-muted" }, item.requirements?.join(" \xB7 "))
+          h8("strong", null, item.id + " \xB7 " + item.goal),
+          h8("div", null, item.acceptance),
+          h8("div", { className: "ai-muted" }, item.files.join(" \xB7 ")),
+          h8("div", null, itemProgress(job, item.id, now)),
+          h8("div", { className: "ai-muted" }, item.requirements?.join(" \xB7 "))
         )),
-        job.planNotes?.map((msg, i) => h7("div", { key: i }, msg))
+        job.planNotes?.map((msg, i) => h8("div", { key: i }, msg))
       )
     ),
-    job.excluded?.length > 0 && !report && h7(
+    job.excluded?.length > 0 && !report && h8(
       "details",
       null,
-      h7("summary", null, "\u6392\u9664\u7684\u6765\u6E90 \xB7 " + job.excluded.length),
-      h7("div", { className: "ai-detail" }, job.excluded.map((r) => h7("div", { key: r.id }, r.id + " \xB7 " + r.label + " \xB7 " + r.evidence)))
+      h8("summary", null, "\u6392\u9664\u7684\u6765\u6E90 \xB7 " + job.excluded.length),
+      h8("div", { className: "ai-detail" }, job.excluded.map((r) => h8("div", { key: r.id }, r.id + " \xB7 " + r.label + " \xB7 " + r.evidence)))
     ),
-    job.files?.length > 0 && h7(
+    job.files?.length > 0 && h8(
       "details",
       null,
-      h7("summary", null, "\u53D8\u52A8\u6587\u4EF6 \xB7 " + job.files.length),
-      h7("div", { className: "ai-detail" }, job.files.map((file) => h7("div", { key: file }, file)))
+      h8("summary", null, "\u53D8\u52A8\u6587\u4EF6 \xB7 " + job.files.length),
+      h8("div", { className: "ai-detail" }, job.files.map((file) => h8("div", { key: file }, file)))
     ),
-    job.diffs?.length > 0 && h7(
+    job.diffs?.length > 0 && h8(
       "details",
       null,
-      h7("summary", null, "\u4EE3\u7801\u5DEE\u5F02 \xB7 " + job.diffs.length),
-      h7("div", { className: "ai-detail" }, job.diffs.map((diff, index2) => h7(Patch, { key: index2 + diff.blob, diff, index: index2, taskId: job.taskId })))
+      h8("summary", null, "\u4EE3\u7801\u5DEE\u5F02 \xB7 " + job.diffs.length),
+      h8("div", { className: "ai-detail" }, job.diffs.map((diff, index2) => h8(Patch, { key: index2 + diff.blob, diff, index: index2, taskId: job.taskId })))
     ),
-    job.skillEvidence?.length > 0 && h7(
+    job.skillEvidence?.length > 0 && h8(
       "details",
       null,
-      h7("summary", null, "\u6280\u80FD\u6267\u884C\u4F9D\u636E \xB7 " + job.skillEvidence.length),
-      h7("div", { className: "ai-detail" }, job.skillEvidence.map((proof, i) => h7(
+      h8("summary", null, "\u6280\u80FD\u6267\u884C\u4F9D\u636E \xB7 " + job.skillEvidence.length),
+      h8("div", { className: "ai-detail" }, job.skillEvidence.map((proof, i) => h8(
         "div",
         { key: i },
-        h7("b", null, proof.phase + " \xB7 " + proof.name),
-        h7("div", { className: "ai-muted" }, proof.rule),
-        h7("div", null, proof.action)
+        h8("b", null, proof.phase + " \xB7 " + proof.name),
+        h8("div", { className: "ai-muted" }, proof.rule),
+        h8("div", null, proof.action)
       )))
     ),
-    report?.sourceCoverage?.length > 0 && h7(
+    report?.sourceCoverage?.length > 0 && h8(
       "details",
       null,
-      h7("summary", null, "\u9010\u6761\u9A8C\u6536 \xB7 " + report.sourceCoverage.length),
-      h7("div", { className: "ai-detail" }, report.sourceCoverage.map((r) => h7(
+      h8("summary", null, "\u9010\u6761\u9A8C\u6536 \xB7 " + report.sourceCoverage.length),
+      h8("div", { className: "ai-detail" }, report.sourceCoverage.map((r) => h8(
         "div",
         { key: r.id },
-        h7("b", null, r.id + " \xB7 " + r.kind + (r.line ? " \u7B2C " + r.line + " \u884C" : "") + " \xB7 " + { passed: "\u901A\u8FC7", pending: "\u672A\u9A8C\u6536", excluded: "\u6392\u9664", failed: "\u672A\u901A\u8FC7" }[r.status]),
-        h7("div", null, r.label),
-        h7("div", { className: "ai-muted" }, [r.source, r.section, r.nodeId].filter(Boolean).join(" \xB7 ")),
-        h7("div", { className: "ai-muted" }, [...r.tasks, r.evidence].join(" \xB7 "))
+        h8("b", null, r.id + " \xB7 " + r.kind + (r.line ? " \u7B2C " + r.line + " \u884C" : "") + " \xB7 " + { passed: "\u901A\u8FC7", pending: "\u672A\u9A8C\u6536", excluded: "\u6392\u9664", failed: "\u672A\u901A\u8FC7" }[r.status]),
+        h8("div", null, r.label),
+        h8("div", { className: "ai-muted" }, [r.source, r.section, r.nodeId].filter(Boolean).join(" \xB7 ")),
+        h8("div", { className: "ai-muted" }, [...r.tasks, r.evidence].join(" \xB7 "))
       )))
     ),
-    report && h7(
+    report?.build === "skipped" && validation && h8(
+      "details",
+      null,
+      h8("summary", null, "\u9759\u6001\u6821\u9A8C \xB7 AI \u53CD\u9988"),
+      h8("div", { className: "ai-detail" }, [["staticChecks", "\u9759\u6001\u68C0\u67E5"], ["unitTests", "\u5355\u5143\u6D4B\u8BD5\u4EE3\u7801"], ["logicChecks", "\u811A\u672C\u903B\u8F91\u9A8C\u8BC1"]].map(([key, label]) => h8("div", { key }, h8("b", null, label), validation[key]?.length ? validation[key].map((line, i) => h8("div", { key: i }, line)) : h8("div", { className: "ai-muted" }, "\u672A\u63D0\u4F9B\u8BB0\u5F55"))))
+    ),
+    report && h8(
       "div",
       null,
-      h7(
+      h8(
         "div",
         { className: "ai-metrics" },
         "\u9A8C\u6536\u901A\u8FC7 " + report.summary.completed + "/" + report.summary.total,
-        "\u6784\u5EFA " + report.build,
-        "\u6D4B\u8BD5 " + report.tests
+        report.build === "skipped" ? "\u5DE5\u7A0B\u6784\u5EFA\u4E0E\u6D4B\u8BD5\u5DF2\u8DF3\u8FC7" : "\u6784\u5EFA " + report.build + " \xB7 \u6D4B\u8BD5 " + report.tests
       ),
-      report.issues.map((issue, i) => h7("div", { key: i }, issue)),
-      h7("details", null, h7("summary", null, "\u67E5\u770B\u5B8C\u6574\u7814\u53D1\u62A5\u544A"), h7("pre", { className: "ai-report" }, JSON.stringify(report, null, 2)))
+      report.issues.map((issue, i) => h8("div", { key: i }, issue)),
+      h8("details", null, h8("summary", null, "\u67E5\u770B\u5B8C\u6574\u7814\u53D1\u62A5\u544A"), h8("pre", { className: "ai-report" }, JSON.stringify(report, null, 2)))
     )
   );
 }
@@ -10344,7 +10438,7 @@ function JobCard({ job, now, offline, floating = false }) {
     setError("");
   }, [job.attempt, job.state]);
   const live = active2(job);
-  const review = job.kind === "development" && job.state === "needs_review";
+  const review = job.kind === "development" && job.state === "needs_review" && job.mode !== "auto";
   const label = activityLabel(job, now, offline);
   async function perform(action2) {
     setBusy(true);
@@ -10375,50 +10469,71 @@ function JobCard({ job, now, offline, floating = false }) {
     }
   }
   const compact = fold && !review && job.state !== "confirm" && job.state !== "interrupted";
-  return h7(
+  return h8(
     "section",
     { className: floating ? "ws-ai ws-ai-float" : "ai-entry", "aria-label": kind(job) + "\u8FDB\u5EA6" },
-    h7(
+    h8(
       "div",
       { className: "ai-row" },
-      h7("strong", { className: "ai-fill" }, kind(job)),
-      h7("span", { className: "ai-badge", style: { color: tone(job) } }, states[job.state]),
-      h7("span", null, time2((job.ended || now) - job.started)),
+      h8("strong", { className: "ai-fill" }, kind(job)),
+      h8("span", { className: "ai-badge", style: { color: tone(job) } }, job.state === "needs_review" && job.mode === "auto" ? "\u5DF2\u7ED3\u675F \xB7 \u5F85\u590D\u6838" : states[job.state]),
+      h8("span", null, time2((job.ended || now) - job.started)),
       floating && !review && job.state !== "confirm" && job.state !== "interrupted" && action(compact ? "\u5C55\u5F00" : "\u6536\u8D77", () => setFold(!fold))
     ),
-    !compact && h7(
+    !compact && h8(
       "div",
       null,
-      h7("div", { className: "ai-muted ai-fill", style: { marginTop: 5 } }, job.title + " \xB7 r" + job.revision + " \xB7 " + new Date(job.started).toLocaleString("zh-CN")),
-      h7(
+      h8("div", { className: "ai-muted ai-fill", style: { marginTop: 5 } }, job.title + " \xB7 r" + job.revision + " \xB7 " + new Date(job.started).toLocaleString("zh-CN")),
+      h8(
         "div",
         { className: "ai-row", style: { marginTop: 9 } },
-        h7("b", { className: "ai-fill", title: job.phase }, job.phase),
-        job.total > 0 && h7("span", null, job.finished + "/" + job.total)
+        h8("b", { className: "ai-fill", title: job.phase }, job.phase),
+        job.total > 0 && h8("span", null, job.finished + "/" + job.total)
       ),
-      live && job.total > 0 && h7("progress", { value: job.finished, max: job.total, "aria-label": "\u672C\u9636\u6BB5\u8FDB\u5EA6" }),
-      h7("div", { role: "status", style: { color: offline || label.includes("\u6CA1\u6709\u65B0\u4E8B\u4EF6") ? "var(--ai-warn)" : tone(job) } }, label),
-      h7(
+      live && job.total > 0 && h8("progress", { value: job.finished, max: job.total, "aria-label": "\u672C\u9636\u6BB5\u8FDB\u5EA6" }),
+      h8("div", { role: "status", style: { color: offline || label.includes("\u6CA1\u6709\u65B0\u4E8B\u4EF6") ? "var(--ai-warn)" : tone(job) } }, label),
+      h8(
         "div",
         { className: "ai-metrics" },
-        h7("span", null, "AI \u8C03\u7528 " + job.calls),
-        h7("span", null, "\u4E8B\u4EF6 " + job.events),
-        h7("span", null, "\u5DE5\u5177 " + job.tools),
-        job.kind === "development" && h7("span", null, "\u4FEE\u590D " + job.repairs)
+        h8("span", null, "AI \u8C03\u7528 " + job.calls),
+        h8("span", null, "\u4E8B\u4EF6 " + job.events),
+        h8("span", null, "\u5DE5\u5177 " + job.tools),
+        job.kind === "development" && h8("span", null, "\u4FEE\u590D " + job.repairs),
+        job.kind === "development" && typeof job.verify === "boolean" && h8("span", null, job.verify ? "\u542B\u5DE5\u7A0B\u6784\u5EFA\u4E0E\u6D4B\u8BD5" : "\u4EC5\u9759\u6001\u6821\u9A8C"),
+        job.receiptCorrections > 0 && h8("span", null, "\u56DE\u6267\u8865\u6B63 " + job.receiptCorrections + " \u6B21")
       ),
-      live && job.currentItem && h7("div", { className: "ai-fill", title: job.currentFile || job.plan?.find((i) => i.id === job.currentItem)?.files.join(" \xB7 ") }, job.currentItem + " \xB7 " + itemProgress(job, job.currentItem, now) + (job.currentFile ? " \xB7 " + job.currentFile : "")),
-      job.coverage && h7("div", { className: "ai-muted" }, "\u6765\u6E90 " + job.coverage.total + " \xB7 \u7EB3\u5165 " + job.coverage.included + " \xB7 \u6392\u9664 " + job.coverage.excluded + " \xB7 \u901A\u8FC7 " + (job.coverage.passed || 0)),
-      (floating || detail || job.state === "confirm") && h7(Detail2, { job: job.steps ? job : { ...detail?.job, ...job }, report: detail?.report, now }),
-      review && !detail && h7("div", null, "\u5DE5\u4F5C\u6D41\u6B63\u5728\u7B49\u5F85\uFF0C\u8BF7\u67E5\u770B\u8BE6\u60C5\u540E\u9A8C\u6536\u3002"),
-      job.checkpoint && (live || job.state === "interrupted") && h7("div", { className: "ai-muted" }, "\u65AD\u70B9 \xB7 \u5DF2\u6838\u5BF9 " + job.checkpoint.saved + "/" + job.checkpoint.total + " \u9879 \xB7 " + new Date(job.checkpoint.at).toLocaleTimeString("zh-CN") + (job.attempt > 1 ? " \xB7 \u7EED\u8DD1 " + (job.attempt - 1) + " \u6B21" : "")),
-      preview && job.state === "interrupted" && h7(
+      live && job.workers?.length > 0 && h8("div", { className: "ai-detail" }, job.workers.map((w) => h8(
+        "div",
+        { key: w.id },
+        h8("b", null, w.id + " \xB7 " + (w.correcting ? "\u8865\u6B63\u56DE\u6267 " + w.correcting : w.state)),
+        " \xB7 " + time2(now - w.started),
+        h8("div", { className: "ai-muted" }, w.file || job.plan?.find((item) => item.id === w.id)?.goal)
+      ))),
+      job.feedback?.length > 0 && h8(
+        "details",
+        null,
+        h8("summary", null, "\u7814\u53D1\u53CD\u9988 \xB7 " + job.feedback.length + " \u6761"),
+        h8("div", { className: "ai-detail" }, job.feedback.map((v, i) => h8("div", { key: i }, v)))
+      ),
+      job.skillWarnings?.length > 0 && h8(
+        "details",
+        { style: { color: "var(--ai-warn)" } },
+        h8("summary", null, "\u6280\u80FD\u8B66\u544A " + job.skillWarnings.length + " \u6761 \xB7 \u4E0D\u963B\u585E\u6267\u884C"),
+        h8("div", { className: "ai-detail" }, job.skillWarnings.map((message, i) => h8("div", { key: i }, message)))
+      ),
+      live && job.currentItem && h8("div", { className: "ai-fill", title: job.currentFile || job.plan?.find((i) => i.id === job.currentItem)?.files.join(" \xB7 ") }, job.currentItem + " \xB7 " + itemProgress(job, job.currentItem, now) + (job.currentFile ? " \xB7 " + job.currentFile : "")),
+      job.coverage && h8("div", { className: "ai-muted" }, "\u6765\u6E90 " + job.coverage.total + " \xB7 \u7EB3\u5165 " + job.coverage.included + " \xB7 \u6392\u9664 " + job.coverage.excluded + " \xB7 \u901A\u8FC7 " + (job.coverage.passed || 0)),
+      (floating || detail || job.state === "confirm") && h8(Detail2, { job: job.steps ? job : { ...detail?.job, ...job }, report: detail?.report, now }),
+      review && !detail && h8("div", null, "\u5DE5\u4F5C\u6D41\u6B63\u5728\u7B49\u5F85\uFF0C\u8BF7\u67E5\u770B\u8BE6\u60C5\u540E\u9A8C\u6536\u3002"),
+      job.checkpoint && (live || job.state === "interrupted") && h8("div", { className: "ai-muted" }, "\u65AD\u70B9 \xB7 \u5DF2\u6536\u56DE\u6267 " + (job.checkpoint.received ?? job.checkpoint.saved) + "/" + job.checkpoint.total + " \xB7 \u9A8C\u6536\u901A\u8FC7 " + job.checkpoint.saved + " \u9879 \xB7 " + new Date(job.checkpoint.at).toLocaleTimeString("zh-CN") + (job.attempt > 1 ? " \xB7 \u7EED\u8DD1 " + (job.attempt - 1) + " \u6B21" : "")),
+      preview && job.state === "interrupted" && h8(
         "div",
         { className: "ai-detail" },
-        h7("b", null, preview.pending ? "\u4E0A\u6B21\u5199\u5165\u672A\u6536\u5230\u5B8C\u6574\u56DE\u6267" : "\u5DF2\u6838\u5BF9 Git \u57FA\u7EBF"),
-        h7("div", null, preview.pending ? "\u8BF7\u6838\u5BF9 " + preview.pending + " \u53CA\u4E0B\u5217\u6587\u4EF6\u3002\u786E\u8BA4\u540E\u7EE7\u7EED\u672A\u5B8C\u6210\u64CD\u4F5C\uFF0C\u53EF\u80FD\u518D\u6B21\u6267\u884C\u547D\u4EE4\u3002" : "\u590D\u7528\u672C\u6B21\u8FD0\u884C\u7684 UI Spec \u4E0E\u5DF2\u4FDD\u5B58\u7684\u6210\u679C\u3002"),
-        preview.changed.map((file) => h7("div", { key: file }, file))
+        h8("b", null, preview.pending ? "\u4E0A\u6B21\u5199\u5165\u672A\u6536\u5230\u5B8C\u6574\u56DE\u6267" : "\u5DF2\u6838\u5BF9 Git \u57FA\u7EBF"),
+        h8("div", null, preview.pending ? "\u8BF7\u6838\u5BF9 " + preview.pending + " \u53CA\u4E0B\u5217\u6587\u4EF6\u3002\u786E\u8BA4\u540E\u7EE7\u7EED\u672A\u5B8C\u6210\u64CD\u4F5C\uFF0C\u53EF\u80FD\u518D\u6B21\u6267\u884C\u547D\u4EE4\u3002" : "\u590D\u7528\u672C\u6B21\u8FD0\u884C\u7684 UI Spec \u4E0E\u5DF2\u4FDD\u5B58\u7684\u6210\u679C\u3002"),
+        preview.changed.map((file) => h8("div", { key: file }, file))
       ),
-      h7(
+      h8(
         "div",
         { className: "ai-row", style: { marginTop: 8, flexWrap: "wrap" } },
         (!floating || !!job.reportId) && action(detail ? "\u6536\u8D77\u8BE6\u60C5" : "\u67E5\u770B\u8BE6\u60C5", () => perform("detail"), busy),
@@ -10429,7 +10544,7 @@ function JobCard({ job, now, offline, floating = false }) {
         job.checkpoint && job.state === "interrupted" && (preview ? action(preview.pending ? "\u5DF2\u6838\u5BF9\uFF0C\u7EE7\u7EED" : "\u786E\u8BA4\u7EE7\u7EED", () => perform("resume"), busy || offline) : action("\u4ECE\u65AD\u70B9\u7EE7\u7EED", () => perform("preview"), busy || offline)),
         live && action(job.kind === "development" ? "\u7EC8\u6B62\u5DE5\u4F5C\u6D41" : "\u505C\u6B62\u5DE5\u4F5C\u6D41", () => perform("cancel"), busy || offline)
       ),
-      error && h7("div", { role: "alert" }, error)
+      error && h8("div", { role: "alert" }, error)
     )
   );
 }
@@ -10457,12 +10572,12 @@ function ActivityHistory({ doc }) {
       clearTimeout(timer);
     };
   }, [doc.project, doc.id, doc.revision]);
-  return h7(
+  return h8(
     "div",
     { className: "ws-ai" },
-    h7("style", null, css4),
-    offline && h7("div", { role: "alert" }, "\u8FDB\u5EA6\u8FDE\u63A5\u4E2D\u65AD\uFF0C\u6B63\u5728\u91CD\u8FDE"),
-    data?.jobs?.length ? data.jobs.map((job) => h7(JobCard, { key: job.taskId, job, now: data.now, offline })) : h7("div", { className: "ai-muted" }, data ? "\u5F53\u524D\u9700\u6C42\u7248\u672C\u6682\u65E0 AI \u4EFB\u52A1\u3002\u751F\u6210 UI Spec \u548C\u6267\u884C\u7814\u53D1\u4EFB\u52A1\u65F6\u4F1A\u5728\u8FD9\u91CC\u663E\u793A\u8FDB\u5EA6\u3002" : "\u6B63\u5728\u8BFB\u53D6\u8FDB\u5EA6\u2026")
+    h8("style", null, css4),
+    offline && h8("div", { role: "alert" }, "\u8FDB\u5EA6\u8FDE\u63A5\u4E2D\u65AD\uFF0C\u6B63\u5728\u91CD\u8FDE"),
+    data?.jobs?.length ? data.jobs.map((job) => h8(JobCard, { key: job.taskId, job, now: data.now, offline })) : h8("div", { className: "ai-muted" }, data ? "\u5F53\u524D\u9700\u6C42\u7248\u672C\u6682\u65E0 AI \u4EFB\u52A1\u3002\u751F\u6210 UI Spec \u548C\u6267\u884C\u7814\u53D1\u4EFB\u52A1\u65F6\u4F1A\u5728\u8FD9\u91CC\u663E\u793A\u8FDB\u5EA6\u3002" : "\u6B63\u5728\u8BFB\u53D6\u8FDB\u5EA6\u2026")
   );
 }
 function monitorAI(read2 = () => api("ai/live")) {
@@ -10478,12 +10593,12 @@ function monitorAI(read2 = () => api("ai/live")) {
         document.body.append(node2);
         root = createRoot(node2);
       }
-      root.render(h7(
+      root.render(h8(
         "div",
         null,
-        h7("style", null, css4),
-        job && h7(JobCard, { key: job.taskId, job, now: last.now, offline, floating: true }),
-        show && !selected && h7(FailureNotice, {
+        h8("style", null, css4),
+        job && h8(JobCard, { key: job.taskId, job, now: last.now, offline, floating: true }),
+        show && !selected && h8(FailureNotice, {
           item: notice,
           hide: () => {
             hidden = notice.runId;
@@ -10494,7 +10609,7 @@ function monitorAI(read2 = () => api("ai/live")) {
             render();
           }
         }),
-        selected && h7(RunMonitor, { initial: selected, close: () => {
+        selected && h8(RunMonitor, { initial: selected, close: () => {
           selected = null;
           render();
         } })
@@ -10525,7 +10640,7 @@ function monitorAI(read2 = () => api("ai/live")) {
 }
 
 // client.modules/capture-progress.js
-import { createElement as h8, useState as useState7 } from "react";
+import { createElement as h9, useState as useState7 } from "react";
 import { createRoot as createRoot2 } from "react-dom/client";
 
 // chrome-extension/timing.mjs
@@ -10545,7 +10660,7 @@ var phases = {
 var time3 = (ms) => ms < 1e3 ? ms + " ms" : (ms / 1e3).toFixed(1) + " \u79D2";
 var results = { completed: "\u5DF2\u5B8C\u6210", needs_review: "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9", partial: "\u90E8\u5206\u5B8C\u6210", cancelled: "\u5DF2\u53D6\u6D88", failed: "\u5931\u8D25", expired: "\u5DF2\u8FC7\u671F" };
 function PhaseTimes({ job }) {
-  return h8(
+  return h9(
     "div",
     { style: {
       display: "grid",
@@ -10555,11 +10670,11 @@ function PhaseTimes({ job }) {
       fontVariantNumeric: "tabular-nums",
       lineHeight: "20px"
     } },
-    Object.entries(phases).filter(([key]) => job.durations[key] != null).map(([key, label]) => h8(
+    Object.entries(phases).filter(([key]) => job.durations[key] != null).map(([key, label]) => h9(
       "div",
       { key, style: { display: "flex", justifyContent: "space-between", gap: 4 } },
-      h8("span", null, label),
-      h8("span", null, time3(job.durations[key]))
+      h9("span", null, label),
+      h9("span", null, time3(job.durations[key]))
     ))
   );
 }
@@ -10571,7 +10686,7 @@ function ProgressCard({ job }) {
   if (hidden && done) return null;
   const color2 = done && state !== "completed" ? "#ffb490" : "#6edbc8";
   const countText = count ? count.unit === "\u4E0A\u4F20" ? count.current + "%" : count.unit + " " + count.current + "/" + count.total : "";
-  return h8(
+  return h9(
     "aside",
     { "aria-label": "\u8BBE\u8BA1\u7A3F\u91C7\u96C6\u8FDB\u5EA6", style: {
       position: "fixed",
@@ -10592,28 +10707,28 @@ function ProgressCard({ job }) {
       font: "13px/1.6 system-ui,sans-serif",
       fontVariantNumeric: "tabular-nums"
     } },
-    h8(
+    h9(
       "div",
       { style: { display: "flex", alignItems: "center", gap: 8 } },
-      h8("strong", { style: { color: color2, flex: 1 } }, "Figma \xB7 " + job.index + "/" + job.total + " \xB7 " + (done || phase)),
-      h8("span", null, time3(job.elapsedMs)),
-      h8("button", {
+      h9("strong", { style: { color: color2, flex: 1 } }, "Figma \xB7 " + job.index + "/" + job.total + " \xB7 " + (done || phase)),
+      h9("span", null, time3(job.elapsedMs)),
+      h9("button", {
         type: "button",
         style: { color: color2, background: "transparent", border: 0, cursor: "pointer", font: "inherit" },
         onClick: () => done ? hide(true) : toggle(!collapsed)
       }, done ? "\u5173\u95ED" : collapsed ? "\u5C55\u5F00" : "\u6536\u8D77")
     ),
-    (!collapsed || done) && h8(
+    (!collapsed || done) && h9(
       "div",
       { style: { marginTop: 6 } },
-      h8("div", { role: "status", style: { overflowWrap: "anywhere" } }, message),
-      !done && count && h8(
+      h9("div", { role: "status", style: { overflowWrap: "anywhere" } }, message),
+      !done && count && h9(
         "div",
         { style: { display: "flex", alignItems: "center", gap: 10 } },
-        h8("progress", { value: count.current, max: count.total, "aria-label": count.unit, style: { flex: 1, minWidth: 0, accentColor: color2 } }),
+        h9("progress", { value: count.current, max: count.total, "aria-label": count.unit, style: { flex: 1, minWidth: 0, accentColor: color2 } }),
         countText
       ),
-      h8("div", { style: { borderTop: "1px solid #ffffff24", marginTop: 9, paddingTop: 8, color: "#c1cdd2" } }, h8(PhaseTimes, { job }))
+      h9("div", { style: { borderTop: "1px solid #ffffff24", marginTop: 9, paddingTop: 8, color: "#c1cdd2" } }, h9(PhaseTimes, { job }))
     )
   );
 }
@@ -10639,7 +10754,7 @@ function monitorCaptures(read2 = () => api("capture/status")) {
         document.body.append(node2);
         root = createRoot2(node2);
       }
-      root.render(h8(ProgressCard, { key: job.requestId, job }));
+      root.render(h9(ProgressCard, { key: job.requestId, job }));
     } else clear();
     timer = setTimeout(poll, job ? 900 : 2200);
   }
@@ -10652,10 +10767,10 @@ function monitorCaptures(read2 = () => api("capture/status")) {
 }
 
 // client.modules/environment.js
-import { createElement as h10, useEffect as useEffect8, useRef as useRef6, useState as useState9 } from "react";
+import { createElement as h11, useEffect as useEffect8, useRef as useRef6, useState as useState9 } from "react";
 
 // client.modules/extension.js
-import { createElement as h9, useEffect as useEffect7, useState as useState8, useSyncExternalStore } from "react";
+import { createElement as h10, useEffect as useEffect7, useState as useState8, useSyncExternalStore } from "react";
 function Connector({ bridge }) {
   const status = useSyncExternalStore(bridge.subscribe, bridge.snapshot);
   const [connection, show] = useState8(null);
@@ -10676,7 +10791,7 @@ function Connector({ bridge }) {
       clearTimeout(timer);
     };
   }, [status.connected]);
-  const health = connection && h9(
+  const health = connection && h10(
     "small",
     { className: connection.connected ? "lb-accent" : "", role: "status" },
     "\u4E3B\u673A\u68C0\u6D4B \xB7 " + connection.message + (connection.connected && !status.connected ? "\uFF08\u5176\u4ED6\u6807\u7B7E\u9875\uFF09" : "")
@@ -10725,40 +10840,40 @@ function Connector({ bridge }) {
   const flowx = globalThis.location?.origin + "/";
   const manage = "chrome://extensions/";
   const supported = typeof globalThis.chrome?.runtime?.sendMessage === "function";
-  const row5 = (...items) => h9("div", { className: "lb-row lb-wrap" }, ...items);
+  const row5 = (...items) => h10("div", { className: "lb-row lb-wrap" }, ...items);
   const secondary = (label, action2) => button(label, action2, "", { disabled: busy });
-  const message = h9("small", { className: error ? "lb-error" : "", role: "status" }, error || notice || status.message);
-  if (status.connected) return h9(
+  const message = h10("small", { className: error ? "lb-error" : "", role: "status" }, error || notice || status.message);
+  if (status.connected) return h10(
     "div",
     { className: "ws-install" },
-    row5(h9("strong", { className: "lb-grow" }, "workshop \xB7 Figma \u91C7\u96C6"), secondary("\u65AD\u5F00\u8FDE\u63A5", () => {
+    row5(h10("strong", { className: "lb-grow" }, "workshop \xB7 Figma \u91C7\u96C6"), secondary("\u65AD\u5F00\u8FDE\u63A5", () => {
       tell("");
       fail("");
       bridge.stop();
     })),
     health,
-    h9("small", null, status.paired ? "\u5DF2\u914D\u5BF9\u672C\u673A\u3002\u4FDD\u6301\u672C\u6807\u7B7E\u9875\u5F00\u542F\uFF0C\u9884\u6388\u6743\u6D41\u7A0B\u5C06\u81EA\u52A8\u91C7\u96C6\u3002" : "\u666E\u901A\u6269\u5C55\u9700\u8981\u9010\u6279\u786E\u8BA4\u3002\u300C\u91C7\u96C6\u8BBE\u8BA1\u7A3F\u300D\u514D\u786E\u8BA4\u8BF7\u4F7F\u7528\u4E0A\u65B9\u7684\u4E13\u7528\u6D4F\u89C8\u5668\u3002"),
-    !status.paired && info?.paired && h9("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"),
+    h10("small", null, status.paired ? "\u5DF2\u914D\u5BF9\u672C\u673A\u3002\u4FDD\u6301\u672C\u6807\u7B7E\u9875\u5F00\u542F\uFF0C\u9884\u6388\u6743\u6D41\u7A0B\u5C06\u81EA\u52A8\u91C7\u96C6\u3002" : "\u666E\u901A\u6269\u5C55\u9700\u8981\u9010\u6279\u786E\u8BA4\u3002\u300C\u91C7\u96C6\u8BBE\u8BA1\u7A3F\u300D\u514D\u786E\u8BA4\u8BF7\u4F7F\u7528\u4E0A\u65B9\u7684\u4E13\u7528\u6D4F\u89C8\u5668\u3002"),
+    !status.paired && info?.paired && h10("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"),
     message
   );
-  return h9(
+  return h10(
     "section",
     { className: "ws-install", "aria-label": "\u5B89\u88C5 Chrome \u6269\u5C55" },
     row5(
-      h9("strong", { className: "lb-grow" }, "\u5B89\u88C5 Chrome \u6269\u5C55"),
-      info?.download && h9("a", { href: info.download, download: true }, "\u4E0B\u8F7D\u6269\u5C55 ZIP \xB7 " + info.version)
+      h10("strong", { className: "lb-grow" }, "\u5B89\u88C5 Chrome \u6269\u5C55"),
+      info?.download && h10("a", { href: info.download, download: true }, "\u4E0B\u8F7D\u6269\u5C55 ZIP \xB7 " + info.version)
     ),
-    info?.paired && row5(h9("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"), h9("small", null, "\u5DF2\u914D\u7F6E\u9884\u6388\u6743\u7684\u4E13\u5C5E\u6D41\u7A0B\u4F7F\u7528\u6B64\u7248\u672C\uFF0C\u4EC5\u9650\u672C\u673A\u3002")),
+    info?.paired && row5(h10("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"), h10("small", null, "\u5DF2\u914D\u7F6E\u9884\u6388\u6743\u7684\u4E13\u5C5E\u6D41\u7A0B\u4F7F\u7528\u6B64\u7248\u672C\uFF0C\u4EC5\u9650\u672C\u673A\u3002")),
     health,
-    loadError ? row5(h9("span", null, "\u65E0\u6CD5\u8BFB\u53D6\u5B89\u88C5\u4FE1\u606F"), secondary("\u91CD\u8BD5", () => reload(retry + 1))) : !info ? h9("small", null, "\u6B63\u5728\u8BFB\u53D6\u968F\u9644\u6269\u5C55\u2026") : h9(
+    loadError ? row5(h10("span", null, "\u65E0\u6CD5\u8BFB\u53D6\u5B89\u88C5\u4FE1\u606F"), secondary("\u91CD\u8BD5", () => reload(retry + 1))) : !info ? h10("small", null, "\u6B63\u5728\u8BFB\u53D6\u968F\u9644\u6269\u5C55\u2026") : h10(
       "ol",
       null,
-      h9("li", null, "\u5728 Chrome \u5730\u5740\u680F\u6253\u5F00 ", h9("code", null, manage), "\uFF0C\u5F00\u542F\u300C\u5F00\u53D1\u8005\u6A21\u5F0F\u300D\u3002"),
-      h9("li", null, "\u70B9\u51FB\u300C\u52A0\u8F7D\u5DF2\u89E3\u538B\u7684\u6269\u5C55\u7A0B\u5E8F\u300D\uFF0C", info.directory ? "\u9009\u62E9\u4E0B\u65B9\u76EE\u5F55\u3002Mac \u53EF\u6309 \u21E7\u2318G \u7C98\u8D34\u8DEF\u5F84\u3002" : "\u89E3\u538B\u4E0B\u8F7D\u7684 ZIP \u5E76\u9009\u62E9\u542B manifest.json \u7684\u76EE\u5F55\u3002"),
-      h9("li", null, "\u5728\u540C\u4E00 Chrome \u6253\u5F00\u672C\u673A Flowx\uFF0C\u5237\u65B0\u540E\u70B9\u300C\u68C0\u6D4B\u5E76\u8FDE\u63A5\u300D\u3002\u5DF2\u914D\u5BF9\u7684\u81EA\u52A8\u6D41\u7A0B\u53EF\u514D\u786E\u8BA4\u3002")
+      h10("li", null, "\u5728 Chrome \u5730\u5740\u680F\u6253\u5F00 ", h10("code", null, manage), "\uFF0C\u5F00\u542F\u300C\u5F00\u53D1\u8005\u6A21\u5F0F\u300D\u3002"),
+      h10("li", null, "\u70B9\u51FB\u300C\u52A0\u8F7D\u5DF2\u89E3\u538B\u7684\u6269\u5C55\u7A0B\u5E8F\u300D\uFF0C", info.directory ? "\u9009\u62E9\u4E0B\u65B9\u76EE\u5F55\u3002Mac \u53EF\u6309 \u21E7\u2318G \u7C98\u8D34\u8DEF\u5F84\u3002" : "\u89E3\u538B\u4E0B\u8F7D\u7684 ZIP \u5E76\u9009\u62E9\u542B manifest.json \u7684\u76EE\u5F55\u3002"),
+      h10("li", null, "\u5728\u540C\u4E00 Chrome \u6253\u5F00\u672C\u673A Flowx\uFF0C\u5237\u65B0\u540E\u70B9\u300C\u68C0\u6D4B\u5E76\u8FDE\u63A5\u300D\u3002\u5DF2\u914D\u5BF9\u7684\u81EA\u52A8\u6D41\u7A0B\u53EF\u514D\u786E\u8BA4\u3002")
     ),
     info?.directory && row5(
-      h9("input", {
+      h10("input", {
         className: "lb-grow",
         readOnly: true,
         value: info.directory,
@@ -10767,19 +10882,19 @@ function Connector({ bridge }) {
       }),
       secondary("\u590D\u5236\u6269\u5C55\u76EE\u5F55", () => copy(info.directory, "\u5DF2\u590D\u5236\u76EE\u5F55\uFF0C\u5728 Chrome \u9009\u62E9\u6587\u4EF6\u5939\u65F6\u7C98\u8D34\u5373\u53EF\u3002"))
     ),
-    !supported && h9("small", null, "\u5F53\u524D\u9875\u9762\u65E0\u6CD5\u8C03\u7528\u6269\u5C55\u3002\u8BF7\u5728\u5DF2\u5B89\u88C5\u6269\u5C55\u7684 Chrome \u4E2D\u91CD\u65B0\u6253\u5F00 Flowx\u3002"),
+    !supported && h10("small", null, "\u5F53\u524D\u9875\u9762\u65E0\u6CD5\u8C03\u7528\u6269\u5C55\u3002\u8BF7\u5728\u5DF2\u5B89\u88C5\u6269\u5C55\u7684 Chrome \u4E2D\u91CD\u65B0\u6253\u5F00 Flowx\u3002"),
     row5(
       button(busy ? "\u8FDE\u63A5\u4E2D\u2026" : "\u68C0\u6D4B\u5E76\u8FDE\u63A5", () => connect(info.id), "lb-primary", { disabled: busy || !info?.id }),
       secondary("\u590D\u5236\u7BA1\u7406\u9875\u5730\u5740", () => copy(manage, "\u5DF2\u590D\u5236\uFF0C\u8BF7\u7C98\u8D34\u5230 Chrome \u5730\u5740\u680F\u3002")),
       secondary("\u590D\u5236 Flowx \u5730\u5740", () => copy(flowx, "\u5DF2\u590D\u5236\uFF0C\u8BF7\u7528 Chrome \u6253\u5F00 Flowx\u3002"))
     ),
     message,
-    h9(
+    h10(
       "details",
       null,
-      h9("summary", null, "\u624B\u52A8\u6307\u5B9A\u5176\u4ED6\u6269\u5C55 ID"),
+      h10("summary", null, "\u624B\u52A8\u6307\u5B9A\u5176\u4ED6\u6269\u5C55 ID"),
       row5(
-        h9("input", {
+        h10("input", {
           "aria-label": "Chrome \u6269\u5C55 ID",
           placeholder: "32 \u4F4D\u6269\u5C55 ID",
           maxLength: 32,
@@ -10825,51 +10940,51 @@ function FigmaCapture({ bridge, project, projectName, refresh }) {
   const login = info?.state === "login", running = info?.state === "busy";
   const enabled = info?.state === "ready" || running;
   const label = running ? "\u6B63\u5728\u540E\u53F0\u91C7\u96C6" : enabled ? "\u540E\u53F0\u91C7\u96C6\u5DF2\u542F\u7528" : login ? "\u7B49\u5F85\u767B\u5F55" : info?.enabled ? "\u672A\u627E\u5230\u4E13\u7528\u767B\u5F55\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : "\u4F7F\u7528\u4E13\u7528\u6D4F\u89C8\u5668";
-  return h9(
+  return h10(
     "div",
     { className: "lb-stack" },
-    h9(
+    h10(
       "section",
       { className: "ws-install", "aria-label": "Figma \u540E\u53F0\u91C7\u96C6" },
-      h9(
+      h10(
         "div",
         { className: "lb-row lb-wrap" },
-        h9("strong", { className: "lb-grow" }, "Figma \u540E\u53F0\u91C7\u96C6"),
-        h9("small", { className: enabled ? "lb-accent" : "", role: "status" }, label)
+        h10("strong", { className: "lb-grow" }, "Figma \u540E\u53F0\u91C7\u96C6"),
+        h10("small", { className: enabled ? "lb-accent" : "", role: "status" }, label)
       ),
-      !project ? h9("p", null, "\u5148\u9009\u62E9\u9879\u76EE\uFF0C\u518D\u542F\u7528\u540E\u53F0\u91C7\u96C6\u3002") : info && !info.available ? h9("p", null, "\u672A\u627E\u5230\u672C\u673A Chrome \u6216 Chromium\uFF0C\u53EF\u5B89\u88C5\u6D4F\u89C8\u5668\u540E\u91CD\u65B0\u68C0\u6D4B\u3002") : info && h9(
+      !project ? h10("p", null, "\u5148\u9009\u62E9\u9879\u76EE\uFF0C\u518D\u542F\u7528\u540E\u53F0\u91C7\u96C6\u3002") : info && !info.available ? h10("p", null, "\u672A\u627E\u5230\u672C\u673A Chrome \u6216 Chromium\uFF0C\u53EF\u5B89\u88C5\u6D4F\u89C8\u5668\u540E\u91CD\u65B0\u68C0\u6D4B\u3002") : info && h10(
         "div",
         { className: "lb-stack" },
-        h9("p", null, login ? "\u5728\u4E13\u7528\u7A97\u53E3\u767B\u5F55 Figma\uFF0C\u5B8C\u6210\u540E\u56DE\u5230\u8FD9\u91CC\u542F\u7528\u3002\u4E13\u7528\u7A97\u53E3\u5C06\u5173\u95ED\u3002" : enabled ? info.windowed ? "\u9690\u85CF\u91C7\u96C6\u4F7F\u7528\u666E\u901A Chrome \u7684\u540E\u53F0\u9875\u9762\uFF0C\u65E0\u9700\u5207\u6362\u7A97\u53E3\u6216\u9010\u6279\u786E\u8BA4\u3002\u9700\u8981 Chrome 146 \u6216\u66F4\u9AD8\u7248\u672C\u3002" : "\u81EA\u52A8\u6A21\u5F0F\u4F18\u5148\u4F7F\u7528\u65E0\u754C\u9762 Chrome\u3002\u82E5 CloudFront \u8FD4\u56DE 403\uFF0C\u5C06\u81EA\u52A8\u6539\u7528 Chrome \u9690\u85CF\u9875\u9762\u4E00\u6B21\u3002\u91C7\u96C6\u6210\u529F\u540E\u672C\u9879\u76EE\u6CBF\u7528\u9690\u85CF\u91C7\u96C6\u3002" : "\u4F7F\u7528\u672C\u673A Chrome \u7684\u72EC\u7ACB\u767B\u5F55\u7A97\u53E3\u3002\u542F\u7528\u540E\u65E0\u9700\u5B89\u88C5\u6269\u5C55\uFF0C\u4E5F\u65E0\u9700\u9010\u6279\u786E\u8BA4\u3002"),
-        h9("small", null, "\u4EC5\u91C7\u96C6\u300C" + projectName + "\u300D\u4E2D\u521B\u5EFA\u9700\u6C42\u6216\u8FD0\u884C\u5DE5\u4F5C\u6D41\u65F6\u5F15\u7528\u7684\u8BBE\u8BA1\u3002\u91CD\u542F\u540E\u4FDD\u7559\u4E13\u7528\u767B\u5F55\uFF0C\u767B\u5F55\u8FC7\u671F\u9700\u91CD\u65B0\u8BA4\u8BC1\u3002\u5173\u95ED\u540E\u53F0\u91C7\u96C6\u4F1A\u6E05\u9664\u6B64\u9879\u76EE\u7684\u4E13\u7528\u767B\u5F55\u3002\u91C7\u96C6\u53EF\u80FD\u66F4\u65B0\u526A\u8D34\u677F\u3002"),
-        h9(
+        h10("p", null, login ? "\u5728\u4E13\u7528\u7A97\u53E3\u767B\u5F55 Figma\uFF0C\u5B8C\u6210\u540E\u56DE\u5230\u8FD9\u91CC\u542F\u7528\u3002\u4E13\u7528\u7A97\u53E3\u5C06\u5173\u95ED\u3002" : enabled ? info.windowed ? "\u9690\u85CF\u91C7\u96C6\u4F7F\u7528\u666E\u901A Chrome \u7684\u540E\u53F0\u9875\u9762\uFF0C\u65E0\u9700\u5207\u6362\u7A97\u53E3\u6216\u9010\u6279\u786E\u8BA4\u3002\u9700\u8981 Chrome 146 \u6216\u66F4\u9AD8\u7248\u672C\u3002" : "\u81EA\u52A8\u6A21\u5F0F\u4F18\u5148\u4F7F\u7528\u65E0\u754C\u9762 Chrome\u3002\u82E5 CloudFront \u8FD4\u56DE 403\uFF0C\u5C06\u81EA\u52A8\u6539\u7528 Chrome \u9690\u85CF\u9875\u9762\u4E00\u6B21\u3002\u91C7\u96C6\u6210\u529F\u540E\u672C\u9879\u76EE\u6CBF\u7528\u9690\u85CF\u91C7\u96C6\u3002" : "\u4F7F\u7528\u672C\u673A Chrome \u7684\u72EC\u7ACB\u767B\u5F55\u7A97\u53E3\u3002\u542F\u7528\u540E\u65E0\u9700\u5B89\u88C5\u6269\u5C55\uFF0C\u4E5F\u65E0\u9700\u9010\u6279\u786E\u8BA4\u3002"),
+        h10("small", null, "\u4EC5\u91C7\u96C6\u300C" + projectName + "\u300D\u4E2D\u521B\u5EFA\u9700\u6C42\u6216\u8FD0\u884C\u5DE5\u4F5C\u6D41\u65F6\u5F15\u7528\u7684\u8BBE\u8BA1\u3002\u91CD\u542F\u540E\u4FDD\u7559\u4E13\u7528\u767B\u5F55\uFF0C\u767B\u5F55\u8FC7\u671F\u9700\u91CD\u65B0\u8BA4\u8BC1\u3002\u5173\u95ED\u540E\u53F0\u91C7\u96C6\u4F1A\u6E05\u9664\u6B64\u9879\u76EE\u7684\u4E13\u7528\u767B\u5F55\u3002\u91C7\u96C6\u53EF\u80FD\u66F4\u65B0\u526A\u8D34\u677F\u3002"),
+        h10(
           "div",
           { className: "lb-row lb-wrap" },
           !enabled && button(login ? "\u5DF2\u767B\u5F55\uFF0C\u542F\u7528\u672C\u9879\u76EE" : "\u767B\u5F55 Figma", () => change(login ? "enable" : "login"), "lb-primary", { disabled: busy || info.state === "closing" }),
           enabled && button(info.windowed ? "\u5207\u6362\u5230\u81EA\u52A8\u6A21\u5F0F" : "\u4F7F\u7528\u9690\u85CF\u91C7\u96C6", () => change(info.windowed ? "headless" : "windowed"), "", { disabled: busy || running }),
           (login || info.enabled) && button(login ? "\u53D6\u6D88\u767B\u5F55" : "\u5173\u95ED\u5E76\u6E05\u9664\u767B\u5F55", () => change("disable"), "", { disabled: busy || running }),
-          busy && h9("small", null, "\u6B63\u5728\u5207\u6362\u4E13\u7528\u6D4F\u89C8\u5668\u2026")
+          busy && h10("small", null, "\u6B63\u5728\u5207\u6362\u4E13\u7528\u6D4F\u89C8\u5668\u2026")
         )
       ),
-      error && h9("small", { role: "alert", className: "lb-error" }, error)
+      error && h10("small", { role: "alert", className: "lb-error" }, error)
     ),
-    h9("details", null, h9("summary", null, "\u4F7F\u7528 Chrome \u6269\u5C55\u91C7\u96C6"), h9(Connector, { bridge }))
+    h10("details", null, h10("summary", null, "\u4F7F\u7528 Chrome \u6269\u5C55\u91C7\u96C6"), h10(Connector, { bridge }))
   );
 }
 
 // client.modules/environment.js
 var statuses = { connected: "\u5DF2\u8FDE\u63A5", disconnected: "\u5DF2\u65AD\u5F00", unverified: "\u5F85\u91CD\u65B0\u9A8C\u8BC1", expired: "\u6388\u6743\u8FC7\u671F", unavailable: "\u4E0D\u53EF\u7528", error: "\u68C0\u67E5\u5931\u8D25" };
 var time4 = (ms) => new Date(ms).toLocaleString("zh-CN", { hour12: false });
-var small = (text4, cls = "") => h10("small", { className: cls }, text4);
-var row2 = (label, value, tone2 = "") => h10(
+var small = (text4, cls = "") => h11("small", { className: cls }, text4);
+var row2 = (label, value, tone2 = "") => h11(
   "div",
   { className: "ws-fact", key: label },
-  h10("span", null, label),
-  h10("span", { className: tone2 }, value)
+  h11("span", null, label),
+  h11("span", { className: tone2 }, value)
 );
 var tag = (ok3) => ok3 ? "lb-accent" : "ws-warn";
-var card = (...content3) => h10("section", { className: "ws-probe" }, ...content3);
-var head = (name, action2) => h10("div", { className: "lb-row lb-wrap" }, h10("strong", { className: "lb-grow" }, name), action2);
+var card = (...content3) => h11("section", { className: "ws-probe" }, ...content3);
+var head = (name, action2) => h11("div", { className: "lb-row lb-wrap" }, h11("strong", { className: "lb-grow" }, name), action2);
 async function read(path2, signal) {
   const response = await fetch("/api/" + path2, { signal: AbortSignal.any([signal, AbortSignal.timeout(15e3)]), cache: "no-store" });
   if (!response.ok) throw Error();
@@ -10902,7 +11017,7 @@ function AgentPanel({ data, models, busy, onTest, error, checking }) {
   const pending = !models;
   const issue = models?.issue;
   const ok3 = !!models?.count && !issue && agent.ready;
-  return h10(
+  return h11(
     "div",
     { className: "lb-stack" },
     card(
@@ -10914,14 +11029,14 @@ function AgentPanel({ data, models, busy, onTest, error, checking }) {
       models?.count > 0 && row2("\u76EE\u5F55\u9ED8\u8BA4\u6A21\u578B", models.label || "\u672A\u6307\u5B9A\uFF0C\u968F Codex \u914D\u7F6E"),
       typeof models?.images === "boolean" && row2("\u56FE\u7247\u8F93\u5165", models.images ? "\u652F\u6301" : "\u4E0D\u652F\u6301", tag(models.images)),
       (issue || agent.issue) && small(issue || agent.issue, "ws-warn"),
-      h10(
+      h11(
         "div",
         { role: "status", className: "ws-result" },
-        busy || data.testing ? "\u7B49\u5F85\u6A21\u578B\u56DE\u590D\uFF0C\u6700\u957F 45 \u79D2\u2026" : error ? small(error, "lb-error") : last ? h10(
+        busy || data.testing ? "\u7B49\u5F85\u6A21\u578B\u56DE\u590D\uFF0C\u6700\u957F 45 \u79D2\u2026" : error ? small(error, "lb-error") : last ? h11(
           "div",
           null,
-          h10("strong", { className: tag(last.ok) }, "\u4E0A\u6B21\u6D4B\u8BD5 \xB7 " + last.message),
-          h10("div", null, small([last.model || "Codex \u81EA\u52A8\u9009\u62E9", last.ms + " ms", time4(last.at)].join(" \xB7 ")))
+          h11("strong", { className: tag(last.ok) }, "\u4E0A\u6B21\u6D4B\u8BD5 \xB7 " + last.message),
+          h11("div", null, small([last.model || "Codex \u81EA\u52A8\u9009\u62E9", last.ms + " ms", time4(last.at)].join(" \xB7 ")))
         ) : "\u5C1A\u672A\u6D4B\u8BD5\u6A21\u578B\u56DE\u590D"
       ),
       small("\u6D4B\u8BD5\u4F1A\u5728 Flowx \u65B0\u5EFA\u4E00\u6B21\u53EA\u8BFB\u4F1A\u8BDD\uFF0C\u53D1\u9001\u56FA\u5B9A\u77ED\u53E5\uFF0C\u4E0D\u9644\u5E26\u9879\u76EE\u8D44\u6599\u3002\u53EF\u80FD\u6D88\u8017\u6A21\u578B\u989D\u5EA6\u3002")
@@ -10949,7 +11064,7 @@ function Tools({ tools, settings }) {
       setMsg("\u8BF7\u624B\u52A8\u590D\u5236\u4E0A\u65B9\u547D\u4EE4\u3002");
     }
   }
-  return h10(
+  return h11(
     "div",
     { className: "lb-stack" },
     card(
@@ -10960,11 +11075,11 @@ function Tools({ tools, settings }) {
       files.schemes.length > 0 && row2("\u5171\u4EAB Scheme", files.schemes.join("\u3001")),
       b?.bound && /iOS|macOS/.test(b.platform) && !files.projects.length && !files.workspaces.length && small("\u5728\u5DE5\u7A0B\u6839\u76EE\u5F55\u3001ios \u548C macos \u4E2D\u5747\u672A\u53D1\u73B0 Xcode \u5DE5\u7A0B\u3002", "ws-warn"),
       b?.bound && row2("\u6784\u5EFA\u6B65\u9AA4", b.build ? "\u5DF2\u586B\u5199\uFF0C\u5C1A\u672A\u6267\u884C" : "\u672A\u914D\u7F6E\uFF0C\u8BF7\u5728\u9879\u76EE\u8BBE\u7F6E\u4E2D\u586B\u5199", tag(b.build)),
-      command && h10(
+      command && h11(
         "details",
         null,
-        h10("summary", null, "\u6784\u5EFA\u547D\u4EE4\u5EFA\u8BAE \xB7 " + devices[0].name + " \xB7 iOS " + devices[0].os),
-        h10("pre", null, command),
+        h11("summary", null, "\u6784\u5EFA\u547D\u4EE4\u5EFA\u8BAE \xB7 " + devices[0].name + " \xB7 iOS " + devices[0].os),
+        h11("pre", null, command),
         button("\u590D\u5236\u547D\u4EE4", copy),
         small(msg || "\u8BF7\u5148\u786E\u8BA4 Scheme \u548C\u8BBE\u5907\uFF0C\u68C0\u6D4B\u4E0D\u4F1A\u4FEE\u6539\u8BBE\u7F6E\u6216\u6267\u884C\u6784\u5EFA\u3002")
       )
@@ -10972,11 +11087,11 @@ function Tools({ tools, settings }) {
     card(
       head("\u672C\u673A\u5DE5\u5177", small(time4(tools.at))),
       rows.map((r) => row2(r.label, r.value, tag(r.ok))),
-      devices?.length > 0 && h10(
+      devices?.length > 0 && h11(
         "details",
         null,
-        h10("summary", null, "\u67E5\u770B\u53EF\u7528\u6A21\u62DF\u5668"),
-        devices.map((d) => h10("div", { key: d.id }, d.name + " \xB7 iOS " + d.os + (d.booted ? " \xB7 \u5DF2\u542F\u52A8" : "")))
+        h11("summary", null, "\u67E5\u770B\u53EF\u7528\u6A21\u62DF\u5668"),
+        devices.map((d) => h11("div", { key: d.id }, d.name + " \xB7 iOS " + d.os + (d.booted ? " \xB7 \u5DF2\u542F\u52A8" : "")))
       ),
       small("\u5DE5\u5177\u8DEF\u5F84\u8868\u793A\u627E\u5230\u4E86\u53EF\u6267\u884C\u6587\u4EF6\uFF0C\u672A\u9A8C\u8BC1\u4F9D\u8D56\u548C\u7F16\u8BD1\u7ED3\u679C\u3002")
     )
@@ -11044,15 +11159,15 @@ function DocmostPanel({ refresh }) {
   }
   if (status && !status.origin) return card(
     head("Docmost MCP"),
-    h10("p", null, "\u8BF7\u5728\u542F\u52A8 Flowx \u524D\u8BBE\u7F6E WORKSHOP_DOCMOST_URL\uFF0C\u586B\u5199 Docmost \u7684 HTTPS \u7AD9\u70B9\u6839\u5730\u5740\uFF0C\u672B\u5C3E\u4E0D\u542B\u659C\u6760\u3002\u91CD\u542F\u540E\u518D\u767B\u5F55\u3002")
+    h11("p", null, "\u8BF7\u5728\u542F\u52A8 Flowx \u524D\u8BBE\u7F6E WORKSHOP_DOCMOST_URL\uFF0C\u586B\u5199 Docmost \u7684 HTTPS \u7AD9\u70B9\u6839\u5730\u5740\uFF0C\u672B\u5C3E\u4E0D\u542B\u659C\u6760\u3002\u91CD\u542F\u540E\u518D\u767B\u5F55\u3002")
   );
   const state = !status ? "\u68C0\u67E5\u4E2D\u2026" : status.connected ? "\u5DF2\u8FDE\u63A5" : !status.installed ? "\u672A\u5B89\u88C5" : status.needsLogin ? "\u9700\u91CD\u65B0\u767B\u5F55" : status.remembered ? busy ? "\u6B63\u5728\u6062\u590D\u767B\u5F55\u2026" : "\u767B\u5F55\u5DF2\u4FDD\u5B58 \xB7 \u672A\u8FDE\u63A5" : "\u672A\u8FDE\u63A5";
   return card(
     head("Docmost MCP"),
     row2("\u7AD9\u70B9", status?.origin ?? "\u68C0\u67E5\u4E2D\u2026"),
     row2("\u8FDE\u63A5\u72B6\u6001", state, tag(status?.connected)),
-    status && !status.installed && h10("p", null, "\u5728\u672C\u673A\u5B89\u88C5\u540E\u91CD\u65B0\u68C0\u6D4B\u3002", h10("pre", null, "uv tool install docmost-mcp-oss==0.6.0")),
-    (status?.installed || signed) && h10(
+    status && !status.installed && h11("p", null, "\u5728\u672C\u673A\u5B89\u88C5\u540E\u91CD\u65B0\u68C0\u6D4B\u3002", h11("pre", null, "uv tool install docmost-mcp-oss==0.6.0")),
+    (status?.installed || signed) && h11(
       "form",
       {
         className: "lb-stack",
@@ -11063,29 +11178,29 @@ function DocmostPanel({ refresh }) {
         },
         autoComplete: "off"
       },
-      !signed && h10("input", { type: "email", name: "email", placeholder: "Docmost \u767B\u5F55\u90AE\u7BB1", "aria-label": "Docmost \u767B\u5F55\u90AE\u7BB1", required: true, disabled: busy }),
-      !signed && h10("input", { type: "password", name: "password", placeholder: "Docmost \u5BC6\u7801", "aria-label": "Docmost \u5BC6\u7801", autoComplete: "off", required: true, disabled: busy }),
-      !signed && status.canRemember && h10(
+      !signed && h11("input", { type: "email", name: "email", placeholder: "Docmost \u767B\u5F55\u90AE\u7BB1", "aria-label": "Docmost \u767B\u5F55\u90AE\u7BB1", required: true, disabled: busy }),
+      !signed && h11("input", { type: "password", name: "password", placeholder: "Docmost \u5BC6\u7801", "aria-label": "Docmost \u5BC6\u7801", autoComplete: "off", required: true, disabled: busy }),
+      !signed && status.canRemember && h11(
         "label",
         { className: "lb-row", style: { flexDirection: "row", cursor: "pointer" } },
-        h10("input", { type: "checkbox", name: "remember", disabled: busy, style: { width: 16, height: 16, padding: 0 } }),
+        h11("input", { type: "checkbox", name: "remember", disabled: busy, style: { width: 16, height: 16, padding: 0 } }),
         "\u5728\u8FD9\u53F0 Mac \u4E0A\u8BB0\u4F4F\u767B\u5F55"
       ),
       status.needsLogin ? small("\u8BF7\u5148\u5FD8\u8BB0\u5DF2\u5931\u6548\u7684\u767B\u5F55\uFF0C\u518D\u4F7F\u7528\u65B0\u5BC6\u7801\u8FDE\u63A5\u3002") : status.remembered ? small("\u5DF2\u4FDD\u5B58\u5230 macOS \u94A5\u5319\u4E32\u3002\u4E3B\u673A\u91CD\u542F\u540E\uFF0C\u6253\u5F00\u6B64\u9762\u677F\u6216\u6267\u884C\u300C\u521B\u5EFA\u9700\u6C42\u300D\u4F1A\u81EA\u52A8\u8FDE\u63A5\u3002") : !signed && status.canRemember ? small("\u52FE\u9009\u540E\u5C06\u90AE\u7BB1\u548C\u5BC6\u7801\u4FDD\u5B58\u5230 macOS \u94A5\u5319\u4E32\uFF0C\u91CD\u542F\u540E\u53EF\u81EA\u52A8\u8FDE\u63A5\u3002\u672A\u52FE\u9009\u65F6\u53EA\u5728\u672C\u6B21\u4E3B\u673A\u8FD0\u884C\u671F\u95F4\u6709\u6548\u3002") : small("\u672C\u6B21\u8FDE\u63A5\u53EF\u8DE8\u9875\u9762\u5237\u65B0\u4F7F\u7528\uFF0C\u4E3B\u673A\u91CD\u542F\u540E\u9700\u91CD\u65B0\u767B\u5F55\u3002"),
       small("\u672C\u673A Flowx \u5171\u7528\u6B64\u53EA\u8BFB\u8FDE\u63A5\u3002\u8BF7\u4EC5\u8FD0\u884C\u53EF\u4FE1\u5DE5\u4F5C\u6D41\uFF0C\u6B63\u6587\u4F1A\u4FDD\u5B58\u5728\u9700\u6C42\u5E93\u548C\u8FD0\u884C\u8BB0\u5F55\u4E2D\u3002"),
-      status.remembered && !status.connected && !status.needsLogin && status.installed && h10("button", {
+      status.remembered && !status.connected && !status.needsLogin && status.installed && h11("button", {
         type: "button",
         disabled: busy,
         className: "lb-primary",
         onClick: () => change("restore")
       }, busy ? "\u6B63\u5728\u6062\u590D\u767B\u5F55\u2026" : "\u91CD\u65B0\u8FDE\u63A5"),
-      h10(
+      h11(
         "button",
         { type: "submit", disabled: busy, className: signed ? "" : "lb-primary" },
         status.remembered ? "\u65AD\u5F00\u5E76\u5FD8\u8BB0\u767B\u5F55" : busy ? "\u5904\u7406\u4E2D\u2026" : status.connected ? "\u65AD\u5F00 Docmost" : "\u8FDE\u63A5 Docmost"
       )
     ),
-    h10("div", { role: "status", className: "lb-error" }, error),
+    h11("div", { role: "status", className: "lb-error" }, error),
     small("\u5728 Flowx \u753B\u5E03\u6DFB\u52A0\u300C\u521B\u5EFA\u9700\u6C42\u300D\uFF0C\u7C98\u8D34 Docmost \u9875\u9762\u94FE\u63A5\u5E76\u9009\u62E9\u9879\u76EE\u3002")
   );
 }
@@ -11166,30 +11281,30 @@ function Check({ bridge, project, projectName, close, settings }) {
       setBusy(false);
     }
   }
-  return h10(
+  return h11(
     "dialog",
     { ref: dialog, className: "ws-check", onCancel: close, "aria-label": "\u73AF\u5883\u68C0\u67E5" },
-    h10(
+    h11(
       "div",
       { className: "lb-row" },
-      h10("h2", { className: "lb-grow" }, "\u73AF\u5883\u68C0\u67E5"),
+      h11("h2", { className: "lb-grow" }, "\u73AF\u5883\u68C0\u67E5"),
       button(checking ? "\u68C0\u6D4B\u4E2D\u2026" : "\u91CD\u65B0\u68C0\u6D4B", () => bump((v) => v + 1), "", { disabled: busy || checking }),
       button("\u5173\u95ED", close, "lb-quiet")
     ),
-    h10("div", { className: "ws-check-tabs" }, ["Agent \u4E0E\u6A21\u578B", "\u5DE5\u7A0B\u5DE5\u5177\u94FE", "Figma \u91C7\u96C6", "Docmost"].map((name, i) => button(name, () => choose(i), "", { key: name, "aria-pressed": tab === i }))),
-    h10(
+    h11("div", { className: "ws-check-tabs" }, ["Agent \u4E0E\u6A21\u578B", "\u5DE5\u7A0B\u5DE5\u5177\u94FE", "Figma \u91C7\u96C6", "Docmost"].map((name, i) => button(name, () => choose(i), "", { key: name, "aria-pressed": tab === i }))),
+    h11(
       "div",
       { className: "ws-check-body lb-stack", key: tab },
-      tab === 3 ? h10(DocmostPanel, { refresh }) : tab === 2 ? h10(FigmaCapture, { bridge, project, projectName, refresh }) : tab === 1 ? h10(Tools, { tools, settings }) : data ? h10(AgentPanel, { data, models, busy, onTest: test, error, checking }) : small(error || "\u6B63\u5728\u68C0\u6D4B Flowx \u670D\u52A1\u2026")
+      tab === 3 ? h11(DocmostPanel, { refresh }) : tab === 2 ? h11(FigmaCapture, { bridge, project, projectName, refresh }) : tab === 1 ? h11(Tools, { tools, settings }) : data ? h11(AgentPanel, { data, models, busy, onTest: test, error, checking }) : small(error || "\u6B63\u5728\u68C0\u6D4B Flowx \u670D\u52A1\u2026")
     )
   );
 }
 
 // client.modules/import-project.js
-import { createElement as h12, useEffect as useEffect10, useRef as useRef8, useState as useState11 } from "react";
+import { createElement as h13, useEffect as useEffect10, useRef as useRef8, useState as useState11 } from "react";
 
 // client.modules/projects.js
-import { createElement as h11, useEffect as useEffect9, useState as useState10, useRef as useRef7 } from "react";
+import { createElement as h12, useEffect as useEffect9, useState as useState10, useRef as useRef7 } from "react";
 var fields = [
   ["platform", "\u9879\u76EE\u7C7B\u578B", "\u4F8B\u5982 iOS\u3001Android\u3001Web", 80],
   ["stack", "\u8BED\u8A00\u4E0E\u6846\u67B6", "Swift \xB7 UIKit", 160],
@@ -11200,7 +11315,7 @@ var fields = [
   ["build", "\u6784\u5EFA\u548C\u6D4B\u8BD5\u6B65\u9AA4", "\u4F9B\u6784\u5EFA Agent \u6267\u884C\uFF0C\u4EC5\u586B\u5199\u5141\u8BB8\u5728\u672C\u673A\u5DE5\u7A0B\u4E2D\u8FD0\u884C\u7684\u547D\u4EE4\u548C\u76EE\u6807", 1500]
 ];
 function ProfileFields({ profile, change, disabled = false }) {
-  return h11("div", { className: "ws-fields" }, fields.map(([key, title, placeholder, maxLength]) => h11("label", { key, className: maxLength > 500 ? "ws-wide" : "" }, title, h11(maxLength > 1e3 ? "textarea" : "input", {
+  return h12("div", { className: "ws-fields" }, fields.map(([key, title, placeholder, maxLength]) => h12("label", { key, className: maxLength > 500 ? "ws-wide" : "" }, title, h12(maxLength > 1e3 ? "textarea" : "input", {
     placeholder,
     maxLength,
     disabled,
@@ -11208,7 +11323,7 @@ function ProfileFields({ profile, change, disabled = false }) {
     onChange: (e) => change({ ...profile, [key]: e.target.value })
   }))));
 }
-var option2 = (v, label) => h11("option", { key: v, value: v }, label);
+var option2 = (v, label) => h12("option", { key: v, value: v }, label);
 function ProjectSettings({ project, api: api2, post: post2, close, saved, jump }) {
   const dialog = useRef7();
   const [data, setData] = useState10(null);
@@ -11253,40 +11368,40 @@ function ProjectSettings({ project, api: api2, post: post2, close, saved, jump }
   }
   function panel() {
     const agent = data.agents.find((a) => a.id === form.agentProject);
-    if (tab === "\u6700\u8FD1\u6267\u884C") return h11(
+    if (tab === "\u6700\u8FD1\u6267\u884C") return h12(
       "div",
       { className: "lb-stack" },
-      data.recent.length === 0 && h11("small", null, "\u9879\u76EE\u8FD8\u6CA1\u6709\u5DE5\u4F5C\u6D41\u6267\u884C\u8BB0\u5F55\u3002"),
-      data.recent.map((r) => h11(
+      data.recent.length === 0 && h12("small", null, "\u9879\u76EE\u8FD8\u6CA1\u6709\u5DE5\u4F5C\u6D41\u6267\u884C\u8BB0\u5F55\u3002"),
+      data.recent.map((r) => h12(
         "div",
         { key: r.runId, className: "lb-row lb-wrap lb-rule" },
-        h11("div", { className: "lb-grow" }, h11("strong", null, r.title + " \xB7 r" + r.revision), h11(
+        h12("div", { className: "lb-grow" }, h12("strong", null, r.title + " \xB7 r" + r.revision), h12(
           "p",
           null,
-          h11("small", null, (r.kind === "chain" ? "\u9700\u6C42\u5230 UI \u5B9E\u65BD" : data.actions[r.kind]) + " \xB7 " + new Date(r.created).toLocaleString())
+          h12("small", null, (r.kind === "chain" ? "\u9700\u6C42\u5230 UI \u5B9E\u65BD" : data.actions[r.kind]) + " \xB7 " + new Date(r.created).toLocaleString())
         )),
         button("\u67E5\u770B\u8BB0\u5F55", () => {
           if (canLeave()) jump(r);
         })
       ))
     );
-    return h11(
+    return h12(
       "div",
       { className: "lb-stack" },
-      h11("label", null, "\u9879\u76EE\u540D\u79F0", h11("input", { value: form.name, maxLength: 64, onChange: (e) => update({ name: e.target.value }) })),
-      h11("label", null, "\u9ED8\u8BA4 Agent \u5DE5\u7A0B", h11(
+      h12("label", null, "\u9879\u76EE\u540D\u79F0", h12("input", { value: form.name, maxLength: 64, onChange: (e) => update({ name: e.target.value }) })),
+      h12("label", null, "\u9ED8\u8BA4 Agent \u5DE5\u7A0B", h12(
         "select",
         { value: form.agentProject, onChange: (e) => update({ agentProject: e.target.value }) },
         option2("", "\u6682\u4E0D\u7ED1\u5B9A"),
         form.agentProject && !agent && option2(form.agentProject, "\u5DE5\u7A0B\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9"),
         data.agents.map((a) => option2(a.id, a.name + " \xB7 " + a.cwd))
       )),
-      h11("small", null, agent ? "\u672C\u9879\u76EE\u65B0\u5EFA\u7684\u7814\u53D1\u4EFB\u52A1\u5C06\u4F7F\u7528 " + agent.cwd : "\u5728 Flowx \u7684 Agent \u9875\u6DFB\u52A0\u672C\u5730\u5DE5\u7A0B\u540E\u53EF\u7ED1\u5B9A\u3002\u5BBF\u4E3B\u5DE5\u7A0B\u4E0D\u53EF\u9009\u62E9\u3002"),
-      h11(ProfileFields, { profile: form.profile, change: (profile) => update({ profile }) }),
-      Object.entries(form.bindings).filter(([, b]) => !data.flows.some((f) => f.id === b.id && f.revision === b.revision)).map(([kind2]) => h11(
+      h12("small", null, agent ? "\u672C\u9879\u76EE\u65B0\u5EFA\u7684\u7814\u53D1\u4EFB\u52A1\u5C06\u4F7F\u7528 " + agent.cwd : "\u5728 Flowx \u7684 Agent \u9875\u6DFB\u52A0\u672C\u5730\u5DE5\u7A0B\u540E\u53EF\u7ED1\u5B9A\u3002\u5BBF\u4E3B\u5DE5\u7A0B\u4E0D\u53EF\u9009\u62E9\u3002"),
+      h12(ProfileFields, { profile: form.profile, change: (profile) => update({ profile }) }),
+      Object.entries(form.bindings).filter(([, b]) => !data.flows.some((f) => f.id === b.id && f.revision === b.revision)).map(([kind2]) => h12(
         "div",
         { key: kind2, className: "lb-row lb-wrap" },
-        h11("small", { className: "lb-grow" }, data.actions[kind2] + " \u7684\u539F\u753B\u5E03\u5DF2\u53D8\u66F4\uFF0C\u4FDD\u5B58\u524D\u8BF7\u89E3\u9664\u5931\u6548\u7ED1\u5B9A\u3002"),
+        h12("small", { className: "lb-grow" }, data.actions[kind2] + " \u7684\u539F\u753B\u5E03\u5DF2\u53D8\u66F4\uFF0C\u4FDD\u5B58\u524D\u8BF7\u89E3\u9664\u5931\u6548\u7ED1\u5B9A\u3002"),
         button("\u89E3\u9664\u5931\u6548\u7ED1\u5B9A", () => {
           const bindings = { ...form.bindings };
           delete bindings[kind2];
@@ -11295,21 +11410,21 @@ function ProjectSettings({ project, api: api2, post: post2, close, saved, jump }
       ))
     );
   }
-  return h11(
+  return h12(
     "dialog",
     { ref: dialog, "aria-label": "\u9879\u76EE\u8BBE\u7F6E", className: "ws-settings", onCancel: (e) => {
       e.preventDefault();
       cancel();
     } },
-    h11(
+    h12(
       "div",
       { className: "lb-stack" },
-      h11("div", { className: "lb-row" }, h11("h2", { className: "lb-grow" }, "\u9879\u76EE\u8BBE\u7F6E"), button("\u5173\u95ED", cancel, "lb-quiet", { disabled: busy })),
-      data && h11("div", { className: "ws-stats" }, ["\u9700\u6C42", "\u5DF2\u9009\u94FE\u63A5", "\u7814\u53D1\u4EFB\u52A1", "\u6267\u884C\u6B21\u6570"].map((k, i) => h11("div", { key: k }, h11("strong", null, [data.summary.documents, data.summary.ready, data.summary.tasks, data.summary.runs][i]), h11("small", null, k)))),
-      data && h11("div", { className: "lb-row lb-wrap" }, ["\u57FA\u672C\u4FE1\u606F", "\u6700\u8FD1\u6267\u884C"].map((k) => button(k, () => change(k), tab === k ? "lb-primary" : "", { key: k, "aria-pressed": tab === k }))),
-      data ? h11("div", { className: "ws-panel-body", key: tab }, panel()) : !error && h11("small", null, "\u6B63\u5728\u8BFB\u53D6\u9879\u76EE\u2026"),
-      error && h11("p", { role: "alert", className: "lb-error" }, error),
-      data && h11("div", { className: "lb-row" }, h11("small", { className: "lb-grow" }, dirty ? "\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539" : "\u8BBE\u7F6E\u4EC5\u5F71\u54CD\u672C\u9879\u76EE"), button("\u4FDD\u5B58\u8BBE\u7F6E", save, "lb-primary", { disabled: busy || !dirty || !form.name.trim() }))
+      h12("div", { className: "lb-row" }, h12("h2", { className: "lb-grow" }, "\u9879\u76EE\u8BBE\u7F6E"), button("\u5173\u95ED", cancel, "lb-quiet", { disabled: busy })),
+      data && h12("div", { className: "ws-stats" }, ["\u9700\u6C42", "\u5DF2\u9009\u94FE\u63A5", "\u7814\u53D1\u4EFB\u52A1", "\u6267\u884C\u6B21\u6570"].map((k, i) => h12("div", { key: k }, h12("strong", null, [data.summary.documents, data.summary.ready, data.summary.tasks, data.summary.runs][i]), h12("small", null, k)))),
+      data && h12("div", { className: "lb-row lb-wrap" }, ["\u57FA\u672C\u4FE1\u606F", "\u6700\u8FD1\u6267\u884C"].map((k) => button(k, () => change(k), tab === k ? "lb-primary" : "", { key: k, "aria-pressed": tab === k }))),
+      data ? h12("div", { className: "ws-panel-body", key: tab }, panel()) : !error && h12("small", null, "\u6B63\u5728\u8BFB\u53D6\u9879\u76EE\u2026"),
+      error && h12("p", { role: "alert", className: "lb-error" }, error),
+      data && h12("div", { className: "lb-row" }, h12("small", { className: "lb-grow" }, dirty ? "\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539" : "\u8BBE\u7F6E\u4EC5\u5F71\u54CD\u672C\u9879\u76EE"), button("\u4FDD\u5B58\u8BBE\u7F6E", save, "lb-primary", { disabled: busy || !dirty || !form.name.trim() }))
     )
   );
 }
@@ -11399,14 +11514,14 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
     }
   }
   function directoryField() {
-    return h12(
+    return h13(
       "div",
       null,
-      h12("label", { htmlFor: "ws-path" }, local ? "\u672C\u5730\u5DE5\u7A0B\u76EE\u5F55" : "\u514B\u9686\u5230\u54EA\u4E2A\u76EE\u5F55"),
-      h12(
+      h13("label", { htmlFor: "ws-path" }, local ? "\u672C\u5730\u5DE5\u7A0B\u76EE\u5F55" : "\u514B\u9686\u5230\u54EA\u4E2A\u76EE\u5F55"),
+      h13(
         "div",
         { className: "lb-row" },
-        h12("input", {
+        h13("input", {
           className: "lb-grow",
           id: "ws-path",
           placeholder: local ? "\u5DE5\u7A0B\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84" : "\u5DF2\u5B58\u5728\u7684\u7236\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84",
@@ -11420,19 +11535,19 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
     );
   }
   function sourcePanel() {
-    return h12(
+    return h13(
       "div",
       { className: "lb-stack" },
-      h12("div", { className: "ws-methods" }, methods.map(([id, label]) => button(label, () => change(id), "", { key: id, disabled: busy, "aria-pressed": source === id }))),
-      !data ? h12("small", null, "\u6B63\u5728\u8BFB\u53D6\u4E3B\u673A\u4FE1\u606F\u2026") : !data.available ? h12("p", null, "\u8BF7\u5728 Flowx \u4E2D\u542F\u7528 Agent \u670D\u52A1\u540E\u518D\u5BFC\u5165\uFF0C\u6216\u5148\u521B\u5EFA\u7A7A\u767D\u9879\u76EE\u3002") : local ? h12(
+      h13("div", { className: "ws-methods" }, methods.map(([id, label]) => button(label, () => change(id), "", { key: id, disabled: busy, "aria-pressed": source === id }))),
+      !data ? h13("small", null, "\u6B63\u5728\u8BFB\u53D6\u4E3B\u673A\u4FE1\u606F\u2026") : !data.available ? h13("p", null, "\u8BF7\u5728 Flowx \u4E2D\u542F\u7528 Agent \u670D\u52A1\u540E\u518D\u5BFC\u5165\uFF0C\u6216\u5148\u521B\u5EFA\u7A7A\u767D\u9879\u76EE\u3002") : local ? h13(
         "div",
         { className: "lb-stack" },
         directoryField(),
-        h12("small", null, "\u9009\u62E9 Flowx \u4E3B\u673A\u4E0A\u7684\u9879\u76EE\u6839\u76EE\u5F55\u3002\u53EA\u8BFB\u53D6\u5DE5\u7A0B\u6807\u8BB0\uFF0C\u4E0D\u590D\u5236\u6E90\u7801\u6216\u8FD0\u884C\u811A\u672C\u3002")
-      ) : git ? h12(
+        h13("small", null, "\u9009\u62E9 Flowx \u4E3B\u673A\u4E0A\u7684\u9879\u76EE\u6839\u76EE\u5F55\u3002\u53EA\u8BFB\u53D6\u5DE5\u7A0B\u6807\u8BB0\uFF0C\u4E0D\u590D\u5236\u6E90\u7801\u6216\u8FD0\u884C\u811A\u672C\u3002")
+      ) : git ? h13(
         "div",
         { className: "lb-stack" },
-        h12("label", null, "Git \u4ED3\u5E93\u5730\u5740", h12("input", {
+        h13("label", null, "Git \u4ED3\u5E93\u5730\u5740", h13("input", {
           placeholder: "https://\u2026 \u6216 git@\u2026",
           autoComplete: "off",
           disabled: busy,
@@ -11441,60 +11556,60 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
           onChange: (e) => setUrl(e.target.value)
         })),
         directoryField(),
-        h12("label", null, "\u65B0\u6587\u4EF6\u5939\u540D\u79F0", h12("input", { disabled: busy, maxLength: 120, value: folder, onChange: (e) => setCustom(e.target.value) })),
-        h12("small", null, "\u4F7F\u7528\u4E3B\u673A\u5DF2\u6709\u7684 Git \u51ED\u636E\u514B\u9686\u5230\u65B0\u6587\u4EF6\u5939\uFF0C\u4E0D\u4F1A\u8986\u76D6\u539F\u76EE\u5F55\u3002\u8BF7\u52FF\u8F93\u5165\u4EE4\u724C\u3002\u53D6\u6D88\u540E\u4ECD\u4FDD\u7559\u5DF2\u514B\u9686\u7684\u6587\u4EF6\u3002")
-      ) : data.agents.length ? h12(
+        h13("label", null, "\u65B0\u6587\u4EF6\u5939\u540D\u79F0", h13("input", { disabled: busy, maxLength: 120, value: folder, onChange: (e) => setCustom(e.target.value) })),
+        h13("small", null, "\u4F7F\u7528\u4E3B\u673A\u5DF2\u6709\u7684 Git \u51ED\u636E\u514B\u9686\u5230\u65B0\u6587\u4EF6\u5939\uFF0C\u4E0D\u4F1A\u8986\u76D6\u539F\u76EE\u5F55\u3002\u8BF7\u52FF\u8F93\u5165\u4EE4\u724C\u3002\u53D6\u6D88\u540E\u4ECD\u4FDD\u7559\u5DF2\u514B\u9686\u7684\u6587\u4EF6\u3002")
+      ) : data.agents.length ? h13(
         "div",
         { className: "lb-stack" },
-        h12("label", null, "\u9009\u62E9 Agent \u5DE5\u7A0B", h12(
+        h13("label", null, "\u9009\u62E9 Agent \u5DE5\u7A0B", h13(
           "select",
           { value: agent, disabled: busy, onChange: (e) => setAgent(e.target.value) },
-          data.agents.map((item) => h12("option", { key: item.id, value: item.id }, item.name + " \xB7 " + item.cwd))
+          data.agents.map((item) => h13("option", { key: item.id, value: item.id }, item.name + " \xB7 " + item.cwd))
         )),
-        h12("small", null, agentInfo?.cwd)
-      ) : h12("p", null, "\u8FD8\u6CA1\u6709\u53EF\u5BFC\u5165\u7684 Agent \u5DE5\u7A0B\u3002\u9009\u62E9\u672C\u5730\u76EE\u5F55\u5373\u53EF\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A\u3002Flowx \u81EA\u8EAB\u4E0D\u5728\u5217\u8868\u5185\u3002")
+        h13("small", null, agentInfo?.cwd)
+      ) : h13("p", null, "\u8FD8\u6CA1\u6709\u53EF\u5BFC\u5165\u7684 Agent \u5DE5\u7A0B\u3002\u9009\u62E9\u672C\u5730\u76EE\u5F55\u5373\u53EF\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A\u3002Flowx \u81EA\u8EAB\u4E0D\u5728\u5217\u8868\u5185\u3002")
     );
   }
   function resultPanel() {
-    return h12(
+    return h13(
       "div",
       { className: "lb-stack" },
-      h12(
+      h13(
         "div",
         { className: "ws-source" },
-        h12("strong", null, preview.existing ? "\u5DF2\u5173\u8054\u9879\u76EE \xB7 " + preview.existing.name : preview.agentId ? "\u5C06\u590D\u7528\u5DF2\u6709 Agent \u5DE5\u7A0B" : "\u5C06\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A Agent \u5DE5\u7A0B"),
-        h12("div", null, preview.cwd),
-        git && h12("small", null, "\u4ED3\u5E93\u5DF2\u514B\u9686\u5230\u4E0A\u9762\u7684\u76EE\u5F55\u3002")
+        h13("strong", null, preview.existing ? "\u5DF2\u5173\u8054\u9879\u76EE \xB7 " + preview.existing.name : preview.agentId ? "\u5C06\u590D\u7528\u5DF2\u6709 Agent \u5DE5\u7A0B" : "\u5C06\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A Agent \u5DE5\u7A0B"),
+        h13("div", null, preview.cwd),
+        git && h13("small", null, "\u4ED3\u5E93\u5DF2\u514B\u9686\u5230\u4E0A\u9762\u7684\u76EE\u5F55\u3002")
       ),
-      preview.existing ? h12("p", null, "\u6B64\u76EE\u5F55\u5DF2\u7ECF\u5BFC\u5165\uFF0C\u73B0\u6709\u9879\u76EE\u8BBE\u7F6E\u3001\u5DE5\u4F5C\u6D41\u548C\u9700\u6C42\u90FD\u4F1A\u4FDD\u7559\u3002") : h12(
+      preview.existing ? h13("p", null, "\u6B64\u76EE\u5F55\u5DF2\u7ECF\u5BFC\u5165\uFF0C\u73B0\u6709\u9879\u76EE\u8BBE\u7F6E\u3001\u5DE5\u4F5C\u6D41\u548C\u9700\u6C42\u90FD\u4F1A\u4FDD\u7559\u3002") : h13(
         "div",
         { className: "lb-stack" },
-        h12("label", null, "\u9879\u76EE\u540D\u79F0", h12("input", { maxLength: 64, disabled: busy, value: preview.name, onChange: (e) => show({ ...preview, name: e.target.value }) })),
-        preview.evidence.length > 0 && h12("small", null, "\u8BC6\u522B\u4F9D\u636E \xB7 " + preview.evidence.join("\u3001")),
-        preview.warnings.map((msg, i) => h12("small", { key: i }, msg)),
-        h12(ProfileFields, { profile: preview.profile, disabled: busy, change: (profile) => show({ ...preview, profile }) }),
-        h12("small", null, "\u5DE5\u4F5C\u6D41\u5728 Flowx \u753B\u5E03\u4E2D\u914D\u7F6E\uFF0C\u5BFC\u5165\u65F6\u4E0D\u4F1A\u6267\u884C\u6784\u5EFA\u6B65\u9AA4\u3002")
+        h13("label", null, "\u9879\u76EE\u540D\u79F0", h13("input", { maxLength: 64, disabled: busy, value: preview.name, onChange: (e) => show({ ...preview, name: e.target.value }) })),
+        preview.evidence.length > 0 && h13("small", null, "\u8BC6\u522B\u4F9D\u636E \xB7 " + preview.evidence.join("\u3001")),
+        preview.warnings.map((msg, i) => h13("small", { key: i }, msg)),
+        h13(ProfileFields, { profile: preview.profile, disabled: busy, change: (profile) => show({ ...preview, profile }) }),
+        h13("small", null, "\u5DE5\u4F5C\u6D41\u5728 Flowx \u753B\u5E03\u4E2D\u914D\u7F6E\uFF0C\u5BFC\u5165\u65F6\u4E0D\u4F1A\u6267\u884C\u6784\u5EFA\u6B65\u9AA4\u3002")
       )
     );
   }
   const title = preview ? "\u786E\u8BA4\u5DE5\u7A0B\u4FE1\u606F" : "\u5BFC\u5165\u9879\u76EE";
-  return h12(
+  return h13(
     "dialog",
     { className: "ws-import", ref: dialog, "aria-label": title, onCancel: (e) => {
       e.preventDefault();
       dismiss();
     } },
-    h12(
+    h13(
       "div",
       { className: "ws-import-inner" },
-      h12("div", { className: "lb-row" }, h12("h2", { className: "lb-grow" }, title), button("\u5173\u95ED", dismiss, "lb-quiet", { disabled: busy })),
-      h12("div", { className: "ws-import-body", key: preview ? "result" : "source" }, preview ? resultPanel() : sourcePanel()),
-      h12(
+      h13("div", { className: "lb-row" }, h13("h2", { className: "lb-grow" }, title), button("\u5173\u95ED", dismiss, "lb-quiet", { disabled: busy })),
+      h13("div", { className: "ws-import-body", key: preview ? "result" : "source" }, preview ? resultPanel() : sourcePanel()),
+      h13(
         "div",
         { className: "ws-import-message " + (error ? "lb-error" : "lb-muted"), role: error ? "alert" : "status" },
         error || (busy ? preview ? "\u6B63\u5728\u6838\u5BF9\u76EE\u5F55\u5E76\u7ED1\u5B9A\u5DE5\u7A0B\u2026" : git ? "\u6B63\u5728\u514B\u9686\u4ED3\u5E93\u5E76\u8BC6\u522B\u5DE5\u7A0B\uFF0C\u8BF7\u4FDD\u6301\u9875\u9762\u6253\u5F00\u2026" : "\u6B63\u5728\u8BC6\u522B\u5DE5\u7A0B\u2026" : preview ? "\u786E\u8BA4\u540E\u4F1A\u5207\u6362\u5230\u5BF9\u5E94\u9879\u76EE\u3002" : "\u9884\u89C8\u5E76\u6838\u5BF9\u540E\uFF0C\u518D\u5C06\u5DE5\u7A0B\u7ED1\u5B9A\u5230 workshop\u3002")
       ),
-      h12(
+      h13(
         "div",
         { className: "lb-row" },
         preview ? button("\u4E0A\u4E00\u6B65", () => {
@@ -11502,7 +11617,7 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
           show(null);
           fail("");
         }, "lb-quiet", { disabled: busy }) : button("\u521B\u5EFA\u7A7A\u767D\u9879\u76EE", empty2, "lb-quiet", { disabled: busy }),
-        h12("div", { className: "lb-grow" }),
+        h13("div", { className: "lb-grow" }),
         button(
           preview ? preview.existing ? "\u6253\u5F00\u5DF2\u6709\u9879\u76EE" : "\u786E\u8BA4\u5BFC\u5165\u5E76\u7ED1\u5B9A" : git ? "\u514B\u9686\u5E76\u8BC6\u522B" : "\u8BC6\u522B\u5DE5\u7A0B",
           submit,
@@ -11511,7 +11626,7 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
         )
       )
     ),
-    picker && h12(FilePicker, { mode: "directory", initial: cwd.trim() || void 0, onClose: (selected) => {
+    picker && h13(FilePicker, { mode: "directory", initial: cwd.trim() || void 0, onClose: (selected) => {
       browse(false);
       if (selected) {
         setDirectory(selected);
@@ -11522,15 +11637,15 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
 }
 
 // client.js
-import { createElement as h18, useEffect as useEffect16, useRef as useRef12, useState as useState17 } from "react";
+import { createElement as h19, useEffect as useEffect16, useRef as useRef12, useState as useState17 } from "react";
 import { createPortal } from "react-dom";
 import { createRoot as createRoot3 } from "react-dom/client";
 
 // client.modules/spec-report.js
-import { createElement as h14, useEffect as useEffect12, useState as useState13 } from "react";
+import { createElement as h15, useEffect as useEffect12, useState as useState13 } from "react";
 
 // client.modules/design-batches.js
-import { createElement as h13, useEffect as useEffect11, useState as useState12 } from "react";
+import { createElement as h14, useEffect as useEffect11, useState as useState12 } from "react";
 function useBatches({ doc, api: api2, batchId, selectBatch, refresh }, retry = 0) {
   const { project, id, revision } = doc;
   const owner = { project, id, revision };
@@ -11560,7 +11675,7 @@ function useBatches({ doc, api: api2, batchId, selectBatch, refresh }, retry = 0
 }
 function BatchPicker({ list: list2, batchId, selectBatch, disabled }) {
   if (list2.length < 2) return null;
-  return h13(
+  return h14(
     "select",
     {
       "aria-label": "\u8BBE\u8BA1\u7248\u672C",
@@ -11569,7 +11684,7 @@ function BatchPicker({ list: list2, batchId, selectBatch, disabled }) {
       style: { maxWidth: "100%" },
       onChange: (e) => selectBatch(e.target.value)
     },
-    list2.map((v, index2) => h13(
+    list2.map((v, index2) => h14(
       "option",
       { key: v.batchId, value: v.batchId },
       "v" + v.version + (index2 ? "" : " \xB7 \u6700\u65B0") + " \xB7 " + (v.rootId || "\u591A\u9009") + " \xB7 " + new Date(v.created).toLocaleString("zh-CN")
@@ -11578,8 +11693,8 @@ function BatchPicker({ list: list2, batchId, selectBatch, disabled }) {
 }
 
 // client.modules/spec-report.js
-var row3 = (...children) => h14("div", { className: "lb-row lb-wrap" }, ...children);
-var note = (value) => h14("small", null, value);
+var row3 = (...children) => h15("div", { className: "lb-row lb-wrap" }, ...children);
+var note = (value) => h15("small", null, value);
 function download(name, data) {
   const link = document.createElement("a");
   link.download = name;
@@ -11625,50 +11740,50 @@ function Report({ api: api2, owner, batchId }) {
     }
   }
   const label = state?.offline ? "\u65E0\u6CD5\u8BFB\u53D6\u8FDB\u5EA6" : progress ? progress.finished + "/" + progress.total + " \xB7 " + progress.phase : latest ? "" : state ? "\u5C1A\u672A\u751F\u6210" : "\u8BFB\u53D6\u4E2D\u2026";
-  return h14(
+  return h15(
     "div",
     { className: "lb-stack" },
     label && note(label),
-    h14(
+    h15(
       "div",
       { className: "lb-stack", style: { maxHeight: "45vh", overflow: "auto", scrollbarGutter: "stable" } },
-      progress && h14("div", { role: "status" }, "\u53EA\u8BFB\u5206\u6790\u4E2D \xB7 " + progress.phase),
+      progress && h15("div", { role: "status" }, "\u53EA\u8BFB\u5206\u6790\u4E2D \xB7 " + progress.phase),
       state && !state.offline && !latest && !progress && note("\u5728 Flowx \u5C06\u300C\u751F\u6210 UI Spec\u300D\u63A5\u5230\u300C\u91C7\u96C6\u8BBE\u8BA1\u7A3F\u300D\u540E\u3002\u5355\u72EC\u8FD0\u884C\u53EF\u7C98\u8D34\u5E26\u53CC\u5F15\u53F7\u7684\u91C7\u96C6\u8FD0\u884C ID\u3002"),
       latest && row3(
         note((progress ? "\u4E0A\u6B21\u7ED3\u679C \xB7 " : "") + latest.summary),
         !current ? button(loading ? "\u8BFB\u53D6\u4E2D\u2026" : "\u67E5\u770B\u89C4\u683C", open, "", { disabled: loading }) : button("\u4E0B\u8F7D\u5B8C\u6574 UI Spec", () => download("workshop-ui-spec-" + latest.uiSpecId.slice(0, 12) + ".json", current))
       ),
-      error && h14("small", { className: "lb-error" }, error),
-      current && h14(
+      error && h15("small", { className: "lb-error" }, error),
+      current && h15(
         "div",
         { className: "lb-stack" },
-        !!current.source.reviews.length && h14(
+        !!current.source.reviews.length && h15(
           "details",
           null,
-          h14("summary", null, "\u5F85\u590D\u6838 \xB7 " + current.source.reviews.length),
-          h14("ul", null, current.source.reviews.map((text4, i) => h14("li", { key: i }, text4)))
+          h15("summary", null, "\u5F85\u590D\u6838 \xB7 " + current.source.reviews.length),
+          h15("ul", null, current.source.reviews.map((text4, i) => h15("li", { key: i }, text4)))
         ),
-        !!current.resources?.length && h14(
+        !!current.resources?.length && h15(
           "details",
           null,
-          h14("summary", null, "\u5173\u8054\u5207\u56FE \xB7 " + current.resources.length),
-          current.resources.map((a) => h14("p", { key: a.assetId }, a.name + " \xB7 " + a.uses.length + " \u5904 \xB7 2\xD7 / 3\xD7"))
+          h15("summary", null, "\u5173\u8054\u5207\u56FE \xB7 " + current.resources.length),
+          current.resources.map((a) => h15("p", { key: a.assetId }, a.name + " \xB7 " + a.uses.length + " \u5904 \xB7 2\xD7 / 3\xD7"))
         ),
-        current.source.specs.map((spec, i) => h14(
+        current.source.specs.map((spec, i) => h15(
           "section",
           { key: i },
-          h14("h3", null, spec.title),
-          h14("p", null, spec.shared),
-          spec.pages.map((page, j) => h14(
+          h15("h3", null, spec.title),
+          h15("p", null, spec.shared),
+          spec.pages.map((page, j) => h15(
             "details",
             { key: j },
-            h14("summary", null, page.title + " \xB7 " + Object.keys(page.states).length + " \u4E2A\u72B6\u6001"),
-            h14("p", null, page.layout),
+            h15("summary", null, page.title + " \xB7 " + Object.keys(page.states).length + " \u4E2A\u72B6\u6001"),
+            h15("p", null, page.layout),
             Object.entries(page.states).map(([id, text4]) => {
               const frame = current.source.frames.find((f) => f.id === id);
-              return h14("p", { key: id }, h14("b", null, (frame?.name || id) + " \xB7 " + (frame?.nodeId || id)), h14("br"), text4);
+              return h15("p", { key: id }, h15("b", null, (frame?.name || id) + " \xB7 " + (frame?.nodeId || id)), h15("br"), text4);
             }),
-            page.uncertainties.map((text4, k) => h14("p", { key: k }, "\u5F85\u786E\u8BA4 \xB7 " + text4))
+            page.uncertainties.map((text4, k) => h15("p", { key: k }, "\u5F85\u786E\u8BA4 \xB7 " + text4))
           ))
         ))
       )
@@ -11677,24 +11792,24 @@ function Report({ api: api2, owner, batchId }) {
 }
 function BatchReport(props) {
   const { owner, batchId, list: list2, error } = useBatches(props);
-  if (error) return h14("p", { role: "alert", className: "lb-error" }, error);
+  if (error) return h15("p", { role: "alert", className: "lb-error" }, error);
   if (!list2) return note("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u6279\u6B21\u2026");
   if (!list2.length) return note("\u5F53\u524D\u9700\u6C42\u7248\u672C\u5C1A\u65E0\u8BBE\u8BA1\u7A3F\u3002");
-  return h14(
+  return h15(
     "div",
     { className: "lb-stack" },
-    h14(BatchPicker, { list: list2, batchId, selectBatch: props.selectBatch }),
-    h14(Report, { key: batchId, owner, batchId, api: props.api })
+    h15(BatchPicker, { list: list2, batchId, selectBatch: props.selectBatch }),
+    h15(Report, { key: batchId, owner, batchId, api: props.api })
   );
 }
 function SpecPanel(props) {
   const [open, setOpen] = useState13(false);
   const { project, id, revision } = props.doc;
-  return h14(
+  return h15(
     "details",
     { className: "lb-panel", onToggle: (event) => setOpen(event.currentTarget.open) },
-    h14("summary", null, "UI Spec \xB7 \u67E5\u770B\u4E0E\u4E0B\u8F7D"),
-    open && h14(BatchReport, { ...props, key: project + "/" + id + "/" + revision })
+    h15("summary", null, "UI Spec \xB7 \u67E5\u770B\u4E0E\u4E0B\u8F7D"),
+    open && h15(BatchReport, { ...props, key: project + "/" + id + "/" + revision })
   );
 }
 
@@ -12105,10 +12220,10 @@ function createBridge({ message = send, submit = post, delay = pause } = {}) {
 }
 
 // client.modules/designs.js
-import { createElement as h17, Fragment as Fragment2, useEffect as useEffect15, useRef as useRef11, useState as useState16 } from "react";
+import { createElement as h18, Fragment as Fragment2, useEffect as useEffect15, useRef as useRef11, useState as useState16 } from "react";
 
 // client.modules/slice-view.js
-import { createElement as h15, useEffect as useEffect13, useRef as useRef9, useState as useState14 } from "react";
+import { createElement as h16, useEffect as useEffect13, useRef as useRef9, useState as useState14 } from "react";
 
 // slice-svg.mjs
 var import_saxes = __toESM(require_saxes(), 1);
@@ -12222,12 +12337,12 @@ async function replacement(file, rect) {
   const image = new Image();
   image.src = src;
   await image.decode();
-  const files = sizes.map(({ scale, w, h: h19 }) => {
-    if (!vector && image.naturalWidth === w && image.naturalHeight === h19) return { scale, base64: encoded };
+  const files = sizes.map(({ scale, w, h: h20 }) => {
+    if (!vector && image.naturalWidth === w && image.naturalHeight === h20) return { scale, base64: encoded };
     const canvas = document.createElement("canvas");
     canvas.width = w;
-    canvas.height = h19;
-    canvas.getContext("2d").drawImage(image, 0, 0, w, h19);
+    canvas.height = h20;
+    canvas.getContext("2d").drawImage(image, 0, 0, w, h20);
     return { scale, base64: canvas.toDataURL("image/png").split(",")[1] };
   });
   return { src, payload: { files, ...vector ? { svg: encoded } : {} } };
@@ -12269,9 +12384,9 @@ function Tile({ api: api2, params, entry, active: active3, choose, busy }) {
   }, []);
   const { files, error } = useFiles(api2, params, entry, visible);
   return button([
-    h15("span", { className: "wd-slice", key: "preview" }, files ? h15("img", { src: files[0].url, alt: "" }) : entry.error ? "\u5F85\u8865\u91C7" : error ? "\u8BFB\u53D6\u5931\u8D25" : "\u2026"),
-    h15("b", { className: "lb-truncate", key: "name" }, entry.name),
-    h15("small", { className: "lb-truncate", key: "uses" }, entry.error ? "\u672A\u5BFC\u51FA" : (entry.svgId ? "SVG + PNG" : "PNG") + " \xB7 " + entry.uses.length + " \u5904")
+    h16("span", { className: "wd-slice", key: "preview" }, files ? h16("img", { src: files[0].url, alt: "" }) : entry.error ? "\u5F85\u8865\u91C7" : error ? "\u8BFB\u53D6\u5931\u8D25" : "\u2026"),
+    h16("b", { className: "lb-truncate", key: "name" }, entry.name),
+    h16("small", { className: "lb-truncate", key: "uses" }, entry.error ? "\u672A\u5BFC\u51FA" : (entry.svgId ? "SVG + PNG" : "PNG") + " \xB7 " + entry.uses.length + " \u5904")
   ], choose, "wd-tile", { ref, "aria-pressed": active3, title: entry.name, disabled: busy });
 }
 function Details({ api: api2, params, entry, batch, back, edit, readonly, busy }) {
@@ -12294,19 +12409,19 @@ function Details({ api: api2, params, entry, batch, back, edit, readonly, busy }
     }
   }
   const showDelete = draft?.remove;
-  return h15(
+  return h16(
     "section",
     { className: "lb-panel wd-view wd-details", "aria-label": "\u5207\u56FE\u8BE6\u60C5" },
-    h15("div", { className: "wd-meta" }, h15("h3", null, entry.name), h15("small", null, width + " \xD7 " + height + " \xB7 " + uses.length + " \u5904\u5F15\u7528")),
-    h15("div", { className: "wd-slice" }, entry.error ? h15("span", { className: "lb-error" }, entry.error) : selected ? h15("img", { src: selected.url, alt: entry.name }) : error ? button("\u91CD\u65B0\u8BFB\u53D6", retry, "", { title: error }) : "\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u2026"),
-    files && h15("div", { className: "wd-tabs", "aria-label": "\u9884\u89C8\u683C\u5F0F" }, files.map((f, i) => button(f.label, () => choose(i), "", { key: f.label, "aria-pressed": selected === f }))),
-    files && h15("div", { className: "lb-row lb-wrap wd-download" }, files.map((f) => h15("a", { key: f.label, href: f.url, download: entry.name + f.suffix }, "\u4E0B\u8F7D " + f.label))),
-    files && !entry.svgId && h15("small", null, entry.svgError || "\u8BE5\u7248\u672C\u53EA\u6709 PNG\uFF0C\u539F\u751F SVG \u9700\u91CD\u65B0\u91C7\u96C6\u3002"),
-    !readonly && entry.assetId && h15(
+    h16("div", { className: "wd-meta" }, h16("h3", null, entry.name), h16("small", null, width + " \xD7 " + height + " \xB7 " + uses.length + " \u5904\u5F15\u7528")),
+    h16("div", { className: "wd-slice" }, entry.error ? h16("span", { className: "lb-error" }, entry.error) : selected ? h16("img", { src: selected.url, alt: entry.name }) : error ? button("\u91CD\u65B0\u8BFB\u53D6", retry, "", { title: error }) : "\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u2026"),
+    files && h16("div", { className: "wd-tabs", "aria-label": "\u9884\u89C8\u683C\u5F0F" }, files.map((f, i) => button(f.label, () => choose(i), "", { key: f.label, "aria-pressed": selected === f }))),
+    files && h16("div", { className: "lb-row lb-wrap wd-download" }, files.map((f) => h16("a", { key: f.label, href: f.url, download: entry.name + f.suffix }, "\u4E0B\u8F7D " + f.label))),
+    files && !entry.svgId && h16("small", null, entry.svgError || "\u8BE5\u7248\u672C\u53EA\u6709 PNG\uFF0C\u539F\u751F SVG \u9700\u91CD\u65B0\u91C7\u96C6\u3002"),
+    !readonly && entry.assetId && h16(
       "div",
       { className: "lb-stack wd-form" },
-      h15("input", { type: "file", accept: ".png,.svg,image/png,image/svg+xml", hidden: true, ref: input, onChange: pick }),
-      !draft ? h15(
+      h16("input", { type: "file", accept: ".png,.svg,image/png,image/svg+xml", hidden: true, ref: input, onChange: pick }),
+      !draft ? h16(
         "div",
         { className: "lb-row lb-wrap" },
         button("\u66FF\u6362\u5207\u56FE", () => input.current.click(), "", { disabled: busy }),
@@ -12314,25 +12429,25 @@ function Details({ api: api2, params, entry, batch, back, edit, readonly, busy }
           fail("");
           setDraft({ remove: true });
         }, "wd-danger", { disabled: busy })
-      ) : draft.reading ? h15("small", null, "\u6B63\u5728\u68C0\u67E5\u56FE\u7247\u2026") : h15(
+      ) : draft.reading ? h16("small", null, "\u6B63\u5728\u68C0\u67E5\u56FE\u7247\u2026") : h16(
         "div",
         { className: "lb-stack wd-form" },
-        draft.src && h15("img", { src: draft.src, alt: "\u66FF\u6362\u9884\u89C8" }),
-        h15("small", null, (showDelete ? "\u5220\u9664" : draft.payload.svg ? "\u7528 SVG \u66FF\u6362\u5E76\u751F\u6210\u4E24\u6863 PNG\uFF0C\u66F4\u65B0" : "\u7528 PNG \u66FF\u6362\u5E76\u751F\u6210\u53E6\u4E00\u500D\u7387\uFF0C\u79FB\u9664\u539F SVG\uFF0C\u66F4\u65B0") + "\u5168\u90E8 " + uses.length + " \u5904\u5F15\u7528\u3002\u53E6\u5B58\u4E3A\u65B0\u6279\u6B21\uFF0C\u4FDD\u7559\u539F\u7248\u672C\u3002"),
-        h15(
+        draft.src && h16("img", { src: draft.src, alt: "\u66FF\u6362\u9884\u89C8" }),
+        h16("small", null, (showDelete ? "\u5220\u9664" : draft.payload.svg ? "\u7528 SVG \u66FF\u6362\u5E76\u751F\u6210\u4E24\u6863 PNG\uFF0C\u66F4\u65B0" : "\u7528 PNG \u66FF\u6362\u5E76\u751F\u6210\u53E6\u4E00\u500D\u7387\uFF0C\u79FB\u9664\u539F SVG\uFF0C\u66F4\u65B0") + "\u5168\u90E8 " + uses.length + " \u5904\u5F15\u7528\u3002\u53E6\u5B58\u4E3A\u65B0\u6279\u6B21\uFF0C\u4FDD\u7559\u539F\u7248\u672C\u3002"),
+        h16(
           "div",
           { className: "lb-row lb-wrap" },
           button("\u53D6\u6D88", () => setDraft(null), "", { disabled: busy }),
           button(showDelete ? "\u786E\u8BA4\u5220\u9664" : "\u786E\u8BA4\u66FF\u6362", () => edit({ assetId: entry.assetId, action: showDelete ? "delete" : "replace", ...draft.payload }), showDelete ? "wd-danger" : "lb-primary", { disabled: busy })
         )
       ),
-      !draft && h15("small", null, "\u53EF\u9009\u7B49\u6BD4\u4F8B SVG \u6216 2\xD7 / 3\xD7 PNG\u3002"),
-      issue && h15("small", { role: "alert", className: "lb-error" }, issue)
+      !draft && h16("small", null, "\u53EF\u9009\u7B49\u6BD4\u4F8B SVG \u6216 2\xD7 / 3\xD7 PNG\u3002"),
+      issue && h16("small", { role: "alert", className: "lb-error" }, issue)
     ),
-    h15("strong", { className: "wd-sep" }, "\u5173\u8054\u8BBE\u8BA1\u7A3F"),
-    h15("div", { className: "wd-uses" }, uses.map(({ frameNodeId, rect }, i) => button([
-      h15("span", { key: "name", className: "lb-truncate" }, batch.items.find((f) => f.nodeId === frameNodeId)?.name || frameNodeId),
-      h15("small", { key: "coords" }, rect.x + ", " + rect.y)
+    h16("strong", { className: "wd-sep" }, "\u5173\u8054\u8BBE\u8BA1\u7A3F"),
+    h16("div", { className: "wd-uses" }, uses.map(({ frameNodeId, rect }, i) => button([
+      h16("span", { key: "name", className: "lb-truncate" }, batch.items.find((f) => f.nodeId === frameNodeId)?.name || frameNodeId),
+      h16("small", { key: "coords" }, rect.x + ", " + rect.y)
     ], () => back(frameNodeId), "", { key: i, title: frameNodeId, disabled: busy })))
   );
 }
@@ -12341,17 +12456,17 @@ function AssetView({ api: api2, owner, batch, back, edit, busy, readonly, initia
   const entries = [...resources, ...missing];
   const [picked, pick] = useState14(() => Math.max(0, resources.findIndex((r) => r.assetId === initial)));
   const params = { ...owner, batchId: batch.batchId };
-  if (!entries.length) return h15("div", { className: "wd-empty" }, h15("h3", null, "\u6B64\u6279\u6B21\u6CA1\u6709\u5207\u56FE"), h15("small", null, "\u53EF\u5728 Figma \u4E2D\u6DFB\u52A0\u5207\u7247\u6216\u8BBE\u7F6E\u56FE\u5C42\u5BFC\u51FA\uFF0C\u518D\u91CD\u65B0\u91C7\u96C6\u3002"));
-  return h15(
+  if (!entries.length) return h16("div", { className: "wd-empty" }, h16("h3", null, "\u6B64\u6279\u6B21\u6CA1\u6709\u5207\u56FE"), h16("small", null, "\u53EF\u5728 Figma \u4E2D\u6DFB\u52A0\u5207\u7247\u6216\u8BBE\u7F6E\u56FE\u5C42\u5BFC\u51FA\uFF0C\u518D\u91CD\u65B0\u91C7\u96C6\u3002"));
+  return h16(
     "div",
     { className: "wd-assets" },
-    h15("div", { className: "wd-tiles", "aria-label": "\u5207\u56FE\u7F51\u683C" }, entries.map((entry, i) => h15(Tile, { key: entry.assetId || i, api: api2, params, entry, active: i === picked, choose: () => pick(i), busy }))),
-    h15(Details, { key: picked, api: api2, params, batch, entry: entries[picked], back, edit, busy, readonly })
+    h16("div", { className: "wd-tiles", "aria-label": "\u5207\u56FE\u7F51\u683C" }, entries.map((entry, i) => h16(Tile, { key: entry.assetId || i, api: api2, params, entry, active: i === picked, choose: () => pick(i), busy }))),
+    h16(Details, { key: picked, api: api2, params, batch, entry: entries[picked], back, edit, busy, readonly })
   );
 }
 
 // client.modules/capture.js
-import { createElement as h16, useEffect as useEffect14, useRef as useRef10, useState as useState15, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { createElement as h17, useEffect as useEffect14, useRef as useRef10, useState as useState15, useSyncExternalStore as useSyncExternalStore2 } from "react";
 function sample() {
   const frame = (id, title, x, label) => ({
     nodeId: id,
@@ -12431,8 +12546,8 @@ var css6 = `
  .lb .wd-canvas{flex:0 0 clamp(220px,42vh,460px)}
 }
 `;
-var row4 = (...children) => h17("div", { className: "lb-row lb-wrap" }, ...children);
-var note2 = (value) => h17("small", null, value);
+var row4 = (...children) => h18("div", { className: "lb-row lb-wrap" }, ...children);
+var note2 = (value) => h18("small", null, value);
 var imageLabel = (item) => !item.scale ? item.purpose === "reference" ? "\u65E0\u9644\u56FE" : "\u7F3A\u56FE" : (item.scale === 1 ? "\u9884\u89C8\u56FE" : item.purpose === "asset" ? "\u5207\u56FE" : "\u539F\u56FE") + " " + item.scale + "\xD7";
 function pickImage(file) {
   return new Promise((resolve, reject) => {
@@ -12454,11 +12569,11 @@ function Inspector({ item, src, pending, error, retry, patch, busy, readonly, re
     link.href = src;
     link.click();
   }
-  return h17(
+  return h18(
     Fragment2,
     null,
-    h17("div", { className: "wd-canvas" }, error ? row4(h17("span", { className: "lb-error", role: "alert" }, error), button("\u91CD\u8BD5", retry)) : src ? h17("img", { src, className: full ? "wd-full" : "", alt: item.name + " \xB7 " + imageLabel(item) }) : note2(pending ? "\u6B63\u5728\u8BFB\u53D6\u539F\u56FE\u2026" : "\u6682\u65E0 PNG\uFF0C\u53EF\u5728\u4E0B\u65B9\u8865\u5145\u3002")),
-    h17(
+    h18("div", { className: "wd-canvas" }, error ? row4(h18("span", { className: "lb-error", role: "alert" }, error), button("\u91CD\u8BD5", retry)) : src ? h18("img", { src, className: full ? "wd-full" : "", alt: item.name + " \xB7 " + imageLabel(item) }) : note2(pending ? "\u6B63\u5728\u8BFB\u53D6\u539F\u56FE\u2026" : "\u6682\u65E0 PNG\uFF0C\u53EF\u5728\u4E0B\u65B9\u8865\u5145\u3002")),
+    h18(
       "div",
       { className: "wd-actions" },
       item.pngId && row4(
@@ -12466,14 +12581,14 @@ function Inspector({ item, src, pending, error, retry, patch, busy, readonly, re
         button("\u4E0B\u8F7D PNG", download2, "", { disabled: !src })
       ),
       !readonly && row4(
-        h17(
+        h18(
           "select",
           { "aria-label": "\u8865\u56FE\u500D\u7387", value: scale, disabled: busy, onChange: (e) => setScale(e.target.value) },
-          h17("option", { value: "2" }, "2\xD7 \u539F\u56FE"),
-          h17("option", { value: "3" }, "3\xD7 \u539F\u56FE"),
-          h17("option", { value: "1" }, "1\xD7 \u9884\u89C8")
+          h18("option", { value: "2" }, "2\xD7 \u539F\u56FE"),
+          h18("option", { value: "3" }, "3\xD7 \u539F\u56FE"),
+          h18("option", { value: "1" }, "1\xD7 \u9884\u89C8")
         ),
-        h17("input", { type: "file", hidden: true, accept: ".png,image/png", ref: png, onChange: (e) => {
+        h18("input", { type: "file", hidden: true, accept: ".png,image/png", ref: png, onChange: (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) patch(file, Number(scale));
@@ -12499,13 +12614,13 @@ function Empty2({ doc, run, busy }) {
     });
   }
   const demo = doc.target === "https://www.figma.com/design/workshopExample/Design?node-id=42-8";
-  return h17(
+  return h18(
     "div",
     { className: "wd-empty" },
-    h17("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F"),
+    h18("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F"),
     note2(demo ? "\u793A\u4F8B\u4EC5\u5305\u542B\u8BBE\u8BA1\u7ED3\u6784\uFF0C\u4E0D\u542B\u539F\u56FE\u3002" : doc.links?.candidates?.length ? "\u70B9\u51FB\u300C\u91CD\u65B0\u91C7\u96C6\u300D\u4ECE Figma \u83B7\u53D6\u8BBE\u8BA1\u7A3F\uFF0C\u6216\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\u3002" : "\u53EF\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\uFF0C\u6216\u5728\u9700\u6C42\u6B63\u6587\u4E2D\u6DFB\u52A0 Figma \u8282\u70B9\u94FE\u63A5\u3002"),
     demo ? button("\u8F7D\u5165\u4E24\u5F20\u793A\u4F8B\u7A3F", () => run(sample), "", { disabled: busy }) : row4(
-      h17("input", { type: "file", hidden: true, accept: ".json,application/json", ref: upload, onChange: load }),
+      h18("input", { type: "file", hidden: true, accept: ".json,application/json", ref: upload, onChange: load }),
       button("\u5BFC\u5165 JSON", () => upload.current.click(), "", { disabled: busy })
     )
   );
@@ -12590,12 +12705,12 @@ function Manager(props) {
     png: { scale, base64: await pickImage(file) }
   }));
   const message = readError || listError || error;
-  const status = message ? h17(
+  const status = message ? h18(
     "div",
     { className: "wd-alert lb-row lb-error", role: "alert" },
     message,
     (readError || listError) && button("\u91CD\u8BD5", retry)
-  ) : working ? h17("small", { role: "status" }, "\u6B63\u5728\u4FDD\u5B58\u8BBE\u8BA1\u8D44\u6599\u2026") : null;
+  ) : working ? h18("small", { role: "status" }, "\u6B63\u5728\u4FDD\u5B58\u8BBE\u8BA1\u8D44\u6599\u2026") : null;
   if (props.readonly && list2 && !list2.length) return note2("\u8BE5\u7248\u672C\u6CA1\u6709\u8BBE\u8BA1\u8D44\u6599");
   const collection = doc.collection;
   const running = collection?.state === "running";
@@ -12603,7 +12718,7 @@ function Manager(props) {
   const count = doc.links?.candidates?.length || 0;
   const canCapture = !props.readonly && props.recapture && count > 0;
   const progress = running ? "\u6B63\u5728\u91C7\u96C6\u8BBE\u8BA1\u8D44\u6599 " + collection.index + "/" + collection.total + (collection.message ? " \xB7 " + collection.message : "") : warning ? (collection.state === "failed" ? "\u91C7\u96C6\u5931\u8D25 \xB7 " : "") + collection.message : "Figma \u94FE\u63A5 " + count + " \u4E2A \xB7 \u4EC5\u66F4\u65B0\u8BBE\u8BA1\u8D44\u6599\uFF0C\u4FDD\u7559\u5386\u53F2\u7248\u672C";
-  const banner = !props.readonly && (canCapture || running || warning) && h17("small", {
+  const banner = !props.readonly && (canCapture || running || warning) && h18("small", {
     className: "wd-collection " + (warning ? "lb-error" : "lb-truncate"),
     title: progress,
     role: warning ? "alert" : running ? "status" : void 0
@@ -12624,27 +12739,27 @@ function Manager(props) {
       if (rect.top < bounds.top || rect.bottom > bounds.bottom) list3.scrollTop += rect.top - bounds.top;
     });
   }
-  const scopeNotice = review && !warning && h17(
+  const scopeNotice = review && !warning && h18(
     "div",
     { className: "lb-row lb-wrap wd-review", role: "status" },
-    h17(
+    h18(
       "div",
       { className: "lb-grow", style: { minWidth: "min(100%,230px)" } },
-      running ? h17("b", { className: "wd-collection lb-truncate", title: progress }, progress) : h17("b", null, "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9"),
-      h17("small", null, "\u539F\u56FE " + review.originals + "/" + review.designs + "\uFF0C\u5207\u56FE " + review.slices + " \u4E2A\u3002" + (review.title ? "\u94FE\u63A5\u6307\u5411\u6807\u9898\u300C" + review.title + "\u300D\uFF0C\u753B\u677F\u6309\u540D\u79F0\u548C\u4F4D\u7F6E\u63A8\u65AD\u3002" : review.warnings.join("\uFF1B")) + (priority.length ? priority.length + " \u5F20\u540D\u79F0\u4E0D\u542B\u6807\u9898\uFF0C\u5EFA\u8BAE\u4F18\u5148\u67E5\u770B\u3002" : "") + (review.title && review.warnings.length > 1 ? review.warnings.slice(1).join("\uFF1B") : "") + "\u8303\u56F4\u6B63\u786E\u65E0\u9700\u91CD\u91C7\uFF0C\u6F0F\u91C7\u8BF7\u6539\u7528\u5305\u542B\u5168\u90E8\u753B\u677F\u7684\u5206\u533A\u94FE\u63A5\u3002")
+      running ? h18("b", { className: "wd-collection lb-truncate", title: progress }, progress) : h18("b", null, "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9"),
+      h18("small", null, "\u539F\u56FE " + review.originals + "/" + review.designs + "\uFF0C\u5207\u56FE " + review.slices + " \u4E2A\u3002" + (review.title ? "\u94FE\u63A5\u6307\u5411\u6807\u9898\u300C" + review.title + "\u300D\uFF0C\u753B\u677F\u6309\u540D\u79F0\u548C\u4F4D\u7F6E\u63A8\u65AD\u3002" : review.warnings.join("\uFF1B")) + (priority.length ? priority.length + " \u5F20\u540D\u79F0\u4E0D\u542B\u6807\u9898\uFF0C\u5EFA\u8BAE\u4F18\u5148\u67E5\u770B\u3002" : "") + (review.title && review.warnings.length > 1 ? review.warnings.slice(1).join("\uFF1B") : "") + "\u8303\u56F4\u6B63\u786E\u65E0\u9700\u91CD\u91C7\uFF0C\u6F0F\u91C7\u8BF7\u6539\u7528\u5305\u542B\u5168\u90E8\u753B\u677F\u7684\u5206\u533A\u94FE\u63A5\u3002")
     ),
     priority.length > 0 && button("\u9010\u5F20\u67E5\u770B", inspectNext, "", { disabled: working, title: "\u4F9D\u6B21\u9884\u89C8\u540D\u79F0\u4E0D\u542B\u6807\u9898\u7684\u753B\u677F\uFF0C\u4EC5\u5207\u6362\u9884\u89C8\uFF0C\u4E0D\u4FEE\u6539\u8BBE\u8BA1\u7A3F" })
   );
-  const tabs2 = h17(
+  const tabs2 = h18(
     "div",
     { className: "lb-row lb-wrap wd-toolbar" },
-    !!list2?.length && h17(
+    !!list2?.length && h18(
       "div",
       { className: "wd-tabs", "aria-label": "\u8BBE\u8BA1\u8D44\u6599\u5206\u7C7B" },
       button("\u8BBE\u8BA1\u7A3F " + (ready ? batch.items.length : "\u2026"), () => showSlices(false), "", { "aria-pressed": !slices, disabled: working }),
       button("\u5207\u56FE\u8D44\u6E90 " + (ready ? info?.resources.length || 0 : "\u2026"), () => showSlices(true), "", { "aria-pressed": slices, disabled: working })
     ),
-    !!list2?.length && h17(BatchPicker, { list: list2, batchId, disabled: working, selectBatch: (value) => {
+    !!list2?.length && h18(BatchPicker, { list: list2, batchId, disabled: working, selectBatch: (value) => {
       fail("");
       setReceipt(null);
       selectBatch(value);
@@ -12654,31 +12769,31 @@ function Manager(props) {
       title: "\u4ECE\u6B63\u6587\u5168\u90E8 Figma \u94FE\u63A5\u91CD\u65B0\u83B7\u53D6\u539F\u7A3F\u548C\u5207\u56FE\uFF0C\u4FDD\u7559\u5386\u53F2\u7248\u672C\uFF0C\u4E0D\u542F\u52A8\u5DE5\u4F5C\u6D41"
     })
   );
-  if (!list2?.length) return h17(
+  if (!list2?.length) return h18(
     "section",
     { className: "lb-stack" },
-    h17("style", null, css6 + sliceStyles),
+    h18("style", null, css6 + sliceStyles),
     canCapture && tabs2,
     banner,
-    list2 ? h17(Empty2, { doc, busy: working || running, run: (load) => save(async () => post2("design/import", { ...owner, pack: await load() })) }) : !status && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u8D44\u6599\u2026"),
+    list2 ? h18(Empty2, { doc, busy: working || running, run: (load) => save(async () => post2("design/import", { ...owner, pack: await load() })) }) : !status && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u8D44\u6599\u2026"),
     status
   );
   const active3 = list2.find((x) => x.batchId === batchId);
   const latest = list2.find((v) => v.fileKey === active3?.fileKey && v.rootId === active3?.rootId);
-  return h17(
+  return h18(
     "section",
     { className: "wd-library" },
-    h17("style", null, css6 + sliceStyles),
+    h18("style", null, css6 + sliceStyles),
     tabs2,
     scopeNotice || banner,
     status,
-    slices && ready && h17(
+    slices && ready && h18(
       "div",
       { className: "lb-row lb-wrap" },
-      h17("small", { className: "lb-grow" }, (info?.resources.filter((r) => r.svgId).length || 0) + " \u4E2A SVG \xB7 " + (info?.resources.reduce((n, r) => n + r.uses.length, 0) || 0) + " \u5904\u5F15\u7528" + (missing ? " \xB7 \u5F85\u8865 " + missing + " \u5904" : "") + (latest?.batchId !== batchId || props.readonly ? " \xB7 \u53EA\u8BFB" : "")),
-      receipt?.batchId === batchId && h17("small", { role: "status" }, "\u5DF2\u4FDD\u5B58\u4E3A v" + receipt.version)
+      h18("small", { className: "lb-grow" }, (info?.resources.filter((r) => r.svgId).length || 0) + " \u4E2A SVG \xB7 " + (info?.resources.reduce((n, r) => n + r.uses.length, 0) || 0) + " \u5904\u5F15\u7528" + (missing ? " \xB7 \u5F85\u8865 " + missing + " \u5904" : "") + (latest?.batchId !== batchId || props.readonly ? " \xB7 \u53EA\u8BFB" : "")),
+      receipt?.batchId === batchId && h18("small", { role: "status" }, "\u5DF2\u4FDD\u5B58\u4E3A v" + receipt.version)
     ),
-    slices ? ready ? h17(AssetView, {
+    slices ? ready ? h18(AssetView, {
       key: batchId,
       api: api2,
       batch,
@@ -12691,16 +12806,16 @@ function Manager(props) {
         select(id);
         showSlices(false);
       }
-    }) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u6E05\u5355\u2026") : h17(
+    }) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u6E05\u5355\u2026") : h18(
       "section",
       { className: "wd-grid", "aria-busy": !!(pending && !readError || working) },
-      h17(
+      h18(
         "div",
         { className: "wd-list", ref: listRef, "aria-label": "\u8BBE\u8BA1\u7A3F\u5217\u8868" },
         batch?.items.map((i) => button(
           [
-            h17("b", { key: "name" }, priority.includes(i) && h17("span", { className: "wd-check" }, "\u6838\u5BF9"), i.name),
-            h17("small", { key: "meta" }, purposeNames[i.purpose] + " \xB7 " + i.nodeId + " \xB7 " + imageLabel(i))
+            h18("b", { key: "name" }, priority.includes(i) && h18("span", { className: "wd-check" }, "\u6838\u5BF9"), i.name),
+            h18("small", { key: "meta" }, purposeNames[i.purpose] + " \xB7 " + i.nodeId + " \xB7 " + imageLabel(i))
           ],
           () => {
             fail("");
@@ -12710,17 +12825,17 @@ function Manager(props) {
           { key: i.nodeId, title: i.name, "aria-pressed": selected === i.nodeId, disabled: working || !ready }
         ))
       ),
-      h17(
+      h18(
         "section",
         { className: "lb-panel wd-view" },
-        row4(h17(
+        row4(h18(
           "div",
           { className: "wd-meta lb-grow" },
-          ready && !item ? h17("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F") : ready && item ? h17("h3", { className: "lb-truncate", title: item.name }, item.name) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u7A3F\u2026"),
+          ready && !item ? h18("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F") : ready && item ? h18("h3", { className: "lb-truncate", title: item.name }, item.name) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u7A3F\u2026"),
           ready && !item && note2(canCapture ? "\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u6216\u91CD\u65B0\u91C7\u96C6\u3002" : "\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u3002"),
           ready && item && note2(item.nodeId + " \xB7 " + item.width + " \xD7 " + item.height + " \xB7 " + imageLabel(item))
         )),
-        ready && item && h17(Inspector, {
+        ready && item && h18(Inspector, {
           key: batchId + "/" + selected,
           item,
           patch,
@@ -12741,7 +12856,7 @@ function Manager(props) {
 }
 function Designs(props) {
   const { project, id, revision } = props.doc;
-  return h17(Manager, { ...props, key: project + "/" + id + "/" + revision });
+  return h18(Manager, { ...props, key: project + "/" + id + "/" + revision });
 }
 
 // client.js
@@ -12982,39 +13097,39 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
   }
   const detailProps = { doc, api, post, notify, refresh, batchId, selectBatch, readonly, action: action2, busy };
   function content3() {
-    if (tab === "\u8BBE\u8BA1\u8D44\u6599") return h18(Designs, { ...detailProps, recapture });
-    if (tab === "AI \u8FDB\u5EA6") return h18("div", { className: "lb-stack" }, h18(ActivityHistory, { doc }), h18(SpecPanel, detailProps));
-    if (tab === "\u624B\u52A8\u64CD\u4F5C") return readonly ? h18("small", null, "\u6B64\u7248\u672C\u5DF2\u9501\u5B9A") : h18(Manual, detailProps);
-    return h18(Content, { doc, tab, busy: busy || readonly, select: selectTarget });
+    if (tab === "\u8BBE\u8BA1\u8D44\u6599") return h19(Designs, { ...detailProps, recapture });
+    if (tab === "AI \u8FDB\u5EA6") return h19("div", { className: "lb-stack" }, h19(ActivityHistory, { doc }), h19(SpecPanel, detailProps));
+    if (tab === "\u624B\u52A8\u64CD\u4F5C") return readonly ? h19("small", null, "\u6B64\u7248\u672C\u5DF2\u9501\u5B9A") : h19(Manual, detailProps);
+    return h19(Content, { doc, tab, busy: busy || readonly, select: selectTarget });
   }
   const filtered = lib?.documents.filter((row5) => row5.title.toLowerCase().includes(search2.trim().toLowerCase()));
-  return h18(
+  return h19(
     "div",
     { className: "lb" },
-    h18("style", null, style + automationStyle + importStyle),
-    lib && createPortal(h18(
+    h19("style", null, style + automationStyle + importStyle),
+    lib && createPortal(h19(
       "aside",
       { className: "lb lb-side" },
-      h18(
+      h19(
         "div",
         { className: "lb-row" },
-        h18("h3", { className: "lb-grow" }, "\u9700\u6C42\u5E93 \xB7 " + lib.documents.length),
+        h19("h3", { className: "lb-grow" }, "\u9700\u6C42\u5E93 \xB7 " + lib.documents.length),
         currentProject && button("\uFF0B \u65B0\u5EFA\u9700\u6C42", () => {
           closeSidebar();
           open("import");
         }, "lb-primary", { disabled: busy })
       ),
-      h18("input", { type: "search", value: search2, placeholder: "\u641C\u7D22\u9700\u6C42\u6807\u9898", "aria-label": "\u641C\u7D22\u9700\u6C42", onChange: (e) => setSearch(e.target.value) }),
-      h18(
+      h19("input", { type: "search", value: search2, placeholder: "\u641C\u7D22\u9700\u6C42\u6807\u9898", "aria-label": "\u641C\u7D22\u9700\u6C42", onChange: (e) => setSearch(e.target.value) }),
+      h19(
         "div",
         { className: "lb-list" },
-        !filtered.length && h18("small", null, !currentProject ? "\u521B\u5EFA\u9879\u76EE\u540E\uFF0C\u9700\u6C42\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002" : search2 ? "\u6CA1\u6709\u5339\u914D\u7684\u9700\u6C42" : "\u5F53\u524D\u9879\u76EE\u6682\u65E0\u9700\u6C42\u3002"),
+        !filtered.length && h19("small", null, !currentProject ? "\u521B\u5EFA\u9879\u76EE\u540E\uFF0C\u9700\u6C42\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002" : search2 ? "\u6CA1\u6709\u5339\u914D\u7684\u9700\u6C42" : "\u5F53\u524D\u9879\u76EE\u6682\u65E0\u9700\u6C42\u3002"),
         filtered.map((row5) => button(
-          h18(
+          h19(
             "span",
             null,
-            h18("b", { className: "lb-truncate" }, row5.title),
-            h18("small", null, h18("span", null, "r" + row5.revision + " \xB7 " + date(row5.created)), labels[row5.status])
+            h19("b", { className: "lb-truncate" }, row5.title),
+            h19("small", null, h19("span", null, "r" + row5.revision + " \xB7 " + date(row5.created)), labels[row5.status])
           ),
           () => {
             closeSidebar();
@@ -13029,18 +13144,18 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         ))
       )
     ), sidebar),
-    h18(
+    h19(
       "header",
       null,
       mark(),
-      h18("strong", null, "workshop"),
-      h18("div", { className: "lb-grow" }),
-      currentProject && h18("select", {
+      h19("strong", null, "workshop"),
+      h19("div", { className: "lb-grow" }),
+      currentProject && h19("select", {
         value: currentProject,
         "aria-label": "\u5F53\u524D\u9879\u76EE",
         disabled: busy,
         onChange: (e) => navigate(e.target.value)
-      }, lib.projects.map((p) => h18("option", { key: p.id, value: p.id }, p.name))),
+      }, lib.projects.map((p) => h19("option", { key: p.id, value: p.id }, p.name))),
       currentProject && button(lib.archives ? "\u8FD4\u56DE\u9700\u6C42\u5E93" : "\u5DF2\u5F52\u6863", () => navigate(currentProject, null, tabs[0], !lib.archives), "lb-quiet", { disabled: busy }),
       currentProject && button("\u9879\u76EE\u8BBE\u7F6E", () => open("settings"), "lb-quiet", { disabled: busy }),
       currentProject && button("\u5BFC\u5165\u9879\u76EE", () => open("bring"), "lb-quiet", { disabled: busy }),
@@ -13050,30 +13165,30 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
       }, "lb-quiet"),
       lib && button("\u73AF\u5883\u68C0\u67E5", () => open("check"), "lb-quiet")
     ),
-    !lib ? h18("div", { className: "lb-empty" }, error ? button("\u91CD\u8BD5", () => navigate()) : "\u6B63\u5728\u8BFB\u53D6\u9700\u6C42\u5E93\u2026") : lib.archives && !lib.archives.length ? h18("div", { className: "lb-empty" }, "\u6682\u65E0\u5F52\u6863\u4EFB\u52A1") : !lib.archives && !lib.documents.length ? h18(Empty, { hasProject: !!currentProject, open }) : h18(
+    !lib ? h19("div", { className: "lb-empty" }, error ? button("\u91CD\u8BD5", () => navigate()) : "\u6B63\u5728\u8BFB\u53D6\u9700\u6C42\u5E93\u2026") : lib.archives && !lib.archives.length ? h19("div", { className: "lb-empty" }, "\u6682\u65E0\u5F52\u6863\u4EFB\u52A1") : !lib.archives && !lib.documents.length ? h19(Empty, { hasProject: !!currentProject, open }) : h19(
       "div",
       { className: "lb-grid" },
-      doc ? h18(
+      doc ? h19(
         "section",
         { className: "lb-desk" },
-        h18(
+        h19(
           "div",
           { className: "lb-title" },
-          lib.archives && h18(
+          lib.archives && h19(
             "div",
             { className: "lb-row" },
-            h18("strong", null, "\u5DF2\u5F52\u6863 \xB7 \u53EA\u8BFB"),
-            h18(
+            h19("strong", null, "\u5DF2\u5F52\u6863 \xB7 \u53EA\u8BFB"),
+            h19(
               "select",
               { "aria-label": "\u5F52\u6863\u4EFB\u52A1", value: doc.id, disabled: busy, onChange: (e) => navigate(currentProject, { id: e.target.value }, tabs[0], true) },
-              lib.archives.map((a) => h18("option", { key: a.id, value: a.id }, a.title + " \xB7 " + date(a.archived)))
+              lib.archives.map((a) => h19("option", { key: a.id, value: a.id }, a.title + " \xB7 " + date(a.archived)))
             )
           ),
-          h18(
+          h19(
             "div",
             { className: "lb-row" },
-            h18("h1", { className: "lb-grow" }, doc.title),
-            h18(
+            h19("h1", { className: "lb-grow" }, doc.title),
+            h19(
               "select",
               {
                 "aria-label": "\u9700\u6C42\u7248\u672C",
@@ -13081,37 +13196,37 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
                 disabled: busy,
                 onChange: (e) => navigate(currentProject, { id: doc.id, revision: Number(e.target.value) }, tab, !!lib.archives)
               },
-              Array.from({ length: doc.latest }, (_, i) => h18("option", { key: i, value: doc.latest - i }, "r" + (doc.latest - i) + (i ? "" : " \xB7 \u6700\u65B0")))
+              Array.from({ length: doc.latest }, (_, i) => h19("option", { key: i, value: doc.latest - i }, "r" + (doc.latest - i) + (i ? "" : " \xB7 \u6700\u65B0")))
             ),
             !readonly && button("\u6DFB\u52A0\u65B0\u7248\u672C", () => open("update"), "", { disabled: busy }),
             !readonly && doc.sourceUrl && refreshButton(check, refreshSource, busy)
           ),
-          h18(RefreshStatus, { state: readonly ? null : check, created: doc.created }),
-          h18("nav", { "aria-label": "\u9700\u6C42\u8BE6\u60C5" }, tabs.filter((t) => !readonly || t !== "\u624B\u52A8\u64CD\u4F5C").map((name) => button(name, () => setTab(name), "lb-tab", {
+          h19(RefreshStatus, { state: readonly ? null : check, created: doc.created }),
+          h19("nav", { "aria-label": "\u9700\u6C42\u8BE6\u60C5" }, tabs.filter((t) => !readonly || t !== "\u624B\u52A8\u64CD\u4F5C").map((name) => button(name, () => setTab(name), "lb-tab", {
             key: name,
             "aria-pressed": tab === name
           })))
         ),
-        h18(
+        h19(
           "div",
           { className: "lb-body", key: doc.id + ":" + doc.revision + ":" + tab },
           content3()
         )
-      ) : h18("div", { className: "lb-empty" }, "\u9009\u62E9\u9700\u6C42\u67E5\u770B\u8BE6\u60C5")
+      ) : h19("div", { className: "lb-empty" }, "\u9009\u62E9\u9700\u6C42\u67E5\u770B\u8BE6\u60C5")
     ),
-    h18(
+    h19(
       "div",
       { className: "lb-state lb-row" },
-      h18(
+      h19(
         "span",
         { className: "lb-grow " + (error ? "lb-error" : "lb-muted"), role: "status" },
-        error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : "workshop 1.9.0 alpha.25 \xB7 \u5F53\u524D\u4E3B\u673A")
+        error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : "workshop 1.9.0 alpha.30 \xB7 \u5F53\u524D\u4E3B\u673A")
       ),
       lib && button("\u91CD\u65B0\u8F7D\u5165", () => navigate(currentProject, doc && { id: doc.id }, tab, !!lib.archives), "lb-quiet", { disabled: busy })
     ),
-    mode === "monitor" && createPortal(h18(RunMonitor, { initial: focusRun, close: () => open("") }), document.body),
-    mode === "check" && h18(Check, { key: currentProject, bridge, project: currentProject, projectName: lib.projects.find((p) => p.id === currentProject)?.name, settings: () => open("settings"), close: () => open("") }),
-    mode === "settings" && h18(ProjectSettings, {
+    mode === "monitor" && createPortal(h19(RunMonitor, { initial: focusRun, close: () => open("") }), document.body),
+    mode === "check" && h19(Check, { key: currentProject, bridge, project: currentProject, projectName: lib.projects.find((p) => p.id === currentProject)?.name, settings: () => open("settings"), close: () => open("") }),
+    mode === "settings" && h19(ProjectSettings, {
       project: currentProject,
       api,
       post,
@@ -13127,7 +13242,7 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         open("monitor");
       }
     }),
-    mode === "bring" && h18(ImportProject, {
+    mode === "bring" && h19(ImportProject, {
       api,
       post,
       FilePicker,
@@ -13140,8 +13255,8 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         setNotice(result.reused ? "\u5DF2\u6253\u5F00\u539F\u9879\u76EE" : "\u5DF2\u5BFC\u5165 " + result.name + " \xB7 \u5DF2\u7ED1\u5B9A Agent \u5DE5\u7A0B");
       }
     }),
-    mode === "import" && currentProject && h18(NewRequirement, { project: currentProject, projects: lib.projects, submit: launch, busy, error, close: () => open("") }),
-    mode && !(mode === "import" && currentProject) && !["monitor", "check", "settings", "bring"].includes(mode) && h18(Modal, { mode, doc, submit, error, busy, project: currentProject, close: () => open("") })
+    mode === "import" && currentProject && h19(NewRequirement, { project: currentProject, projects: lib.projects, submit: launch, busy, error, close: () => open("") }),
+    mode && !(mode === "import" && currentProject) && !["monitor", "check", "settings", "bring"].includes(mode) && h19(Modal, { mode, doc, submit, error, busy, project: currentProject, close: () => open("") })
   );
 }
 function apply(ctx) {
@@ -13181,7 +13296,7 @@ function apply(ctx) {
     const node2 = document.createElement("div");
     node2.style.display = "contents";
     const root = createRoot3(node2);
-    root.render(h18(Workbench, { storage: ctx.storage, sidebar, closeSidebar, bridge, FilePicker: ctx.get?.("filePicker") }));
+    root.render(h19(Workbench, { storage: ctx.storage, sidebar, closeSidebar, bridge, FilePicker: ctx.get?.("filePicker") }));
     return { node: node2, dispose: () => root.unmount() };
   });
 }
