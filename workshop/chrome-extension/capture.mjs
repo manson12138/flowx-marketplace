@@ -45,15 +45,18 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
   const dedicated = tabId === undefined
   signal.throwIfAborted()
   if (dedicated) {
-    progress('正在打开 Figma，请保持登录和目标选区')
-    const tab = await api.tabs.create({ url:source.url, active:true,...(Number.isInteger(windowId)?{windowId}:{}) })
+    progress('正在后台打开 Figma，无需切换标签页','loading')
+    const tab = await api.tabs.create({ url:source.url, active:false,...(Number.isInteger(windowId)?{windowId}:{}) })
+    if(tab?.id==null)throw Error('PAGE_BACKGROUND · 无法创建 Figma 后台标签，请检查浏览器连接')
     tabId = tab.id
   }
   const target = { tabId }
-  let attached = false
-  async function checkTab() {
+  let attached = false, emulating = false
+  async function checkTab(opening=false) {
     signal.throwIfAborted()
     const tab = await api.tabs.get(tabId)
+    if(dedicated && tab.discarded)throw Error('PAGE_BACKGROUND · Figma 后台标签已被浏览器回收，请检查内存或节能设置后重试')
+    if(opening && (tab.url==='about:blank'||!tab.url && tab.status!=='complete'))return
     if(!tab.url||tab.url==='about:blank'||tab.url.startsWith('chrome-error:'))throw Error('PAGE_NETWORK · Figma 页面未加载，请检查网络连接后重试')
     if(/^https:\/\/(?:www\.)?figma\.com\/(login|auth|signin|signup)/.test(tab.url))throw Error('PAGE_LOGIN · 请先在 Chrome 登录 Figma，并确认文件可打开')
     if (figmaFile(tab.url) !== source.fileKey || (tab.pendingUrl && figmaFile(tab.pendingUrl) !== source.fileKey))
@@ -63,6 +66,8 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
   async function evaluate(fn, ...args) {
     const expression = '(() => {if (![' + JSON.stringify('https://www.figma.com') + ',' +
       JSON.stringify('https://figma.com') + '].includes(location.origin)) throw Error("页面来源变化");' +
+      'if (!["design","file"].includes(location.pathname.split("/")[1]) || location.pathname.split("/")[2] !== ' +
+      JSON.stringify(source.fileKey) + ') throw Error("Figma 文件已变化，请重新采集");' +
       'return (' + fn.toString() + ')(...' + JSON.stringify(args) + ')})()'
     const result = await api.debugger.sendCommand(target,'Runtime.evaluate',{
       expression, awaitPromise:true, returnByValue:true, timeout:35000,
@@ -85,7 +90,7 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
       while (Date.now() < end) {
         signal.throwIfAborted()
         const received = await evaluate(copyUI,'read')
-        if (received?.error) throw Error('COPY_PERMISSION · Chrome 拒绝复制，请确认文件复制权限与标签焦点。'+received.error)
+        if (received?.error) throw Error('COPY_PERMISSION · 浏览器拒绝复制，请检查文件与剪贴板权限。'+received.error)
         if (received?.html) {
           const raw = await exportRaw(decodeFrame(received.html))
           validateSource(raw, expected)
@@ -99,17 +104,15 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
     }
   }
   try {
-    const end = Date.now()+90000
-    // A newly-created tab can initially report about:blank. Never attach until its URL is checked.
+    let end = Date.now()+90000
+    // A hidden renderer may defer Figma initialization. Wait for the allowed URL to
+    // commit, then emulate focus in this target only, before waiting for the canvas.
     if (dedicated) {
-      while (Date.now() < end) {
-        signal.throwIfAborted()
-        const tab = await api.tabs.get(tabId)
-        if (tab.status === 'complete' && tab.url && tab.url !== 'about:blank') break
+      while (!await checkTab(true)) {
+        if(Date.now()>=end)throw Error('PAGE_NETWORK · 后台标签未能加载 Figma，请检查浏览器和网络连接')
         await delay(250)
       }
-    }
-    await checkTab()
+    } else await checkTab()
     try {
       await api.debugger.attach(target,'1.3')
       attached = true
@@ -117,13 +120,62 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
       throw Error('无法连接目标标签，请检查 Chrome 调试权限并关闭该页开发者工具')
     }
     signal.throwIfAborted()
-    if(dedicated)await api.debugger.sendCommand(target,'Emulation.setFocusEmulationEnabled',{enabled:true})
+    if(dedicated){
+      try{
+        await api.debugger.sendCommand(target,'Emulation.setFocusEmulationEnabled',{enabled:true})
+        emulating = true
+      }catch{
+        signal.throwIfAborted()
+        throw Error('PAGE_BACKGROUND · 浏览器无法在后台运行 Figma，请检查浏览器版本和调试权限。未切换到前台')
+      }
+    }
     const image=async(node,key,max)=>{
       progress('','export')
       await checkTab()
       const data=nativeInput(source.fileKey,node,key,scale==='2x'?2:max)
       const result=await evaluate(nativeExportEntry,data,ENTRY_ADAPTER)
       return checkedImage(data,result)
+    }
+    const renderSlice=async({nodeId,controlId,rect},locate)=>{
+      const render=async id=>{
+        const files=[]
+        for(const scale of [2,3]){
+          await checkTab()
+          const input=nativeInput(source.fileKey,{id,absoluteBoundingBox:rect},'',scale)
+          input.purpose='slice'
+          input.instancePath=locate(id)
+          if(id===nodeId&&controlId&&input.instancePath?.parent===controlId)input.alignedParent=controlId
+          const result=await evaluate(nativeExportEntry,input,ENTRY_ADAPTER)
+          files.push(checkedImage(input,result))
+        }
+        // A slice in Figma may be a raster crop. Never wrap a PNG in an SVG.
+        const output={exportId:id,files}
+        await checkTab()
+        try{
+          const input=nativeInput(source.fileKey,{id,absoluteBoundingBox:rect},'',2)
+          input.purpose='slice'
+          input.instancePath=locate(id)
+          input.settings={...input.settings,format:'SVG',scales:[1]}
+          const result=await evaluate(nativeExportEntry,input,ENTRY_ADAPTER)
+          const svg=result?.files?.[0]
+          if(result?.nodeId!==id||result.provider!=='figma-web-runtime'||!result.originalExportSettingsUnchanged||
+            result.files.length!==1||svg.format!=='SVG'||svg.scale!==1||svg.size>1024*1024||atob(svg.base64).length!==svg.size)
+            throw Error('SVG 来源或大小不符合要求')
+          output.svg=svg.base64
+        }catch(e){
+          signal.throwIfAborted()
+          if(/文件已变化|页面来源变化|PAGE_LOGIN|PAGE_BACKGROUND/.test(e.message))throw e
+          output.svgError='Figma 无法导出此图层的 SVG'
+        }
+        return output
+      }
+      try{return await render(nodeId)}
+      catch(error){
+        signal.throwIfAborted()
+        // Only an exactly coextensive control in this frame can replace a missing instance slice.
+        if(!controlId||controlId===nodeId||!/找不到请求节点|没有原生图片导出方法/.test(error.message))throw error
+        return render(controlId)
+      }
     }
     let pageId=source.rootId
     const page=(action,row)=>{
@@ -142,10 +194,19 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
       }
       throw Error('PAGE_SELECTION · 未选中目标图层，请保持临时标签打开，不要切换选区')
     }
+    // The managed browser gives large documents their own loading budget.
+    if(dedicated && api.waitForEditor){
+      await api.waitForEditor()
+      end=Date.now()+90000
+    }
     progress('等待网页加载，核实本次选区')
     let raw, last
     do {
-      await checkTab()
+      const tab=await checkTab()
+      if(dedicated && tab.status==='loading'){
+        await delay(250)
+        continue
+      }
       if (await evaluate(pageReady, source.fileKey)) {
         if(dedicated){
           const current=await page('probe')
@@ -154,7 +215,7 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
             if(!current.count){last=Error('PAGE_EMPTY · 此页无可见图层，请检查网络、文件权限并展开 Layers');await delay(600);continue}
             progress('正在核对 Page · '+current.name+' · '+current.count+' 个顶层图层')
             await delay(350)
-            return await pagePackage({source,mode,signal,progress,scan:()=>page('scan'),select,copy,image,reuse})
+            return await pagePackage({renderSlice,source,mode,signal,progress,scan:()=>page('scan'),select,copy,image,reuse})
           }
         }
         try { raw = await copy(); progress('正在识别设计稿范围','scope'); break }
@@ -172,12 +233,12 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
         if(document.querySelector('[aria-label*="Connection issue"],[aria-label*="连接问题"]'))return 'PAGE_NETWORK · Figma 正在报告连接异常，请恢复网络后重新加载'
         if(/request access|you need permission|请求访问权限/i.test(document.body.innerText.slice(0,1500)))return 'PAGE_ACCESS · 当前账号无法打开此文件，请核对文件权限'
       }).catch(()=>null)
-      throw cause?Error(cause):last||Error('PAGE_TIMEOUT · Figma 未在 90 秒内加载画布，请核对网络、登录和文件权限')
+      throw cause?Error(cause):last||Error('PAGE_TIMEOUT · Figma 未在 90 秒内准备好画布及选区，请核对网络、登录和文件权限')
     }
     if(dedicated&&mode==='smart'&&headingOf(raw.nodes[source.rootId]?.document)){
       pageId=await page('current')
       if(!/^\d+:\d+$/.test(pageId))throw Error('无法核实标题所在 Page，请展开图层面板或提供分区链接')
-      return await regionPackage({source,raw,pageId,mode,signal,progress,select,copy,image,scan:()=>page('catalog')})
+      return await regionPackage({renderSlice,source,raw,pageId,mode,signal,progress,select,copy,image,scan:()=>page('catalog')})
     }
     if(dedicated&&reuse?.snapshot?.version===raw.version&&reuse.snapshot.batchId){
       const check=await copy(source,'verify')
@@ -186,11 +247,11 @@ export async function capture(api, { source, tabId, mode, asset, signal, progres
         batchId:reuse.snapshot.batchId,version:raw.version}),summary:'画板版本未变化，复用本地资料'}
     }
     return await buildPackage({
-      raw, source, mode, asset, signal, progress, revision:()=>copy(source,'verify'),
+      raw, source, mode, asset, signal, progress, renderSlice, revision:()=>copy(source,'verify'),
       image,
     })
   } finally {
-    if (attached && dedicated && api.debugger.sendCommand) await api.debugger.sendCommand(target,'Emulation.setFocusEmulationEnabled',{enabled:false}).catch(()=>{})
+    if (emulating) await api.debugger.sendCommand(target,'Emulation.setFocusEmulationEnabled',{enabled:false}).catch(()=>{})
     if (attached) await api.debugger.detach(target).catch(()=>{})
     // Never close an existing user tab, a login page, or a tab repurposed for another file.
     if (dedicated) {

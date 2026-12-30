@@ -110,7 +110,7 @@ export function createSession({ authorize, collect, now = Date.now, publicKey=''
     const owner = ownerOf(sender)
     requireValue(message?.channel === 'workshop/1', '不支持此协议')
     const { type, requestId, url, mode = 'auto', index } = message
-    if (type === 'ping') return { ok:true,page:true,busy:busy||job?.state==='running'||job?.state==='ready',version:'0.7.1',...trust.challenge(owner) }
+    if (type === 'ping') return { ok:true,page:true,busy:busy||job?.state==='running'||job?.state==='ready',version:'0.10.0',...trust.challenge(owner) }
     requireValue(typeof requestId === 'string' && /^[a-zA-Z0-9_.:-]{1,180}$/.test(requestId), '请求 ID 无效')
     const matches = job?.requestId === requestId && same(job.owner,owner)
     if (type === 'start') {

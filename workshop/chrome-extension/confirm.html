@@ -9,7 +9,7 @@
 <dt>Figma 目标</dt><dd id="target"></dd>
 <dt>范围</dt><dd id="mode"></dd>
 </dl>
-<p>允许后，扩展会在新标签里复制目标。Page 链接将逐项读取整页顶层图层，通过 Chrome 调试权限读取此目标的结构和原生 PNG，并交给上方页面。复制可能更新系统剪贴板。确认前请检查接收方可信。</p>
+<p>允许后，扩展会在后台标签里复制目标，无需切换到 Figma。Page 链接将逐项读取整页顶层图层，通过 Chrome 调试权限读取此目标的结构和原生 PNG，并交给上方页面。复制可能更新系统剪贴板。确认前请检查接收方可信。</p>
 <section class="row"><button id="deny">拒绝</button><button class="main" id="allow" disabled>允许本次采集</button></section>
 <p role="alert" id="error"></p>
 <script type="module" src="confirm.mjs"></script>

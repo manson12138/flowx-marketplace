@@ -1,3 +1,4 @@
+import {collectSlices} from './slices.mjs'
 const MiB = 1024 * 1024
 const group = node => ['SECTION', 'GROUP'].includes(node.type)
 const nodePattern = /^\d+:\d+$/
@@ -123,7 +124,7 @@ export function prepare(raw, source, mode, asset = false) {
     schema:'workshop.design/1', fileKey:raw.fileKey, rootId:rootIds.length === 1 ? rootIds[0] : '',
     expectedIds, items,
     evidence:{ kind:'figma-clipboard', mode, rootIds, split, scopeWarnings, coordinates:'selected-root',
-      version:raw.version, pipelineVersion:'0.7.1', cloudVersionKnown:false },
+      version:raw.version, pipelineVersion:'0.10.0', cloudVersionKnown:false },
   }
   const initial = sizeOf(JSON.stringify(pack))
   requireValue(initial <= 64 * MiB && items.every(i => sizeOf(JSON.stringify(i)) <= 24 * MiB - 1024),
@@ -132,7 +133,7 @@ export function prepare(raw, source, mode, asset = false) {
 }
 
 // The expected list always comes from the first copy. A PNG failure cannot shrink it.
-export async function buildPackage({ raw, source, mode, asset, image, revision, progress, signal }) {
+export async function buildPackage({ raw, source, mode, asset, image, renderSlice, asDesign, revision, progress, signal }) {
   progress('识别画板和容器','scope')
   let { pack, remaining } = prepare(raw, source, mode, asset)
   const exportable = pack.items.filter(item => item.purpose !== 'reference')
@@ -153,6 +154,10 @@ export async function buildPackage({ raw, source, mode, asset, image, revision, 
     }
   }
   signal.throwIfAborted()
+  if(renderSlice)for(const item of exportable){
+    if(item.purpose==='design'&&(!asDesign||asDesign(item.document,item.purpose)==='design'))
+      remaining-=await collectSlices(item,renderSlice,signal,progress,remaining)
+  }
   progress('正在复核选区与结构','verify',null)
   const after = await revision()
   validateSource(after, source)
@@ -161,6 +166,7 @@ export async function buildPackage({ raw, source, mode, asset, image, revision, 
   const json = JSON.stringify(pack)
   requireValue(sizeOf(json) <= 64 * MiB, '资料包超过 64 MiB，请拆分后重试')
   const images = exportable.filter(item=>item.png).length
-  const summary = '结构 ' + pack.items.length + '/' + pack.expectedIds.length + ' 项 · 原生图 ' + images + '/' + exportable.length + (pack.evidence.scopeWarnings.length ? ' · 请核对范围' : '')
+  const slices=exportable.flatMap(item=>item.slices||[])
+  const summary = '结构 ' + pack.items.length + '/' + pack.expectedIds.length + ' 项 · 原生图 ' + images + '/' + exportable.length + (slices.length?' · 切图 '+slices.filter(s=>s.files).length+'/'+slices.length:'') + (pack.evidence.scopeWarnings.length ? ' · 请核对范围' : '')
   return { json, summary }
 }

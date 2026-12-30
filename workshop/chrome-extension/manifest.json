@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "workshop · Figma 采集",
-  "version": "0.7.1",
+  "version": "0.10.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArF4NPyPuOUAhp2UnXeCQzC/q2hWitlGEu2iTrNNZDJt3KNDpC6gByGPxHUaiJ9dhkCsVnlAzMyJ4tJ3kulYMzf2XsOWYFXmgdZevhNrJxNWUuaU9P3UNB/Ry6kwnc8xR6CRI4R9W6w8ZyjQ9UM6M7CtSnUK4GjUGk59WRMCp7Mhl2XYHaVq+rCklW9ujmADi15Y+v6QDyBL26nar3/qhHbV2vV/+U+5U9c9Fjq2XvuUK/YNWfSqsAwoUZRVDvEKUoQmZx2oQH4KTM1KBBxRXrihEtPPH3c2/BOLQkTjgfn9h3pyulHdDXRvwPqVeU1PR5vexum7PV2sDo6po+KYU5QIDAQAB",
   "minimum_chrome_version": "118",
-  "description": "经本次授权，核实 Figma 真实选区并导出结构与原生 PNG，交给本机 workshop 或保存为离线资料包。",
+  "description": "经本次授权，核实 Figma 真实选区并导出结构、原生 PNG 和 2× / 3× 切图，交给本机 workshop 或保存为离线资料包。",
   "permissions": ["debugger", "contextMenus"],
   "host_permissions": ["https://www.figma.com/*", "https://figma.com/*"],
   "background": { "service_worker": "background.mjs", "type": "module" },

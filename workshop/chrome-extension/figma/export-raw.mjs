@@ -85,6 +85,7 @@ export async function exportRaw(decoded) {
     if(!box)addGap(id(node),'geometry','缺少明确尺寸或变换');
     const geometry = portableGeometry(node);
     const document={id:id(node),name:n.name,type:n.type==='ROUNDED_RECTANGLE'?'RECTANGLE':n.type==='SYMBOL'?'COMPONENT':n.type,
+      exportSettings:Array.isArray(n.exportSettings)&&n.exportSettings.length?n.exportSettings:undefined,
       visible:n.visible,opacity:n.opacity,blendMode:n.blendMode ?? n.mixBlendMode,size:n.size,absoluteBoundingBox:box,
       relativeTransform:t?[[t[0],t[2],t[4]],[t[1],t[3],t[5]]]:undefined,
       fills:n.fillPaints?.map(paint),strokes:n.strokePaints?.map(paint),strokeWeight:n.strokeWeight,strokeAlign:n.strokeAlign,

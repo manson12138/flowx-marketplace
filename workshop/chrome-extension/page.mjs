@@ -76,7 +76,7 @@ const brief=e=>String(e.message).replace(/^Error:\s*/,'').split('\n')[0].slice(0
 const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length
 const limit=64*1024*1024
 const cachedCount=p=>Number.isSafeInteger(p.images)?p.images:0
-export async function pagePackage({source,mode,signal,scan,select,copy,image,progress,reuse={},region}) {
+export async function pagePackage({renderSlice,source,mode,signal,scan,select,copy,image,progress,reuse={},region}) {
   if(mode==='single')throw Error('PAGE_MODE · Page 无法作为单张稿复制，请选自动识别或使用具体画板链接')
   progress('核对采集图层清单','scope',null)
   const rows=await scan()
@@ -84,7 +84,7 @@ export async function pagePackage({source,mode,signal,scan,select,copy,image,pro
   const ids=rows.map(r=>r.id)
   if(!ids.length||ids.length>120||new Set(ids).size!==ids.length||ids.includes(rootId))throw Error('PAGE_COUNT · 页面清单无效')
   const evidence={kind:'figma-clipboard',mode,rootIds:[rootId],split:[rootId],scopeWarnings:[],
-    coordinates:'selected-root',pipelineVersion:'0.7.1',cloudVersionKnown:false,page:{ids,parts:[]}}
+    coordinates:'selected-root',pipelineVersion:'0.10.0',cloudVersionKnown:false,page:{ids,parts:[]}}
   if(region){
     evidence.region=region
     evidence.split=[]
@@ -107,7 +107,7 @@ export async function pagePackage({source,mode,signal,scan,select,copy,image,pro
           part={cached,version:raw.version}
           break
         }
-        const result=await buildPackage({raw,source:node,mode:'auto',signal,progress:notify,
+        const result=await buildPackage({raw,renderSlice,asDesign:pagePurpose,source:node,mode:'auto',signal,progress:notify,
           revision:()=>copy(node,'verify'),image:async(n,key)=>{
             try{return await image(n,key)}
             catch(e){signal.throwIfAborted();if(/签名|入口|权限/.test(e.message))throw e;return image(n,key,2)}
@@ -146,6 +146,7 @@ export async function pagePackage({source,mode,signal,scan,select,copy,image,pro
       if(!region)item.path.unshift(rootId)
       // Small layout banners and notes remain available as references.
       item.purpose=pagePurpose(item.document,item.purpose)
+      if(item.slices&&bytes(item)>budget)delete item.slices
       if(bytes(item)>budget && item.png){
         delete item.png
         item.gaps.push({nodeId:item.nodeId,field:'native-png',reason:'整批达到 64 MiB，请分区采集'})
