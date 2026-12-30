@@ -86,6 +86,7 @@ export async function checkSubmission(cwd: string, base: string, head: string, a
     if (change.previousSha && change.mode !== entries[i].mode) throw new Error('禁止修改已有文件权限')
   }
   await syntaxCheck(snapshot)
+  return { snapshot, entries, changed, previous: expected.previous }
 }
 
 if (import.meta.main) {

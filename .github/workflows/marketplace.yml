@@ -2,6 +2,7 @@ name: Marketplace submission
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -20,26 +21,7 @@ jobs:
           path: flowx-marketplace
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: wwog/flowx
-          ref: 1dd6726658b22e3ede6d9c1a3cbba09e04b3d926
-          path: flowx
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '26'
-          package-manager-cache: false
-      # Apply only the trusted base's size and platform checks. Drop the patch
-      # when updating the Flowx pin to a release containing both changes.
-      - name: Enable 32 MiB packages and platform validation
-        working-directory: flowx
-        run: git apply --whitespace=error ../flowx-marketplace/.github/flowx-validator.patch
-      - name: Install trusted validator dependencies
-        working-directory: flowx
-        run: |
-          npm install --global --ignore-scripts "$(node --print "require('./package.json').packageManager")"
-          pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./flowx-marketplace/.github/validator
       - name: Validate the proposed market against the trusted base
         working-directory: flowx-marketplace
         env:
