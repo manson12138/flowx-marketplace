@@ -51,12 +51,24 @@ function implementation(snapshot: Snapshot) {
   for (const { path, data } of snapshot.files) {
     if (!/\.[cm]?[jt]s$/i.test(path)) continue
     const text = data.toString()
-    if (!/route|provide|server|\\u/.test(text)) continue
+    if (!/route|provide|server|import\s*\(|\\u/.test(text)) continue
     const client = path === manifest.client?.replace(/^\.\//, '')
     const host = path === manifest.entry?.replace(/^\.\//, '')
     const tree = typescriptLanguage.parser.parse(text)
+    // Accept a simple module-level constant prefix only if it is never shadowed.
+    const constants = new Map<string, string>()
+    const definitions = new Map<string, number>()
     tree.iterate({ enter(ref) {
-      if (ref.type.isError) uncertain = true
+      if (ref.name !== 'VariableDefinition') return
+      const key = text.slice(ref.from, ref.to)
+      definitions.set(key, (definitions.get(key) ?? 0) + 1)
+      const decl = ref.node.parent
+      if (decl?.name !== 'VariableDeclaration' || decl.parent?.name !== 'Script') return
+      const match = /^const\s+([A-Za-z_]\w*)\s*=\s*['"](\/[\w\/-]+)['"];?$/.exec(text.slice(decl.from, decl.to))
+      if (match?.[1] === key) constants.set(key, match[2])
+    } })
+    tree.iterate({ enter(ref) {
+      if (ref.type.isError || ref.name === 'DynamicImport') uncertain = true
       if (!['PropertyName', 'String', 'VariableDefinition', 'PropertyDefinition'].includes(ref.name)) return
       const key = text.slice(ref.from, ref.to)
       const node = ref.node
@@ -78,6 +90,13 @@ function implementation(snapshot: Snapshot) {
       for (let arg = args.firstChild?.nextSibling; arg && values.length < (key === 'route' ? 2 : 1); arg = arg.nextSibling) {
         if ([',', 'LineComment', 'BlockComment'].includes(arg.name)) continue
         const raw = text.slice(arg.from, arg.to)
+        if (key === 'route' && values.length === 1 && arg.name === 'TemplateString') {
+          const match = /^\x60\$\{([A-Za-z_]\w*)\}(\/[\w/:.-]*)\x60$/.exec(raw)
+          if (match && definitions.get(match[1]) === 1 && constants.has(match[1])) {
+            values.push(constants.get(match[1])! + match[2])
+            continue
+          }
+        }
         if (arg.name !== 'String' || raw.includes('\\')) { uncertain = true; return }
         values.push(raw.slice(1, -1))
       }
@@ -141,6 +160,9 @@ export function checkRegistrations(cwd: string, base: string, snapshot: Snapshot
   const routes = owners.flatMap(owner => owner.routes ?? []).map(route)
   for (const value of proposed.routes) {
     const next = route(value)
+    if (next?.reserved && previous?.registrations.routes.includes(value)) {
+      return { manual: '原插件使用系统保留路由，需核实权限范围 ' + value.slice(0, 140) }
+    }
     if (!next || next.reserved || routes.some(other =>
       !other || (other.method === next.method && overlap(other.parts, next.parts)))) return conflict
   }
@@ -151,6 +173,6 @@ export function checkRegistrations(cwd: string, base: string, snapshot: Snapshot
     }
     if (old.uncertain) return { manual: '无法静态确认旧版注册项' }
   }
-  if (current.uncertain) return { manual: '无法静态确认动态注册项' }
+  if (current.uncertain) return { manual: '无法静态确认动态注册或模块加载' }
   return { registrations: proposed, consumers }
 }

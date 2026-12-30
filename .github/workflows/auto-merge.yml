@@ -37,6 +37,29 @@ jobs:
           bash .github/install-reviewer.sh
           node tests/reviewer-smoke.ts
 
+  explain-failure:
+    if: >-
+      github.event_name == 'workflow_run' && github.repository == 'wwog/flowx-marketplace' &&
+      github.event.repository.private == false && github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/marketplace.yml' &&
+      contains(fromJSON('["failure","timed_out"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/review-comment.ts failure
+
   initial:
     if: >-
       github.event_name == 'workflow_run' && github.repository == 'wwog/flowx-marketplace' &&
@@ -46,7 +69,7 @@ jobs:
     permissions:
       actions: read
       contents: write
-      pull-requests: read
+      pull-requests: write
     uses: ./.github/workflows/review-attempt.yml
 
   retry:
@@ -55,8 +78,10 @@ jobs:
     permissions:
       actions: read
       contents: write
-      pull-requests: read
+      pull-requests: write
     uses: ./.github/workflows/review-attempt.yml
+    with:
+      final: true
 
   stale:
     needs: retry

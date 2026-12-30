@@ -18,10 +18,10 @@ type Pull = {
 }
 type Request = (path: string, body?: object) => Promise<any>
 
-async function github(path: string, body?: object) {
+export async function github(path: string, body?: object, method = body ? 'PUT' : 'GET') {
   const response = await fetch('https://api.github.com/repos/' + repository + '/' + path, {
     headers: { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN, 'Content-Type': 'application/json' },
-    method: body ? 'PUT' : 'GET', body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(30_000),
+    method, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(30_000),
   })
   if (!response.ok) throw new Error('GitHub request failed (HTTP ' + response.status + ')')
   return response.json()
@@ -44,14 +44,26 @@ function matches(pr: Pull, run: Run) {
     (!run.pull_requests.length || run.pull_requests.some(p => p.number === pr.number))
 }
 
-function successful(run: Run) {
+function submissionRun(run: Run) {
   return run.event === 'pull_request' && run.path === '.github/workflows/marketplace.yml' &&
-    run.status === 'completed' && run.conclusion === 'success' && revision.test(run.head_sha)
+    run.status === 'completed' && revision.test(run.head_sha)
+}
+
+function successful(run: Run) {
+  return submissionRun(run) && run.conclusion === 'success'
 }
 
 // Fork runs often have an empty pull_requests list. Never take a PR number from an artifact.
 export async function findSubmission(run: Run, request: Request = github) {
-  if (!successful(run) || !run.head_repository?.owner || !run.head_branch) return
+  if (successful(run)) return currentPull(run, request)
+}
+
+export async function failedSubmission(run: Run, request: Request = github) {
+  if (submissionRun(run) && ['failure', 'timed_out'].includes(run.conclusion)) return currentPull(run, request)
+}
+
+async function currentPull(run: Run, request: Request) {
+  if (!run.head_repository?.owner || !run.head_branch) return
   const head = encodeURIComponent(run.head_repository.owner.login + ':' + run.head_branch)
   const pulls: Pull[] = await request('pulls?state=open&base=main&head=' + head)
   if (pulls.length === 1 && matches(pulls[0], run)) return pulls[0]
@@ -89,7 +101,14 @@ export async function mergeSubmission(run: Run, base: string, number: number, re
 }
 
 if (import.meta.main) {
-  const status = await mergeSubmission(eventRun(), process.env.REVIEW_BASE!, Number(process.env.PR_NUMBER))
-  appendFileSync(process.env.GITHUB_OUTPUT!, 'status=' + status + '\n')
-  if (status === 'stale') appendFileSync(process.env.GITHUB_STEP_SUMMARY!, '主分支已更新，本次审核结论作废。\n')
+  try {
+    const status = await mergeSubmission(eventRun(), process.env.REVIEW_BASE!, Number(process.env.PR_NUMBER))
+    appendFileSync(process.env.GITHUB_OUTPUT!, 'status=' + status + '\n')
+    if (status === 'stale') appendFileSync(process.env.GITHUB_STEP_SUMMARY!, '主分支已更新，本次审核结论作废。\n')
+  } catch (error) {
+    const message = error instanceof Error && /^(市场检查|审核人|请人工|投稿已|GitHub |无法确认)/.test(error.message)
+      ? error.message : '合并前复核或 GitHub 请求失败'
+    appendFileSync(process.env.GITHUB_OUTPUT!, 'error=' + Buffer.from(message).toString('base64') + '\n')
+    throw error
+  }
 }

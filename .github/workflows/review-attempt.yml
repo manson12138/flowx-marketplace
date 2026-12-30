@@ -1,6 +1,10 @@
 name: Review one marketplace snapshot
 on:
   workflow_call:
+    inputs:
+      final:
+        type: boolean
+        default: false
     outputs:
       status:
         description: Whether the reviewed base was stale or the PR was merged
@@ -16,7 +20,7 @@ jobs:
       github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.path == '.github/workflows/marketplace.yml'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
@@ -24,7 +28,12 @@ jobs:
       base: ${{ steps.prepare.outputs.base }}
       status: ${{ steps.prepare.outputs.status }}
       number: ${{ steps.prepare.outputs.number }}
-      approved: ${{ steps.ai.outputs.approved }}
+      digest: ${{ steps.prepare.outputs.digest }}
+      shards: ${{ steps.prepare.outputs.shards }}
+      hold: ${{ steps.prepare.outputs.hold }}
+      eligible: ${{ steps.prepare.outputs.eligible }}
+      parts: ${{ steps.prepare.outputs.parts }}
+      archives: ${{ steps.prepare.outputs.archives }}
     steps:
       # Queued runs and retries always start from the current trusted branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -39,21 +48,94 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node .github/review-submission.ts
-      - name: Review locally with Qwen2.5-Coder-7B
-        id: ai
-        if: steps.prepare.outputs.number != ''
-        working-directory: flowx-marketplace
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.prepare.outputs.digest != ''
+        with:
+          name: review-${{ github.run_attempt }}-${{ inputs.final }}-input
+          path: ${{ runner.temp }}/plan.json
+          retention-days: 1
+          if-no-files-found: error
+
+  scan:
+    needs: review
+    if: needs.review.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: ${{ fromJSON(needs.review.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.review.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: review-${{ github.run_attempt }}-${{ inputs.final }}-input
+          path: ${{ runner.temp }}/input
+      - name: Review assigned parts locally with Qwen2.5-Coder-7B
+        env:
+          PLAN_DIGEST: ${{ needs.review.outputs.digest }}
+          SHARD: ${{ matrix.shard }}
         run: |
           bash .github/install-reviewer.sh
-          node .github/reviewer.ts
+          node .github/review-parts.ts scan
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: review-${{ github.run_attempt }}-${{ inputs.final }}-result-${{ matrix.shard }}
+          path: ${{ runner.temp }}/result-${{ matrix.shard }}.json
+          retention-days: 1
+          if-no-files-found: error
+
+  summary:
+    needs: [review, scan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    outputs:
+      approved: ${{ steps.verdict.outputs.approved }}
+      message: ${{ steps.verdict.outputs.message }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.review.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: review-${{ github.run_attempt }}-${{ inputs.final }}-input
+          path: ${{ runner.temp }}/input
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: review-${{ github.run_attempt }}-${{ inputs.final }}-result-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+      - name: Verify coverage and combine all findings
+        id: verdict
+        env:
+          PLAN_DIGEST: ${{ needs.review.outputs.digest }}
+        run: node .github/review-parts.ts summarize
 
   merge:
-    needs: review
-    if: github.event_name == 'workflow_run' && needs.review.outputs.approved == 'true' && needs.review.outputs.number != ''
+    needs: [review, summary]
+    if: github.event_name == 'workflow_run' && needs.review.outputs.eligible == 'true' && needs.review.outputs.hold == '' && needs.summary.outputs.approved == 'true' && needs.review.outputs.number != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       status: ${{ steps.merge.outputs.status }}
+      error: ${{ steps.merge.outputs.error }}
     permissions:
       actions: read
       contents: write
@@ -74,3 +156,37 @@ jobs:
           REVIEW_BASE: ${{ needs.review.outputs.base }}
           PR_NUMBER: ${{ needs.review.outputs.number }}
         run: node .github/auto-merge.ts
+
+  comment:
+    needs: [review, summary, merge]
+    if: >-
+      !cancelled() && needs.review.outputs.number != '' &&
+      (inputs.final || (needs.review.outputs.status != 'stale' && needs.merge.outputs.status != 'stale'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Post the decision to the reviewed PR
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.review.outputs.number }}
+          HOLD: ${{ needs.review.outputs.hold }}
+          PARTS: ${{ needs.review.outputs.parts }}
+          ARCHIVES: ${{ needs.review.outputs.archives }}
+          PREPARE_RESULT: ${{ needs.review.result }}
+          SUMMARY_RESULT: ${{ needs.summary.result }}
+          APPROVED: ${{ needs.summary.outputs.approved }}
+          AI_MESSAGE: ${{ needs.summary.outputs.message }}
+          MERGE_STATUS: ${{ needs.merge.outputs.status || needs.review.outputs.status }}
+          MERGE_ERROR: ${{ needs.merge.outputs.error }}
+        run: node .github/review-comment.ts

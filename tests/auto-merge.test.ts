@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { comment, explainFailure } from '../.github/review-comment.ts'
 import { findSubmission, mergeSubmission } from '../.github/auto-merge.ts'
 import { verifyParents } from '../.github/merge-snapshot.ts'
 import { promptFor, verdict } from '../.github/reviewer.ts'
@@ -111,7 +112,42 @@ test('all PRs share a durable queue and a stale result gets one new read-only re
   const [review, merge] = attempt.split('\n  merge:\n')
   assert.match(review, /ref: refs\/heads\/main/)
   assert.doesNotMatch(review, /contents: write/)
-  assert.match(merge, /needs.review.outputs.approved == 'true'/)
+  assert.match(merge, /needs.summary.outputs.approved == 'true'/)
+  assert.match(merge, /needs.review.outputs.eligible == 'true'/)
+  assert.doesNotMatch(review, /pull-requests: write/)
+  assert.doesNotMatch(merge, /download-artifact/)
+  assert.match(merge, /comment:[\s\S]+pull-requests: write/)
   assert.match(merge, /REVIEW_BASE: \$\{\{ needs.review.outputs.base \}\}/)
   assert.doesNotMatch(yaml('marketplace'), /github.sha|pull_request.base.sha/)
+})
+
+test('feedback posts once only to the exact eligible PR head', async () => {
+  const env = { GITHUB_RUN_ID: '1234', PR_NUMBER: '42', PREPARE_RESULT: 'success', HOLD: Buffer.from('需复核').toString('base64') }
+  const posts: string[] = []
+  const simulate = (current: object) => comment(run, env, async (path, body, method) => {
+    if (!body) return current
+    assert.equal(method, 'POST')
+    posts.push(path)
+  })
+  await simulate({ ...pr, head: { ...pr.head, sha: base } })
+  await simulate({ ...pr, number: 11 })
+  await simulate(pr)
+  assert.deepEqual(posts, ['issues/42/comments'])
+  await assert.rejects(comment(run, { ...env, PR_NUMBER: '11' }, async () => assert.fail()))
+})
+
+test('submission failures explain the missing AI review without enabling merge for a failed run', async () => {
+  const failed = { ...run, conclusion: 'failure' }
+  const writes: string[] = []
+  const simulate = (current: object) => explainFailure(failed, async (path, body) => {
+    if (!body) return [current]
+    assert.match(JSON.stringify(body), /投稿校验未通过/)
+    writes.push(path)
+  })
+  await simulate({ ...pr, number: 11 })
+  await simulate({ ...pr, draft: true })
+  await simulate({ ...pr, head: { ...pr.head, sha: base } })
+  await simulate(pr)
+  assert.deepEqual(writes, ['issues/42/comments'])
+  await assert.rejects(mergeSubmission(failed, base, 42, async () => assert.fail()))
 })
