@@ -10543,7 +10543,7 @@ var phases = {
 
 // client.modules/capture-progress.js
 var time3 = (ms) => ms < 1e3 ? ms + " ms" : (ms / 1e3).toFixed(1) + " \u79D2";
-var results = { completed: "\u5DF2\u5B8C\u6210", partial: "\u90E8\u5206\u5B8C\u6210", cancelled: "\u5DF2\u53D6\u6D88", failed: "\u5931\u8D25", expired: "\u5DF2\u8FC7\u671F" };
+var results = { completed: "\u5DF2\u5B8C\u6210", needs_review: "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9", partial: "\u90E8\u5206\u5B8C\u6210", cancelled: "\u5DF2\u53D6\u6D88", failed: "\u5931\u8D25", expired: "\u5DF2\u8FC7\u671F" };
 function PhaseTimes({ job }) {
   return h8(
     "div",
@@ -12416,6 +12416,13 @@ var css6 = `
 .lb .wd-uses{max-height:160px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px}
 .lb .wd-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .lb .wd-alert{overflow:auto;max-height:60px;overflow-wrap:anywhere}
+.lb .wd-toolbar .wd-recapture{margin-left:auto;flex:none;min-width:94px}
+.lb .wd-collection{display:block;line-height:20px;min-height:20px}
+.lb .wd-collection[role=alert]{overflow-wrap:anywhere}
+.lb .wd-review{border-left:3px solid var(--accent);padding:7px 12px;background:var(--soft);border-radius:5px;overflow-wrap:anywhere}
+.lb .wd-review small{display:block;margin-top:3px;line-height:1.55}
+.lb .wd-review b{font-size:13px}
+.lb .wd-item .wd-check{color:var(--accent);margin-right:7px;font-size:12px}
 .lb .wd-empty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:42px 0}
 @container(max-width:660px){
  .lb .wd-grid{grid-template-columns:minmax(0,1fr);height:auto;gap:10px}
@@ -12496,7 +12503,7 @@ function Empty2({ doc, run, busy }) {
     "div",
     { className: "wd-empty" },
     h17("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F"),
-    note2(demo ? "\u793A\u4F8B\u4EC5\u5305\u542B\u8BBE\u8BA1\u7ED3\u6784\uFF0C\u4E0D\u542B\u539F\u56FE\u3002" : "\u53EF\u4ECE\u9700\u6C42\u4E2D\u7684 Figma \u94FE\u63A5\u91C7\u96C6\uFF0C\u4E5F\u53EF\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\u3002"),
+    note2(demo ? "\u793A\u4F8B\u4EC5\u5305\u542B\u8BBE\u8BA1\u7ED3\u6784\uFF0C\u4E0D\u542B\u539F\u56FE\u3002" : doc.links?.candidates?.length ? "\u70B9\u51FB\u300C\u91CD\u65B0\u91C7\u96C6\u300D\u4ECE Figma \u83B7\u53D6\u8BBE\u8BA1\u7A3F\uFF0C\u6216\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\u3002" : "\u53EF\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\uFF0C\u6216\u5728\u9700\u6C42\u6B63\u6587\u4E2D\u6DFB\u52A0 Figma \u8282\u70B9\u94FE\u63A5\u3002"),
     demo ? button("\u8F7D\u5165\u4E24\u5F20\u793A\u4F8B\u7A3F", () => run(sample), "", { disabled: busy }) : row4(
       h17("input", { type: "file", hidden: true, accept: ".json,application/json", ref: upload, onChange: load }),
       button("\u5BFC\u5165 JSON", () => upload.current.click(), "", { disabled: busy })
@@ -12516,6 +12523,7 @@ function Manager(props) {
   const [readError, failRead] = useState16("");
   const [error, fail] = useState16("");
   const [working, work] = useState16(false);
+  const listRef = useRef11(null);
   const alive = useRef11(true);
   useEffect15(() => {
     alive.current = true;
@@ -12592,56 +12600,83 @@ function Manager(props) {
   const collection = doc.collection;
   const running = collection?.state === "running";
   const warning = collection && ["failed", "partial", "empty"].includes(collection.state);
-  const banner = !props.readonly && (running || warning) && h17(
-    "div",
-    { className: "lb-panel lb-row lb-wrap", role: running ? "status" : "alert" },
-    h17(
-      "span",
-      { className: "lb-grow" + (warning ? " lb-error" : "") },
-      running ? "\u9700\u6C42\u5DF2\u4FDD\u5B58 \xB7 \u6B63\u5728\u91C7\u96C6\u8BBE\u8BA1\u8D44\u6599 " + collection.index + "/" + collection.total + (collection.message ? " \xB7 " + collection.message : "") : (collection.state === "failed" ? "\u9700\u6C42\u5DF2\u4FDD\u5B58\uFF0C\u91C7\u96C6\u5931\u8D25 \xB7 " : "") + collection.message
-    ),
-    warning && collection.total > 0 && button("\u91CD\u65B0\u91C7\u96C6", props.recapture, "", { disabled: props.busy || working })
-  );
-  if (!list2?.length) return h17(
-    "section",
-    { className: "lb-stack" },
-    h17("style", null, css6),
-    banner,
-    list2 ? !running && h17(Empty2, { doc, busy: working, run: (load) => save(async () => post2("design/import", { ...owner, pack: await load() })) }) : !status && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u8D44\u6599\u2026"),
-    status
-  );
-  const active3 = list2.find((x) => x.batchId === batchId);
-  const latest = list2.find((v) => v.fileKey === active3?.fileKey && v.rootId === active3?.rootId);
+  const count = doc.links?.candidates?.length || 0;
+  const canCapture = !props.readonly && props.recapture && count > 0;
+  const progress = running ? "\u6B63\u5728\u91C7\u96C6\u8BBE\u8BA1\u8D44\u6599 " + collection.index + "/" + collection.total + (collection.message ? " \xB7 " + collection.message : "") : warning ? (collection.state === "failed" ? "\u91C7\u96C6\u5931\u8D25 \xB7 " : "") + collection.message : "Figma \u94FE\u63A5 " + count + " \u4E2A \xB7 \u4EC5\u66F4\u65B0\u8BBE\u8BA1\u8D44\u6599\uFF0C\u4FDD\u7559\u5386\u53F2\u7248\u672C";
+  const banner = !props.readonly && (canCapture || running || warning) && h17("small", {
+    className: "wd-collection " + (warning ? "lb-error" : "lb-truncate"),
+    title: progress,
+    role: warning ? "alert" : running ? "status" : void 0
+  }, progress);
   const info = ready ? batch.slices : null;
   const missing = info?.missing.length || 0;
+  const review = ready && batch.scopeReview;
+  const clean = (s) => s.normalize("NFKC").toLowerCase().replace(/[\s【】[\]·]/gu, "");
+  const priority = review?.title ? batch.items.filter((i) => i.purpose === "design" && !clean(i.name).includes(clean(review.title))) : [];
+  function inspectNext() {
+    const next = priority[(priority.findIndex((i) => !slices && i.nodeId === selected) + 1) % priority.length];
+    showSlices(false);
+    select(next.nodeId);
+    requestAnimationFrame(() => {
+      const list3 = listRef.current, entry = list3?.querySelector("[aria-pressed=true]");
+      if (!entry) return;
+      const rect = entry.getBoundingClientRect(), bounds = list3.getBoundingClientRect();
+      if (rect.top < bounds.top || rect.bottom > bounds.bottom) list3.scrollTop += rect.top - bounds.top;
+    });
+  }
+  const scopeNotice = review && !warning && h17(
+    "div",
+    { className: "lb-row lb-wrap wd-review", role: "status" },
+    h17(
+      "div",
+      { className: "lb-grow", style: { minWidth: "min(100%,230px)" } },
+      running ? h17("b", { className: "wd-collection lb-truncate", title: progress }, progress) : h17("b", null, "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9"),
+      h17("small", null, "\u539F\u56FE " + review.originals + "/" + review.designs + "\uFF0C\u5207\u56FE " + review.slices + " \u4E2A\u3002" + (review.title ? "\u94FE\u63A5\u6307\u5411\u6807\u9898\u300C" + review.title + "\u300D\uFF0C\u753B\u677F\u6309\u540D\u79F0\u548C\u4F4D\u7F6E\u63A8\u65AD\u3002" : review.warnings.join("\uFF1B")) + (priority.length ? priority.length + " \u5F20\u540D\u79F0\u4E0D\u542B\u6807\u9898\uFF0C\u5EFA\u8BAE\u4F18\u5148\u67E5\u770B\u3002" : "") + (review.title && review.warnings.length > 1 ? review.warnings.slice(1).join("\uFF1B") : "") + "\u8303\u56F4\u6B63\u786E\u65E0\u9700\u91CD\u91C7\uFF0C\u6F0F\u91C7\u8BF7\u6539\u7528\u5305\u542B\u5168\u90E8\u753B\u677F\u7684\u5206\u533A\u94FE\u63A5\u3002")
+    ),
+    priority.length > 0 && button("\u9010\u5F20\u67E5\u770B", inspectNext, "", { disabled: working, title: "\u4F9D\u6B21\u9884\u89C8\u540D\u79F0\u4E0D\u542B\u6807\u9898\u7684\u753B\u677F\uFF0C\u4EC5\u5207\u6362\u9884\u89C8\uFF0C\u4E0D\u4FEE\u6539\u8BBE\u8BA1\u7A3F" })
+  );
   const tabs2 = h17(
     "div",
     { className: "lb-row lb-wrap wd-toolbar" },
-    h17(
+    !!list2?.length && h17(
       "div",
       { className: "wd-tabs", "aria-label": "\u8BBE\u8BA1\u8D44\u6599\u5206\u7C7B" },
       button("\u8BBE\u8BA1\u7A3F " + (ready ? batch.items.length : "\u2026"), () => showSlices(false), "", { "aria-pressed": !slices, disabled: working }),
       button("\u5207\u56FE\u8D44\u6E90 " + (ready ? info?.resources.length || 0 : "\u2026"), () => showSlices(true), "", { "aria-pressed": slices, disabled: working })
     ),
-    h17(BatchPicker, { list: list2, batchId, disabled: working, selectBatch: (value) => {
+    !!list2?.length && h17(BatchPicker, { list: list2, batchId, disabled: working, selectBatch: (value) => {
       fail("");
       setReceipt(null);
       selectBatch(value);
-    } })
+    } }),
+    canCapture && button(running ? "\u91C7\u96C6\u4E2D\u2026" : "\u91CD\u65B0\u91C7\u96C6", props.recapture, "lb-primary wd-recapture", {
+      disabled: props.busy || working || running,
+      title: "\u4ECE\u6B63\u6587\u5168\u90E8 Figma \u94FE\u63A5\u91CD\u65B0\u83B7\u53D6\u539F\u7A3F\u548C\u5207\u56FE\uFF0C\u4FDD\u7559\u5386\u53F2\u7248\u672C\uFF0C\u4E0D\u542F\u52A8\u5DE5\u4F5C\u6D41"
+    })
   );
+  if (!list2?.length) return h17(
+    "section",
+    { className: "lb-stack" },
+    h17("style", null, css6 + sliceStyles),
+    canCapture && tabs2,
+    banner,
+    list2 ? h17(Empty2, { doc, busy: working || running, run: (load) => save(async () => post2("design/import", { ...owner, pack: await load() })) }) : !status && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u8D44\u6599\u2026"),
+    status
+  );
+  const active3 = list2.find((x) => x.batchId === batchId);
+  const latest = list2.find((v) => v.fileKey === active3?.fileKey && v.rootId === active3?.rootId);
   return h17(
     "section",
     { className: "wd-library" },
     h17("style", null, css6 + sliceStyles),
     tabs2,
-    banner,
+    scopeNotice || banner,
     status,
     slices && ready && h17(
       "div",
       { className: "lb-row lb-wrap" },
       h17("small", { className: "lb-grow" }, (info?.resources.filter((r) => r.svgId).length || 0) + " \u4E2A SVG \xB7 " + (info?.resources.reduce((n, r) => n + r.uses.length, 0) || 0) + " \u5904\u5F15\u7528" + (missing ? " \xB7 \u5F85\u8865 " + missing + " \u5904" : "") + (latest?.batchId !== batchId || props.readonly ? " \xB7 \u53EA\u8BFB" : "")),
-      receipt?.batchId === batchId && h17("small", { role: "status" }, "\u5DF2\u4FDD\u5B58\u4E3A v" + receipt.version),
-      !props.readonly && !warning && !running && props.recapture && doc.links?.candidates?.length > 0 && button("\u91CD\u65B0\u91C7\u96C6", props.recapture, "", { disabled: props.busy || working, title: "\u91CD\u65B0\u91C7\u96C6\u6B64\u9700\u6C42\u7684\u5168\u90E8\u8BBE\u8BA1\u94FE\u63A5\uFF0C\u5386\u53F2\u7248\u672C\u4FDD\u7559" })
+      receipt?.batchId === batchId && h17("small", { role: "status" }, "\u5DF2\u4FDD\u5B58\u4E3A v" + receipt.version)
     ),
     slices ? ready ? h17(AssetView, {
       key: batchId,
@@ -12661,10 +12696,10 @@ function Manager(props) {
       { className: "wd-grid", "aria-busy": !!(pending && !readError || working) },
       h17(
         "div",
-        { className: "wd-list", "aria-label": "\u8BBE\u8BA1\u7A3F\u5217\u8868" },
+        { className: "wd-list", ref: listRef, "aria-label": "\u8BBE\u8BA1\u7A3F\u5217\u8868" },
         batch?.items.map((i) => button(
           [
-            h17("b", { key: "name" }, i.name),
+            h17("b", { key: "name" }, priority.includes(i) && h17("span", { className: "wd-check" }, "\u6838\u5BF9"), i.name),
             h17("small", { key: "meta" }, purposeNames[i.purpose] + " \xB7 " + i.nodeId + " \xB7 " + imageLabel(i))
           ],
           () => {
@@ -12682,7 +12717,7 @@ function Manager(props) {
           "div",
           { className: "wd-meta lb-grow" },
           ready && !item ? h17("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F") : ready && item ? h17("h3", { className: "lb-truncate", title: item.name }, item.name) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u7A3F\u2026"),
-          ready && !item && note2("\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u6216\u91CD\u65B0\u91C7\u96C6\u3002"),
+          ready && !item && note2(canCapture ? "\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u6216\u91CD\u65B0\u91C7\u96C6\u3002" : "\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u3002"),
           ready && item && note2(item.nodeId + " \xB7 " + item.width + " \xD7 " + item.height + " \xB7 " + imageLabel(item))
         )),
         ready && item && h17(Inspector, {
@@ -12698,7 +12733,7 @@ function Manager(props) {
             retry();
           },
           pending,
-          busy: props.busy || working || pending
+          busy: props.busy || working || pending || running
         })
       )
     )
@@ -13070,7 +13105,7 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
       h18(
         "span",
         { className: "lb-grow " + (error ? "lb-error" : "lb-muted"), role: "status" },
-        error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : "workshop 1.9.0 alpha.23 \xB7 \u5F53\u524D\u4E3B\u673A")
+        error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : "workshop 1.9.0 alpha.25 \xB7 \u5F53\u524D\u4E3B\u673A")
       ),
       lib && button("\u91CD\u65B0\u8F7D\u5165", () => navigate(currentProject, doc && { id: doc.id }, tab, !!lib.archives), "lb-quiet", { disabled: busy })
     ),

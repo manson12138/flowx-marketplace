@@ -2362,8 +2362,186 @@ function installProjects({ ctx, library, command }) {
   return { get, engines, resolved, catalog: catalog2, profile };
 }
 
+// chrome-extension/timing.mjs
+var phases = {
+  queue: "\u7B49\u5F85\u9886\u53D6",
+  approval: "\u7B49\u5F85\u6388\u6743",
+  loading: "\u52A0\u8F7D Figma",
+  scope: "\u8BC6\u522B\u8303\u56F4",
+  structure: "\u590D\u5236\u4E0E\u89E3\u6790 JSON",
+  export: "\u5BFC\u51FA PNG",
+  verify: "\u590D\u6838\u9009\u533A",
+  transfer: "\u4F20\u8F93\u8D44\u6599",
+  save: "\u6821\u9A8C\u4E0E\u4FDD\u5B58"
+};
+var extensionStages = ["approval", "loading", "scope", "structure", "export", "verify"];
+function stopwatch(now2 = () => performance.now()) {
+  let stage = "approval", since = now2(), count;
+  const spent = {};
+  function snapshot() {
+    const totals2 = { ...spent };
+    if (stage) totals2[stage] = (totals2[stage] || 0) + Math.max(0, now2() - since);
+    return { stage: stage || "transfer", durations: Object.fromEntries(
+      Object.entries(totals2).map(([key8, ms]) => [key8, Math.round(ms)])
+    ), ...count ? { count } : {} };
+  }
+  function move(next, progress) {
+    if (progress !== void 0) count = progress;
+    if (next === stage || next === void 0) return;
+    const t = now2();
+    if (stage) spent[stage] = (spent[stage] || 0) + Math.max(0, t - since);
+    since = t;
+    stage = next;
+  }
+  return { snapshot, move };
+}
+
+// chrome-extension/manifest.json
+var manifest_default = {
+  manifest_version: 3,
+  name: "workshop \xB7 Figma \u91C7\u96C6",
+  version: "0.10.0",
+  key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArF4NPyPuOUAhp2UnXeCQzC/q2hWitlGEu2iTrNNZDJt3KNDpC6gByGPxHUaiJ9dhkCsVnlAzMyJ4tJ3kulYMzf2XsOWYFXmgdZevhNrJxNWUuaU9P3UNB/Ry6kwnc8xR6CRI4R9W6w8ZyjQ9UM6M7CtSnUK4GjUGk59WRMCp7Mhl2XYHaVq+rCklW9ujmADi15Y+v6QDyBL26nar3/qhHbV2vV/+U+5U9c9Fjq2XvuUK/YNWfSqsAwoUZRVDvEKUoQmZx2oQH4KTM1KBBxRXrihEtPPH3c2/BOLQkTjgfn9h3pyulHdDXRvwPqVeU1PR5vexum7PV2sDo6po+KYU5QIDAQAB",
+  minimum_chrome_version: "118",
+  description: "\u7ECF\u672C\u6B21\u6388\u6743\uFF0C\u6838\u5B9E Figma \u771F\u5B9E\u9009\u533A\u5E76\u5BFC\u51FA\u7ED3\u6784\u3001\u539F\u751F PNG \u548C 2\xD7 / 3\xD7 \u5207\u56FE\uFF0C\u4EA4\u7ED9\u672C\u673A workshop \u6216\u4FDD\u5B58\u4E3A\u79BB\u7EBF\u8D44\u6599\u5305\u3002",
+  permissions: ["debugger", "contextMenus"],
+  host_permissions: ["https://www.figma.com/*", "https://figma.com/*"],
+  background: { service_worker: "background.mjs", type: "module" },
+  action: { default_title: "workshop \xB7 Figma \u91C7\u96C6", default_popup: "panel.html" },
+  content_scripts: [{
+    matches: [
+      "https://www.figma.com/design/*",
+      "https://www.figma.com/file/*",
+      "https://figma.com/design/*",
+      "https://figma.com/file/*"
+    ],
+    run_at: "document_start",
+    js: ["context.js"]
+  }],
+  externally_connectable: { matches: ["http://127.0.0.1/*", "http://localhost/*"] },
+  content_security_policy: {
+    extension_pages: "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  }
+};
+
+// capture-status.mjs
+var expected = manifest_default.version;
+var PICKUP = 15e3;
+var HEARTBEAT = 2e4;
+function captureSummary({ coverage: c, evidence: e, items }, reused = 0) {
+  const missing2 = [];
+  const describe = (id2) => {
+    const item = items.find((i2) => i2.nodeId === id2);
+    const name2 = item?.name || item?.document?.name;
+    return name2 ? name2 + "\uFF08" + id2 + "\uFF09" : id2;
+  };
+  const problem = e.page?.parts.find((p) => p.error);
+  if (problem) missing2.push("\u56FE\u5C42 " + problem.id + " \xB7 " + problem.error);
+  if (c.missingIds?.length) missing2.push("\u7F3A\u5C11\u7ED3\u6784 " + c.missingIds.join("\u3001"));
+  if (!c.designs) missing2.push("\u6CA1\u6709\u53EF\u7528\u8BBE\u8BA1\u7A3F");
+  if (c.missingImages?.length) {
+    const why = items.flatMap((i2) => Array.isArray(i2.gaps) ? i2.gaps : []).find((g) => g.field === "native-png")?.reason;
+    missing2.push("\u7F3A\u5C11\u539F\u56FE " + c.missingImages.map(describe).join("\u3001") + (why ? " \xB7 " + why : ""));
+  }
+  if (c.sliceMissing) {
+    const item = items.find((i2) => i2.slices?.some((s) => s.error));
+    const slice = item?.slices.find((s) => s.error);
+    missing2.push("\u5207\u56FE\u7F3A\u5931 " + c.sliceMissing + " \u5904" + (slice ? " \xB7 " + describe(item.nodeId) + " / " + (slice.name || slice.nodeId) + " \xB7 " + slice.error : ""));
+  }
+  for (const item of items) if (item.purpose === "asset" && !item.pngId && !item.png) missing2.push("\u7F3A\u5C11\u8D44\u6E90 " + describe(item.nodeId));
+  const review = !c.scopeVerified && e.scopeWarnings?.length > 0;
+  const state2 = missing2.length ? "partial" : review ? "needs_review" : c.complete ? "completed" : "partial";
+  const info = (reused ? "\u590D\u7528 " + reused + " \u9879 \xB7 " : "") + "\u7ED3\u6784 " + c.received + "/" + c.expected + "\uFF0C\u8BBE\u8BA1\u7A3F " + c.designs + "\uFF0C\u53C2\u8003 " + c.references + "\uFF0C\u8BBE\u8BA1\u539F\u56FE " + c.originals + "/" + c.designs + "\uFF0C\u5207\u56FE " + (c.sliceAssets || 0) + " \u4E2A \xB7 \u5F15\u7528 " + (c.sliceUses || 0) + " \u5904";
+  if (state2 === "partial" && !missing2.length) missing2.push("\u6765\u6E90\u6216\u8303\u56F4\u672A\u901A\u8FC7\u6821\u9A8C\uFF0C\u8BF7\u6838\u5BF9 Figma \u8282\u70B9\u94FE\u63A5");
+  const details = [...missing2, ...review ? e.scopeWarnings : []];
+  if (state2 === "needs_review") details.push("\u5DF2\u8BC6\u522B\u7684\u753B\u677F\u5747\u5DF2\u91C7\u96C6\uFF0C\u8303\u56F4\u6B63\u786E\u5C31\u65E0\u9700\u91CD\u91C7");
+  return { state: state2, message: [info, ...details].join(" \xB7 ") };
+}
+var noReply = "Chrome \u6269\u5C55 15 \u79D2\u5185\u6CA1\u6709\u9886\u53D6\u4EFB\u52A1\u3002\u8BF7\u5728 Chrome \u5237\u65B0 Flowx\uFF0C\u4FDD\u6301\u6807\u7B7E\u9875\u6D3B\u8DC3\uFF0C\u91CD\u65B0\u8FDE\u63A5\u540E\u518D\u8BD5\u3002";
+var lost = "Chrome \u91C7\u96C6\u7684\u8FDB\u5EA6\u5FC3\u8DF3\u5DF2\u4E2D\u65AD\u3002\u8BF7\u68C0\u67E5\u6807\u7B7E\u9875\u548C\u6269\u5C55\u8FDE\u63A5\uFF0C\u518D\u91CD\u65B0\u8FD0\u884C\u3002";
+function interrupted(row, now2 = Date.now()) {
+  if (!row.figma) return;
+  if (row.state === "queued" && now2 - row.created >= PICKUP) return noReply;
+  if (row.state === "running" && now2 - (row.updatedAt || row.claimedAt || row.created) >= HEARTBEAT) return row.background ? "\u4E13\u7528\u6D4F\u89C8\u5668\u5FC3\u8DF3\u4E2D\u65AD\uFF0C\u8BF7\u5728\u73AF\u5883\u68C0\u67E5\u4E2D\u91CD\u65B0\u767B\u5F55 Figma \u540E\u91CD\u8BD5\u3002" : lost;
+}
+function presence(now2 = Date.now) {
+  const seen = /* @__PURE__ */ new Map();
+  function update({ client, version = "", state: state2 }) {
+    if (!client) return;
+    seen.delete(client);
+    if (seen.size >= 64) seen.delete(seen.keys().next().value);
+    seen.set(client, { version, state: state2, at: now2() });
+  }
+  function status() {
+    const all2 = [...seen.values()].reverse();
+    const fresh = all2.filter((row) => now2() - row.at < HEARTBEAT);
+    const active = fresh.find((row) => row.state === "ready" && row.version === expected);
+    const last = active || fresh.find((row) => row.state === "busy" && row.version === expected) || fresh[0];
+    const version = last?.version || "";
+    const state2 = active ? "ready" : version && version !== expected ? "outdated" : last?.state === "missing" ? "missing" : last?.state === "busy" ? "busy" : last ? "offline" : all2.length ? "stale" : "offline";
+    const message = {
+      ready: "Chrome \u91C7\u96C6\u5DF2\u8FDE\u63A5 \xB7 " + expected,
+      outdated: "\u68C0\u6D4B\u5230 Chrome \u6269\u5C55 " + version + "\uFF0C\u9700\u8981 " + expected + "\u3002\u8BF7\u5728 chrome://extensions \u91CD\u65B0\u52A0\u8F7D workshop\uFF0C\u518D\u5237\u65B0 Flowx \u5E76\u91CD\u65B0\u8FDE\u63A5\u3002",
+      stale: "\u672A\u6536\u5230 Chrome \u6269\u5C55\u7684\u6700\u65B0\u5FC3\u8DF3\uFF0C\u8BF7\u5237\u65B0 Chrome \u4E2D\u7684 Flowx \u5E76\u91CD\u65B0\u8FDE\u63A5\u3002",
+      offline: "Chrome \u91C7\u96C6\u672A\u8FDE\u63A5\u3002\u8BF7\u5230 workshop \u2192 \u73AF\u5883\u68C0\u67E5 \u2192 Figma \u91C7\u96C6\u542F\u7528\u4E13\u7528\u6D4F\u89C8\u5668\uFF0C\u6216\u8FDE\u63A5 Chrome \u6269\u5C55\u3002",
+      missing: "Chrome \u672A\u68C0\u6D4B\u5230\u53EF\u7528\u7684 workshop \u91C7\u96C6\u6269\u5C55\u3002\u8BF7\u68C0\u67E5\u5B89\u88C5\u3001\u542F\u7528\u72B6\u6001\uFF0C\u5237\u65B0 Flowx \u540E\u91CD\u65B0\u8FDE\u63A5\u3002",
+      busy: "Chrome \u6269\u5C55\u6B63\u5728\u5904\u7406\u5176\u4ED6\u91C7\u96C6\uFF0C\u8BF7\u7B49\u5F53\u524D\u4EFB\u52A1\u7ED3\u675F\u540E\u518D\u8BD5\u3002"
+    }[state2];
+    return { state: state2, expected, version, message, connected: !!active };
+  }
+  return { update, status };
+}
+function reportSchema(z) {
+  const ms = z.number().int().min(0).max(60 * 60 * 1e3);
+  const count = z.strictObject({ current: ms, total: ms, unit: z.enum(["\u5019\u9009", "\u56FE\u5C42", "\u539F\u56FE", "\u5207\u56FE", "\u5206\u5757", "\u4E0A\u4F20"]) }).refine((c) => c.total > 0 && c.current <= c.total);
+  return z.strictObject({
+    stage: z.enum([...extensionStages, "transfer"]),
+    count: count.optional(),
+    durations: z.partialRecord(z.enum(extensionStages), ms)
+  });
+}
+function record(row, report, now2 = Date.now()) {
+  const stage = report?.stage || row.stage || "approval";
+  const durations = { ...row.durations, ...report?.durations };
+  const transferAt = row.transferAt || (stage === "transfer" ? now2 : 0);
+  return { ...row, stage, durations, transferAt, count: report?.count ?? null, updatedAt: now2 };
+}
+function totals(row, now2 = Date.now()) {
+  const end = row.finishedAt || now2;
+  const durations = { ...row.durations, queue: Math.max(0, (row.claimedAt || end) - row.created) };
+  if (row.transferAt) durations.transfer = Math.max(0, (row.savingAt || end) - row.transferAt);
+  if (row.savingAt) durations.save = Math.max(0, end - row.savingAt);
+  if (row.claimedAt && !row.transferAt && !row.savingAt && extensionStages.includes(row.stage)) {
+    durations[row.stage] = (durations[row.stage] || 0) + Math.max(0, end - (row.updatedAt || row.claimedAt));
+  }
+  return { elapsedMs: Math.max(0, end - row.created), durations };
+}
+function publicProgress(row, now2 = Date.now()) {
+  const { requestId, state: state2, message, created, updatedAt, finishedAt, stage, count, figma } = row;
+  return {
+    requestId,
+    state: state2,
+    message,
+    created,
+    updatedAt,
+    finishedAt,
+    stage,
+    count,
+    phase: phases[stage],
+    index: figma?.index,
+    total: figma?.total,
+    ...totals(row, now2)
+  };
+}
+
 // collection.mjs
-function collections({ ctx, library, capture: capture4 }) {
+function summarize(results, warning) {
+  const messages = (state3) => results.flatMap((r, i2) => r.state === state3 ? [(results.length > 1 ? "\u76EE\u6807 " + (i2 + 1) + "/" + results.length + " \xB7 " : "") + r.message] : []);
+  const missing2 = messages("partial"), review = messages("needs_review");
+  const state2 = warning || missing2.length ? "partial" : review.length ? "needs_review" : "completed";
+  return { state: state2, message: [warning, ...missing2, ...review].filter(Boolean).join("\uFF1B") || "\u5DF2\u5B8C\u6210 " + results.length + " \u4E2A\u8BBE\u8BA1\u76EE\u6807\u7684\u91C7\u96C6\u3002" };
+}
+function collections({ ctx, library, capture: capture4, designs }) {
   const db = ctx.storage, stop = new AbortController(), active = /* @__PURE__ */ new Set();
   const key8 = (r) => "collection/" + r.project + "/" + r.id + "/" + r.revision;
   ctx.effect(() => () => stop.abort());
@@ -2378,9 +2556,20 @@ function collections({ ctx, library, capture: capture4 }) {
       const row = capture4.read(saved.requestId);
       if (!capture4.terminal(row)) return { ...saved, message: row.message };
     }
+    if (saved?.state === "partial" && saved.batches?.length === saved.total && saved.total > 0 && !library.document(ref).links.invalid.length) {
+      const results = saved.batches.map((id2) => {
+        try {
+          return captureSummary(designs.read(ref, id2));
+        } catch (error) {
+          if (error instanceof Problem && error.status === 404) return { state: "partial", message: "\u627E\u4E0D\u5230\u5DF2\u4FDD\u5B58\u7684\u8BBE\u8BA1\u6279\u6B21\uFF0C\u8BF7\u91CD\u65B0\u91C7\u96C6\u3002" };
+          throw error;
+        }
+      });
+      return { ...saved, ...summarize(results, "") };
+    }
     return saved;
   }
-  function start({ project, id: id2, revision }) {
+  function start({ project, id: id2, revision }, { recapture = false } = {}) {
     const ref = { project, id: id2, revision }, path2 = key8(ref);
     library.writable(ref);
     if (active.has(path2)) return status(ref);
@@ -2398,13 +2587,13 @@ function collections({ ctx, library, capture: capture4 }) {
     const initial = save2("running", "\u51C6\u5907\u91C7\u96C6\u8BBE\u8BA1\u8D44\u6599", { index: 1 });
     active.add(path2);
     async function collect3() {
-      let partial = "";
+      const results = [];
       const batches = [];
       for (const [i2, target] of targets.entries()) {
         stop.signal.throwIfAborted();
         library.writable(ref);
         const index2 = i2 + 1;
-        const options = { scale: "auto", reuse: true, index: index2, total, creation: true };
+        const options = { scale: "auto", reuse: !recapture, index: index2, total, creation: true, recapture };
         let row = capture4.create({ ...ref, target, mode: "smart" }, "creation:" + operation + ":" + i2, "", options, stop.signal);
         save2("running", "\u6B63\u5728\u91C7\u96C6\u8BBE\u8BA1\u8D44\u6599", { index: index2, requestId: row.requestId });
         while (!capture4.terminal(row)) {
@@ -2413,9 +2602,10 @@ function collections({ ctx, library, capture: capture4 }) {
         }
         if (!row.batchId) throw new Problem("\u76EE\u6807 " + index2 + "/" + total + " \xB7 " + row.message);
         batches.push(row.batchId);
-        if (!partial && row.state === "partial") partial = "\u76EE\u6807 " + index2 + "/" + total + " \xB7 " + row.message;
+        results.push({ state: row.state, message: row.message });
       }
-      save2(partial || warning ? "partial" : "completed", warning || partial || "\u5DF2\u5B8C\u6210 " + total + " \u4E2A\u8BBE\u8BA1\u76EE\u6807\u7684\u91C7\u96C6\u3002", { batches });
+      const result = summarize(results, warning);
+      save2(result.state, result.message, { batches });
     }
     void collect3().catch((error) => {
       if (!stop.signal.aborted) save2("failed", error instanceof Problem ? error.message : "\u91C7\u96C6\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5 Figma \u8FDE\u63A5\u540E\u91CD\u8BD5\u3002");
@@ -12907,149 +13097,6 @@ function associations(resources, frame) {
   ));
 }
 
-// chrome-extension/timing.mjs
-var phases = {
-  queue: "\u7B49\u5F85\u9886\u53D6",
-  approval: "\u7B49\u5F85\u6388\u6743",
-  loading: "\u52A0\u8F7D Figma",
-  scope: "\u8BC6\u522B\u8303\u56F4",
-  structure: "\u590D\u5236\u4E0E\u89E3\u6790 JSON",
-  export: "\u5BFC\u51FA PNG",
-  verify: "\u590D\u6838\u9009\u533A",
-  transfer: "\u4F20\u8F93\u8D44\u6599",
-  save: "\u6821\u9A8C\u4E0E\u4FDD\u5B58"
-};
-var extensionStages = ["approval", "loading", "scope", "structure", "export", "verify"];
-function stopwatch(now2 = () => performance.now()) {
-  let stage = "approval", since = now2(), count;
-  const spent = {};
-  function snapshot() {
-    const totals2 = { ...spent };
-    if (stage) totals2[stage] = (totals2[stage] || 0) + Math.max(0, now2() - since);
-    return { stage: stage || "transfer", durations: Object.fromEntries(
-      Object.entries(totals2).map(([key8, ms]) => [key8, Math.round(ms)])
-    ), ...count ? { count } : {} };
-  }
-  function move(next, progress) {
-    if (progress !== void 0) count = progress;
-    if (next === stage || next === void 0) return;
-    const t = now2();
-    if (stage) spent[stage] = (spent[stage] || 0) + Math.max(0, t - since);
-    since = t;
-    stage = next;
-  }
-  return { snapshot, move };
-}
-
-// chrome-extension/manifest.json
-var manifest_default = {
-  manifest_version: 3,
-  name: "workshop \xB7 Figma \u91C7\u96C6",
-  version: "0.10.0",
-  key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArF4NPyPuOUAhp2UnXeCQzC/q2hWitlGEu2iTrNNZDJt3KNDpC6gByGPxHUaiJ9dhkCsVnlAzMyJ4tJ3kulYMzf2XsOWYFXmgdZevhNrJxNWUuaU9P3UNB/Ry6kwnc8xR6CRI4R9W6w8ZyjQ9UM6M7CtSnUK4GjUGk59WRMCp7Mhl2XYHaVq+rCklW9ujmADi15Y+v6QDyBL26nar3/qhHbV2vV/+U+5U9c9Fjq2XvuUK/YNWfSqsAwoUZRVDvEKUoQmZx2oQH4KTM1KBBxRXrihEtPPH3c2/BOLQkTjgfn9h3pyulHdDXRvwPqVeU1PR5vexum7PV2sDo6po+KYU5QIDAQAB",
-  minimum_chrome_version: "118",
-  description: "\u7ECF\u672C\u6B21\u6388\u6743\uFF0C\u6838\u5B9E Figma \u771F\u5B9E\u9009\u533A\u5E76\u5BFC\u51FA\u7ED3\u6784\u3001\u539F\u751F PNG \u548C 2\xD7 / 3\xD7 \u5207\u56FE\uFF0C\u4EA4\u7ED9\u672C\u673A workshop \u6216\u4FDD\u5B58\u4E3A\u79BB\u7EBF\u8D44\u6599\u5305\u3002",
-  permissions: ["debugger", "contextMenus"],
-  host_permissions: ["https://www.figma.com/*", "https://figma.com/*"],
-  background: { service_worker: "background.mjs", type: "module" },
-  action: { default_title: "workshop \xB7 Figma \u91C7\u96C6", default_popup: "panel.html" },
-  content_scripts: [{
-    matches: [
-      "https://www.figma.com/design/*",
-      "https://www.figma.com/file/*",
-      "https://figma.com/design/*",
-      "https://figma.com/file/*"
-    ],
-    run_at: "document_start",
-    js: ["context.js"]
-  }],
-  externally_connectable: { matches: ["http://127.0.0.1/*", "http://localhost/*"] },
-  content_security_policy: {
-    extension_pages: "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'"
-  }
-};
-
-// capture-status.mjs
-var expected = manifest_default.version;
-var PICKUP = 15e3;
-var HEARTBEAT = 2e4;
-var noReply = "Chrome \u6269\u5C55 15 \u79D2\u5185\u6CA1\u6709\u9886\u53D6\u4EFB\u52A1\u3002\u8BF7\u5728 Chrome \u5237\u65B0 Flowx\uFF0C\u4FDD\u6301\u6807\u7B7E\u9875\u6D3B\u8DC3\uFF0C\u91CD\u65B0\u8FDE\u63A5\u540E\u518D\u8BD5\u3002";
-var lost = "Chrome \u91C7\u96C6\u7684\u8FDB\u5EA6\u5FC3\u8DF3\u5DF2\u4E2D\u65AD\u3002\u8BF7\u68C0\u67E5\u6807\u7B7E\u9875\u548C\u6269\u5C55\u8FDE\u63A5\uFF0C\u518D\u91CD\u65B0\u8FD0\u884C\u3002";
-function interrupted(row, now2 = Date.now()) {
-  if (!row.figma) return;
-  if (row.state === "queued" && now2 - row.created >= PICKUP) return noReply;
-  if (row.state === "running" && now2 - (row.updatedAt || row.claimedAt || row.created) >= HEARTBEAT) return row.background ? "\u4E13\u7528\u6D4F\u89C8\u5668\u5FC3\u8DF3\u4E2D\u65AD\uFF0C\u8BF7\u5728\u73AF\u5883\u68C0\u67E5\u4E2D\u91CD\u65B0\u767B\u5F55 Figma \u540E\u91CD\u8BD5\u3002" : lost;
-}
-function presence(now2 = Date.now) {
-  const seen = /* @__PURE__ */ new Map();
-  function update({ client, version = "", state: state2 }) {
-    if (!client) return;
-    seen.delete(client);
-    if (seen.size >= 64) seen.delete(seen.keys().next().value);
-    seen.set(client, { version, state: state2, at: now2() });
-  }
-  function status() {
-    const all2 = [...seen.values()].reverse();
-    const fresh = all2.filter((row) => now2() - row.at < HEARTBEAT);
-    const active = fresh.find((row) => row.state === "ready" && row.version === expected);
-    const last = active || fresh.find((row) => row.state === "busy" && row.version === expected) || fresh[0];
-    const version = last?.version || "";
-    const state2 = active ? "ready" : version && version !== expected ? "outdated" : last?.state === "missing" ? "missing" : last?.state === "busy" ? "busy" : last ? "offline" : all2.length ? "stale" : "offline";
-    const message = {
-      ready: "Chrome \u91C7\u96C6\u5DF2\u8FDE\u63A5 \xB7 " + expected,
-      outdated: "\u68C0\u6D4B\u5230 Chrome \u6269\u5C55 " + version + "\uFF0C\u9700\u8981 " + expected + "\u3002\u8BF7\u5728 chrome://extensions \u91CD\u65B0\u52A0\u8F7D workshop\uFF0C\u518D\u5237\u65B0 Flowx \u5E76\u91CD\u65B0\u8FDE\u63A5\u3002",
-      stale: "\u672A\u6536\u5230 Chrome \u6269\u5C55\u7684\u6700\u65B0\u5FC3\u8DF3\uFF0C\u8BF7\u5237\u65B0 Chrome \u4E2D\u7684 Flowx \u5E76\u91CD\u65B0\u8FDE\u63A5\u3002",
-      offline: "Chrome \u91C7\u96C6\u672A\u8FDE\u63A5\u3002\u8BF7\u5230 workshop \u2192 \u73AF\u5883\u68C0\u67E5 \u2192 Figma \u91C7\u96C6\u542F\u7528\u4E13\u7528\u6D4F\u89C8\u5668\uFF0C\u6216\u8FDE\u63A5 Chrome \u6269\u5C55\u3002",
-      missing: "Chrome \u672A\u68C0\u6D4B\u5230\u53EF\u7528\u7684 workshop \u91C7\u96C6\u6269\u5C55\u3002\u8BF7\u68C0\u67E5\u5B89\u88C5\u3001\u542F\u7528\u72B6\u6001\uFF0C\u5237\u65B0 Flowx \u540E\u91CD\u65B0\u8FDE\u63A5\u3002",
-      busy: "Chrome \u6269\u5C55\u6B63\u5728\u5904\u7406\u5176\u4ED6\u91C7\u96C6\uFF0C\u8BF7\u7B49\u5F53\u524D\u4EFB\u52A1\u7ED3\u675F\u540E\u518D\u8BD5\u3002"
-    }[state2];
-    return { state: state2, expected, version, message, connected: !!active };
-  }
-  return { update, status };
-}
-function reportSchema(z) {
-  const ms = z.number().int().min(0).max(60 * 60 * 1e3);
-  const count = z.strictObject({ current: ms, total: ms, unit: z.enum(["\u5019\u9009", "\u56FE\u5C42", "\u539F\u56FE", "\u5207\u56FE", "\u5206\u5757", "\u4E0A\u4F20"]) }).refine((c) => c.total > 0 && c.current <= c.total);
-  return z.strictObject({
-    stage: z.enum([...extensionStages, "transfer"]),
-    count: count.optional(),
-    durations: z.partialRecord(z.enum(extensionStages), ms)
-  });
-}
-function record(row, report, now2 = Date.now()) {
-  const stage = report?.stage || row.stage || "approval";
-  const durations = { ...row.durations, ...report?.durations };
-  const transferAt = row.transferAt || (stage === "transfer" ? now2 : 0);
-  return { ...row, stage, durations, transferAt, count: report?.count ?? null, updatedAt: now2 };
-}
-function totals(row, now2 = Date.now()) {
-  const end = row.finishedAt || now2;
-  const durations = { ...row.durations, queue: Math.max(0, (row.claimedAt || end) - row.created) };
-  if (row.transferAt) durations.transfer = Math.max(0, (row.savingAt || end) - row.transferAt);
-  if (row.savingAt) durations.save = Math.max(0, end - row.savingAt);
-  if (row.claimedAt && !row.transferAt && !row.savingAt && extensionStages.includes(row.stage)) {
-    durations[row.stage] = (durations[row.stage] || 0) + Math.max(0, end - (row.updatedAt || row.claimedAt));
-  }
-  return { elapsedMs: Math.max(0, end - row.created), durations };
-}
-function publicProgress(row, now2 = Date.now()) {
-  const { requestId, state: state2, message, created, updatedAt, finishedAt, stage, count, figma } = row;
-  return {
-    requestId,
-    state: state2,
-    message,
-    created,
-    updatedAt,
-    finishedAt,
-    stage,
-    count,
-    phase: phases[stage],
-    index: figma?.index,
-    total: figma?.total,
-    ...totals(row, now2)
-  };
-}
-
 // figma-node.mjs
 import { setTimeout as pause2 } from "node:timers/promises";
 function capturePlan(doc, input) {
@@ -13283,8 +13330,8 @@ function installLaunch({ ctx, library, docmost, projects, command, codex, collec
   route("collection", owner5, (ref) => collection.status(ref) || {});
   route("recapture", owner5, async (ref) => {
     await ensureIdle(ref.project, ref.id);
-    requireValue(collection.status(ref), "\u5F53\u524D\u7248\u672C\u6CA1\u6709\u521B\u5EFA\u65F6\u7684\u91C7\u96C6\u8BB0\u5F55");
-    return collection.start(ref);
+    requireValue(library.resolve(ref).candidateCount > 0, "\u9700\u6C42\u6B63\u6587\u4E2D\u6CA1\u6709\u53EF\u91C7\u96C6\u7684 Figma \u8282\u70B9\u94FE\u63A5");
+    return collection.start(ref, { recapture: true });
   });
   const schema = z.strictObject({
     requestId: z.uuid(),
@@ -13891,6 +13938,7 @@ function restorePage(row, pack2, designs) {
   const page = pageEvidence(e.page, e.version);
   const used = e.page.parts.filter((p) => p.reuse);
   if (!used.length) return;
+  check(row.figma?.reuse !== false);
   check(used.every((p) => p.reuse === used[0].reuse));
   const old = designs.read(row, used[0].reuse);
   if (row.figma) check(old.evidence.pipelineVersion === "0.10.0" && !old.coverage?.sliceMissing);
@@ -14353,7 +14401,14 @@ function installDesigns({ ctx, library, ref, command }) {
     const source = options.source === "chrome" ? "chrome" : "manual";
     const { header, prepared } = validate(r, pack2, library, source === "chrome", options.captureTarget, options.patched);
     const prior = all2(r);
-    const batchId = hash2(json([header, source, ENGINE, prepared.map((p) => p.meta.digest)]));
+    const contentId = hash2(json([header, source, ENGINE, prepared.map((p) => p.meta.digest)]));
+    const latest2 = prior.find((v) => v.fileKey === header.fileKey && v.rootId === header.rootId);
+    let batchId = contentId;
+    if (options.recapture && source === "chrome" && latest2) {
+      if (latest2.source === "chrome" && latest2.contentId === contentId) batchId = latest2.batchId;
+      else if (latest2.batchId !== contentId && prior.some((v) => v.batchId === contentId))
+        batchId = hash2(json(["recapture", latest2.batchId, contentId]));
+    }
     const existing = prior.find((v) => v.batchId === batchId);
     if (existing && existing.items.every((i2) => [i2.documentId, i2.analysisId, i2.pngId, ...(i2.slices || []).flatMap((s) => [s.svgId, ...s.files?.map((f) => f.sha256) || []])].every((id2) => !id2 || blobs().has(id2)))) {
       return { batchId, reused: true, coverage: existing.coverage };
@@ -14389,13 +14444,14 @@ function installDesigns({ ctx, library, ref, command }) {
     const snapshot = {
       ...header,
       batchId,
+      ...batchId !== contentId ? { contentId } : {},
       engine: ENGINE,
       items,
       source,
       created: (/* @__PURE__ */ new Date()).toISOString(),
       version: (prior[0]?.version || 0) + 1,
       coverage: coverage(header, items, source),
-      diff: differences(prior[0], items)
+      diff: differences(latest2, items)
     };
     ctx.storage.set(prefix4(r) + batchId, snapshot);
     return { batchId, reused: false, coverage: snapshot.coverage };
@@ -14496,7 +14552,14 @@ function installDesigns({ ctx, library, ref, command }) {
   ctx.server.route("GET", "/api/workshop/design/read", command(previewQuery(batch), (r) => {
     const snapshot = read2(r, r.batchId);
     if (!r.preview) return snapshot;
-    return { batchId: r.batchId, ...snapshot.items.some((i2) => i2.slices) ? { slices: catalog(snapshot.items) } : {}, items: snapshot.items.map(({ nodeId, name: name2, purpose, width, height, scale, pngId }) => ({ nodeId, name: name2, purpose, width, height, scale, pngId })) };
+    const review = snapshot.source === "chrome" && snapshot.evidence.scopeWarnings?.length && captureSummary(snapshot).state === "needs_review";
+    return { batchId: r.batchId, ...review ? { scopeReview: {
+      title: snapshot.evidence.region?.title || "",
+      warnings: snapshot.evidence.scopeWarnings,
+      designs: snapshot.coverage.designs,
+      originals: snapshot.coverage.originals,
+      slices: snapshot.coverage.sliceAssets
+    } } : {}, ...snapshot.items.some((i2) => i2.slices) ? { slices: catalog(snapshot.items) } : {}, items: snapshot.items.map(({ nodeId, name: name2, purpose, width, height, scale, pngId }) => ({ nodeId, name: name2, purpose, width, height, scale, pngId })) };
   }));
   ctx.server.route("GET", "/api/workshop/design/slice", command(query(batch.extend({
     assetId: z.string().regex(/^[a-f0-9]{64}$/)
@@ -22726,7 +22789,7 @@ function installCapture({ ctx, library, ref, command, designs, browserOptions })
   const mode = z.enum(["auto", "single", "container"]).default("auto");
   const query = ref.extend({ revision: z.coerce.number().int().positive() });
   const result = one2.extend({
-    state: z.enum(["completed", "partial", "failed", "expired", "cancelled"]),
+    state: z.enum(["completed", "needs_review", "partial", "failed", "expired", "cancelled"]),
     batchId: z.string(),
     message: z.string()
   });
@@ -23023,13 +23086,13 @@ function installCapture({ ctx, library, ref, command, designs, browserOptions })
     const reused = evidence.page?.parts?.filter?.((p) => p?.reuse)?.length || 0;
     restorePage(row, input.pack, designs);
     if (row.figma?.scale === "2x" && items.some((i2) => i2.png && i2.png.scale !== 2)) throw new Problem("\u56DE\u4F20\u500D\u7387\u4E0D\u7B26\u5408\u8BBE\u7F6E");
-    const { batchId, coverage: coverage2 } = designs.importBatch(owner4(row), input.pack, { source: "chrome", captureTarget: row.figma ? row.target : void 0 });
-    const state2 = coverage2.complete && coverage2.scopeVerified ? "completed" : "partial";
-    const info = (evidence.page ? "Page \xB7 \u590D\u7528 " + reused + " \u9879 \xB7 " : "") + "\u7ED3\u6784 " + coverage2.received + "/" + coverage2.expected + "\uFF0C\u8BBE\u8BA1\u7A3F " + coverage2.designs + "\uFF0C\u53C2\u8003 " + coverage2.references + "\uFF0C\u8BBE\u8BA1\u539F\u56FE " + coverage2.originals + "/" + coverage2.designs + "\uFF0C\u5207\u56FE " + coverage2.sliceAssets + " \u4E2A \xB7 \u5F15\u7528 " + coverage2.sliceUses + " \u5904" + (coverage2.sliceMissing ? " \xB7 \u7F3A\u5931 " + coverage2.sliceMissing + " \u5904" : "");
-    const problem = evidence.page?.parts.find((p) => p.error);
-    const sliceError = coverage2.sliceMissing && items.flatMap((i2) => i2.slices || []).find((s) => s.error)?.error;
-    const why = problem ? "\u56FE\u5C42 " + problem.id + " \xB7 " + problem.error : evidence.scopeWarnings?.[0] || items.find((i2) => !i2.png && i2.purpose === "design")?.gaps?.find((g) => g.field === "native-png")?.reason || (sliceError ? "\u5207\u56FE\u5931\u8D25 \xB7 " + String(sliceError).replace(/^Error:\s*/, "") : "");
-    return outcome2(end(row, state2, info + (why ? " \xB7 " + why : "") + (state2 === "partial" ? " \xB7 \u5DF2\u4FDD\u5B58\u90E8\u5206\u8D44\u6599\uFF0C\u53EF\u91CD\u91C7\u8865\u9F50" : ""), batchId));
+    const { batchId, coverage: coverage2 } = designs.importBatch(owner4(row), input.pack, {
+      source: "chrome",
+      captureTarget: row.figma ? row.target : void 0,
+      recapture: row.figma?.recapture === true
+    });
+    const { state: state2, message } = captureSummary({ coverage: coverage2, evidence, items }, reused);
+    return outcome2(end(row, state2, message, batchId));
   }
   ctx.nodes.register({
     name: "workshop.capture.request",
@@ -23653,7 +23716,7 @@ function apply(ctx) {
   let notice;
   shared.activity = installActivity({ ...shared, notice: () => notice?.() });
   const capture4 = installCapture({ ...shared, designs });
-  const collection = collections({ ctx, library, capture: capture4 });
+  const collection = collections({ ctx, library, capture: capture4, designs });
   const projects = installProjects(shared);
   notice = installMonitor({ ...shared, designs, projects });
   const spec3 = installSpecNode({ ...shared, projects, designs });
