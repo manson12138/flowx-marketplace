@@ -1,0 +1,98 @@
+name: Finalize an approved marketplace submission
+on:
+  workflow_call:
+    inputs:
+      ticket:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  validate:
+    if: >-
+      github.repository == 'wwog/flowx-marketplace' && github.event.repository.private == false &&
+      (github.event_name == 'workflow_run' || github.event_name == 'check_run')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      base: ${{ steps.verify.outputs.base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: flowx-marketplace
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: wwog/flowx
+          ref: 1bd729d76b4709c28c0c73dd0e2e27232574b9cc # 0.1.20
+          path: flowx
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Install trusted validator dependencies
+        working-directory: flowx
+        run: |
+          npm install --global --ignore-scripts "$(node --print "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile --ignore-scripts
+      # Reuse the original validator with the current main and the exact PR
+      # head. Never check out PR code or trust its workflow, files or artifacts.
+      - id: verify
+        name: Revalidate the proposed tree against the latest trusted main
+        working-directory: flowx-marketplace
+        env:
+          PR_NUMBER: ${{ fromJSON(inputs.ticket).number }}
+          HEAD_SHA: ${{ fromJSON(inputs.ticket).head }}
+          AUTHOR_LOGIN: ${{ fromJSON(inputs.ticket).login }}
+          AUTHOR_ID: ${{ fromJSON(inputs.ticket).author }}
+          OWNER_ID: ${{ fromJSON(inputs.ticket).author }}
+          SENDER_ID: ${{ fromJSON(inputs.ticket).author }}
+        run: |
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+          BASE_SHA=$(git rev-parse HEAD)
+          MERGE_SHA=$(git merge-tree --write-tree "$BASE_SHA" "$HEAD_SHA")
+          BASE_SHA="$BASE_SHA" MERGE_SHA="$MERGE_SHA" node .github/check-marketplace.ts
+          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
+
+  merge:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+      actions: read
+    outputs:
+      merged: ${{ steps.decision.outputs.merged }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.validate.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - id: decision
+        name: Recheck both results and merge only the reviewed commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TICKET: ${{ inputs.ticket }}
+          BASE_SHA: ${{ needs.validate.outputs.base }}
+        run: node .github/market-approval.ts merge
+
+  # A merge with GITHUB_TOKEN does not fire a second push workflow.
+  publish:
+    needs: merge
+    if: needs.merge.outputs.merged == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-index.yml

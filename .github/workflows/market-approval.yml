@@ -1,0 +1,93 @@
+name: Marketplace CodeRabbit approval
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.coderabbit.yaml'
+      - '.coderabbit/**'
+      - '.github/market-approval.ts'
+      - '.github/workflows/market-*.yml'
+      - 'tests/market-approval.test.ts'
+  workflow_run:
+    workflows: [Marketplace submission]
+    types: [completed]
+  check_run:
+    types: [completed]
+
+permissions: {}
+
+# Either check can finish first. A CodeRabbit rerun can also finish much later.
+concurrency:
+  group: marketplace-safety-${{ github.event.workflow_run.head_sha || github.event.check_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name == 'push' && github.repository == 'wwog/flowx-marketplace'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - run: node --test tests/market-approval.test.ts
+      - name: Confirm GitHub exposes the workflow activation time and check runs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/market-approval.ts verify-access
+
+  select:
+    if: >-
+      github.repository == 'wwog/flowx-marketplace' && github.event.repository.private == false &&
+      ((github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.path == '.github/workflows/marketplace.yml' &&
+        github.event.workflow_run.conclusion == 'success') ||
+       (github.event_name == 'check_run' && github.event.check_run.app.id == 347564 &&
+        startsWith(github.event.check_run.name, 'CodeRabbit / ') && github.event.check_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      actions: read
+    outputs:
+      ticket: ${{ steps.choose.outputs.ticket }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - id: choose
+        name: Match the submission to the CodeRabbit safety check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/market-approval.ts select
+
+  finalize:
+    needs: select
+    if: needs.select.outputs.ticket != ''
+    # Serialize only revalidation, merge and publication, never AI reviews.
+    concurrency:
+      group: marketplace-approved-submissions
+      queue: max
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+      actions: read
+    uses: ./.github/workflows/market-finalize.yml
+    with:
+      ticket: ${{ needs.select.outputs.ticket }}
