@@ -1,0 +1,31 @@
+{
+  "name": "flowx-bugfix",
+  "version": "0.5.0",
+  "description": "将 Jira 和 TAPD 缺陷交给 Codex，在独立 Git 工作区修复，审核差异后本地合并。内含手动和自动模板。Flowx 0.1.20 可使用手动模板，自动去重、打回复查和合并后评论需要主机提供 scanBugs、submitFix 和 Agent 分支执行。",
+  "entry": "./index.mjs",
+  "hotReload": true,
+  "registrations": {
+    "nodes": [
+      "trigger.bugfix",
+      "bugfix.dispatch",
+      "bugfix.prepare"
+    ],
+    "requires": [
+      "nodes",
+      "definitions",
+      "workflows"
+    ]
+  },
+  "marketplace": {
+    "title": "Jira 与 TAPD 缺陷修复",
+    "image": "icon.svg",
+    "types": [
+      "开发工具",
+      "工作流节点"
+    ],
+    "maintainers": [
+      17339659
+    ],
+    "owner": "Henrs"
+  }
+}

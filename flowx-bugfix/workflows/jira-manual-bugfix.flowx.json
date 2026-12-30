@@ -1,0 +1,76 @@
+{
+  "id": "jira-manual-bugfix",
+  "title": "Jira · 手动修复 Bug",
+  "description": "在读取事项节点选择缺陷，在 Agent 节点选择已绑定对应项目的本地 Git 仓库。点击触发后直接入队，在独立 worktree 修复并测试，有改动时审核合并。",
+  "graph": {
+    "nodes": [
+      {
+        "id": "manual",
+        "type": "trigger.manual",
+        "title": "手动触发",
+        "config": {},
+        "position": {
+          "x": 60,
+          "y": 160
+        }
+      },
+      {
+        "id": "detail",
+        "type": "jira.get",
+        "title": "Jira · 读取事项",
+        "config": {},
+        "position": {
+          "x": 380,
+          "y": 160
+        }
+      },
+      {
+        "id": "prepare",
+        "type": "bugfix.prepare",
+        "title": "准备修复任务",
+        "config": {
+          "detail": "{{detail}}"
+        },
+        "position": {
+          "x": 700,
+          "y": 160
+        }
+      },
+      {
+        "id": "fix",
+        "type": "agent.call",
+        "title": "Agent · 修复缺陷",
+        "config": {
+          "provider": "codex",
+          "mode": "auto",
+          "strategy": "reuse",
+          "worktree": true,
+          "issue": "{{prepare.issue}}",
+          "taskKey": "{{prepare.taskKey}}",
+          "text": "{{prepare.text}}"
+        },
+        "position": {
+          "x": 1020,
+          "y": 160
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "to-detail",
+        "from": "manual",
+        "to": "detail"
+      },
+      {
+        "id": "to-prepare",
+        "from": "detail",
+        "to": "prepare"
+      },
+      {
+        "id": "to-fix",
+        "from": "prepare",
+        "to": "fix"
+      }
+    ]
+  }
+}

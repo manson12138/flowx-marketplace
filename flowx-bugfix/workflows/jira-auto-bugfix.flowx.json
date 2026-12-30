@@ -1,0 +1,173 @@
+{
+  "id": "jira-auto-bugfix",
+  "title": "Jira · 自动修复 Bug",
+  "description": "需要主机支持 scanBugs、submitFix 和 Agent 分支执行。填写扫描规则、处理中目标、本地项目和母会话后开启。开工转处理中，确认合并后只发评论，保留处理人和状态。首次包含现有匹配缺陷。执行时读取最新复测评论、截图、录屏和日志，并核对上次修复。",
+  "graph": {
+    "nodes": [
+      {
+        "id": "clock",
+        "type": "trigger.schedule",
+        "title": "每分钟扫描",
+        "config": {
+          "cron": "* * * * *",
+          "input": {
+            "scan": true
+          }
+        },
+        "position": {
+          "x": 60,
+          "y": 60
+        }
+      },
+      {
+        "id": "worker",
+        "type": "trigger.bugfix",
+        "title": "收到修复任务",
+        "config": {},
+        "position": {
+          "x": 60,
+          "y": 350
+        }
+      },
+      {
+        "id": "route",
+        "type": "flow.if",
+        "title": "本次是扫描？",
+        "config": {
+          "left": "{{input.scan}}",
+          "operator": "truthy"
+        },
+        "position": {
+          "x": 390,
+          "y": 200
+        }
+      },
+      {
+        "id": "scan",
+        "type": "jira.scanBugs",
+        "title": "Jira · 扫描我的缺陷",
+        "config": {},
+        "position": {
+          "x": 720,
+          "y": 60
+        }
+      },
+      {
+        "id": "queue",
+        "type": "bugfix.dispatch",
+        "title": "去重入队",
+        "config": {
+          "items": "{{scan.items}}"
+        },
+        "position": {
+          "x": 1050,
+          "y": 60
+        }
+      },
+      {
+        "id": "detail",
+        "type": "jira.get",
+        "title": "Jira · 读取最新详情",
+        "config": {
+          "project": "{{input.ticket.project}}",
+          "issue": "{{input.ticket.id}}",
+          "site": "{{input.ticket.site}}"
+        },
+        "position": {
+          "x": 720,
+          "y": 350
+        }
+      },
+      {
+        "id": "prepare",
+        "type": "bugfix.prepare",
+        "title": "准备修复任务",
+        "config": {
+          "detail": "{{detail}}",
+          "ticket": "{{input.ticket}}",
+          "writeback": true,
+          "working": "处理中,进行中,接受/处理,In Progress,in_progress"
+        },
+        "position": {
+          "x": 1050,
+          "y": 350
+        }
+      },
+      {
+        "id": "fix",
+        "type": "agent.call",
+        "title": "Agent · 分支修复",
+        "config": {
+          "provider": "codex",
+          "mode": "auto",
+          "strategy": "fork",
+          "worktree": true,
+          "issue": "{{prepare.issue}}",
+          "taskKey": "{{prepare.taskKey}}",
+          "text": "{{prepare.text}}"
+        },
+        "position": {
+          "x": 1380,
+          "y": 350
+        }
+      },
+      {
+        "id": "submit",
+        "type": "jira.submitFix",
+        "title": "Jira · 回写修复评论",
+        "config": {
+          "turn": "{{fix.turn}}",
+          "site": "{{input.ticket.site}}"
+        },
+        "position": {
+          "x": 1710,
+          "y": 350
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "clock-route",
+        "from": "clock",
+        "to": "route"
+      },
+      {
+        "id": "worker-route",
+        "from": "worker",
+        "to": "route"
+      },
+      {
+        "id": "route-scan",
+        "from": "route",
+        "to": "scan",
+        "fromPort": "true"
+      },
+      {
+        "id": "scan-queue",
+        "from": "scan",
+        "to": "queue"
+      },
+      {
+        "id": "route-detail",
+        "from": "route",
+        "to": "detail",
+        "fromPort": "false"
+      },
+      {
+        "id": "detail-prepare",
+        "from": "detail",
+        "to": "prepare"
+      },
+      {
+        "id": "prepare-fix",
+        "from": "prepare",
+        "to": "fix"
+      },
+      {
+        "id": "fix-submit",
+        "from": "fix",
+        "to": "submit"
+      }
+    ]
+  }
+}
