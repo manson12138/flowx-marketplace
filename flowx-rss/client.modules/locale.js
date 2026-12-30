@@ -1,6 +1,7 @@
 import { defineMessages } from '@flowx/client-modules/i18n'
 
 export const t = defineMessages({ en: {
+  '订阅 RSS 和 Atom，每天零点自动刷新，显示未读角标。在工作流中读取单个来源或汇总订阅。': 'Subscribe to RSS and Atom with midnight refresh and unread badges. Read or aggregate feeds in workflows.',
   ' 篇未读': ' unread',
   '订阅地址': 'Feed URL',
   '添加订阅': 'Add feed',

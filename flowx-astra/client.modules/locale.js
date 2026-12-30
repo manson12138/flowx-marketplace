@@ -1,6 +1,7 @@
 import { defineMessages } from '@flowx/client-modules/i18n'
 
 export const t = defineMessages({ en: {
+  '三款 3D 开屏动画。看工作台组件从箱中拖着光尾归位，飞越地球晨昏线，或靠近黑洞的引力光环。可在设置中切换和预览。': 'Three 3D intros. Unbox the workbench, fly over Earth or approach a black hole. Preview and select in Settings.',
   '开箱': 'Unbox',
   '万象归位': 'Everything in place',
   '世界': 'Earth',

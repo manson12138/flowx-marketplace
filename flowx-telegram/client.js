@@ -1,5 +1,9 @@
 import { t } from './client.modules/locale.js'
-export { t as translate }
+// The marketplace manifest uses the original category name.
+export function translate(source) {
+  return typeof source === 'string' ? t(source.replace(/^在 Apps /, '在应用中心')) : source
+}
+
 export const inject = ['shell']
 
 export function apply(ctx) {

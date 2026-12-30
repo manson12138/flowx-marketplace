@@ -4,6 +4,7 @@ import { confirmModal } from '@flowx/client-modules/modal'
 import { windowRows } from './client.modules/window.js'
 import { styles } from './client.modules/style.js'
 
+export { t as translate }
 export const inject = ['slots', 'shell']
 
 export function apply(ctx) {

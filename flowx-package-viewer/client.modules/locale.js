@@ -1,6 +1,7 @@
 import { defineMessages } from '@flowx/client-modules/i18n'
 
 export const t = defineMessages({ en: {
+  '查看 Homebrew、Cargo、npm、pnpm 和 uv 的本机软件包与版本，批量更新、卸载或更新管理器自身。': 'Manage Homebrew, Cargo, npm, pnpm and uv packages on this host. Update or uninstall in batches and update managers.',
   '软件包': 'Packages',
   '全部软件包': 'All packages',
   '可用更新': 'Updates',

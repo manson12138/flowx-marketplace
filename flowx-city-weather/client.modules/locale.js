@@ -1,6 +1,7 @@
 import { defineMessages } from '@flowx/client-modules/i18n'
 
 export const t = defineMessages({ en: {
+  '按城市查询实时天气与七天预报。页面与工作流共享一小时缓存。': 'Current weather and a seven-day forecast with an hourly cache shared across pages and workflows.',
   '天气': 'Weather',
   '刷新': 'Refresh',
   '天气与城市数据来自': 'Weather and city data by ',

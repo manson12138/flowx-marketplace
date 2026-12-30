@@ -1,6 +1,7 @@
 import { defineMessages } from '@flowx/client-modules/i18n'
 
 export const t = defineMessages({ en: {
+  '在应用中心绑定 Telegram 机器人，收发私聊和群组消息、触发工作流、按钮确认，连接 Codex 专属会话。安装即用。': 'Connect a Telegram bot in Apps to message chats and groups, trigger workflows, approve with buttons or chat with Codex.',
   '管理': 'Manage',
   '本人私聊': 'Personal chat',
   '生成绑定链接': 'Create pairing link',

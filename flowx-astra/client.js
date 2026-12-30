@@ -1,4 +1,5 @@
 import { t } from './client.modules/locale.js'
+export { t as translate }
 export const inject = ['shell']
 
 const themes = () => [
