@@ -1,0 +1,58 @@
+{
+  "name": "flowx-ios-simulator-helper",
+  "version": "0.1.0",
+  "platforms": ["macos"],
+  "description": "在 FlowX 工作流中驱动 iOS 模拟器：工程发现与创建、构建、安装、启动、截图、日志和可选 idb UI 自动化，并提供模拟器设置与诊断页面。仅支持 macOS。",
+  "marketplace": {
+    "title": "iOS 模拟器助手",
+    "image": "icon.svg",
+    "types": ["开发工具", "工作流节点"],
+    "maintainers": [128805886],
+    "owner": "manson12138"
+  },
+  "entry": "./index.mjs",
+  "client": "./client.js",
+  "hotReload": true,
+  "registrations": {
+    "nodes": [
+      "ios.preflight",
+      "ios.listSimulators",
+      "ios.bootSimulator",
+      "ios.showSimulator",
+      "ios.shutdownSimulator",
+      "ios.discoverProject",
+      "ios.createApp",
+      "ios.buildApp",
+      "ios.buildAndRun",
+      "ios.installApp",
+      "ios.launchApp",
+      "ios.terminateApp",
+      "ios.openUrl",
+      "ios.screenshot",
+      "ios.logs",
+      "ios.uiStatus",
+      "ios.uiTap",
+      "ios.uiSwipe",
+      "ios.uiTypeText",
+      "ios.uiButton",
+      "ios.uiDescribe"
+    ],
+    "routes": [
+      "GET /api/ios-simulator-helper/settings",
+      "POST /api/ios-simulator-helper/settings",
+      "GET /api/ios-simulator-helper/status",
+      "GET /api/ios-simulator-helper/inventory"
+    ],
+    "pages": [
+      "ios-simulator-helper"
+    ],
+    "requires": [
+      "nodes",
+      "server"
+    ],
+    "clientRequires": [
+      "slots",
+      "shell"
+    ]
+  }
+}
