@@ -92,7 +92,7 @@ export function createModel({ signal }) {
     const onAbort = () => local.abort()
     if (controller.signal.aborted) local.abort()
     else controller.signal.addEventListener('abort', onAbort, { once: true })
-    const timeout = setTimeout(() => local.abort(), 60_000)
+    const timeout = setTimeout(() => local.abort(), 120_000)
     try {
       const response = await fetch(BASE + path, {
         method: options.method ?? 'GET',
@@ -177,6 +177,16 @@ export function createModel({ signal }) {
     notify()
   }
 
+  function resetDefaults() {
+    const defaults = {}
+    for (const group of state.groups) {
+      for (const field of group.fields) defaults[field.key] = field.default
+    }
+    state.settings = defaults
+    state.notice = ''
+    notify()
+  }
+
   async function save() {
     if (state.saving || !isDirty() || invalidKeys().length > 0) return
     update({ saving: true, notice: '' })
@@ -240,6 +250,7 @@ export function createModel({ signal }) {
     isDirty,
     invalidKeys,
     discard,
+    resetDefaults,
     save,
     refreshInventory,
     runDiagnostic,

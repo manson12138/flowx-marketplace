@@ -27,9 +27,11 @@ export function settingsPage({ signal } = {}) {
   actionStatus.setAttribute('role', 'status')
   const discardButton = element('button', 'fx-btn', t('discard'))
   discardButton.type = 'button'
+  const resetButton = element('button', 'fx-btn', t('resetDefaults'))
+  resetButton.type = 'button'
   const saveButton = element('button', 'fx-btn fx-btn-primary', t('save'))
   saveButton.type = 'submit'
-  actions.append(actionStatus, discardButton, saveButton)
+  actions.append(actionStatus, resetButton, discardButton, saveButton)
   wrap.append(head, notice, body, actions)
   const style = element('style', '', styles)
   node.append(style, wrap)
@@ -278,6 +280,7 @@ export function settingsPage({ signal } = {}) {
     const invalid = model.invalidKeys().length > 0
     saveButton.disabled = state.saving || !dirty || invalid
     discardButton.disabled = state.saving || !dirty
+    resetButton.disabled = state.saving
     let text = t('clean')
     let kind = 'info'
     if (state.saving) text = t('saving')
@@ -355,6 +358,11 @@ export function settingsPage({ signal } = {}) {
   form.append(body, actions)
   discardButton.addEventListener('click', () => {
     model.discard()
+    syncControls()
+    sync()
+  })
+  resetButton.addEventListener('click', () => {
+    model.resetDefaults()
     syncControls()
     sync()
   })
