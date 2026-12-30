@@ -1,0 +1,1 @@
+{"name":"flowx-ios-simulator-helper","title":"iOS 模拟器助手","version":"0.1.0","description":"在 FlowX 工作流中驱动 iOS 模拟器：工程发现与创建、构建、安装、启动、截图、日志和可选 idb UI 自动化，并提供模拟器设置与诊断页面。仅支持 macOS。","dir":"flowx-ios-simulator-helper","image":"flowx-ios-simulator-helper/icon.svg","types":["开发工具","工作流节点"],"platforms":["macos"],"maintainers":[128805886],"owner":"manson12138"}
