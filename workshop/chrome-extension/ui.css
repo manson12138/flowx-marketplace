@@ -1,0 +1,22 @@
+:root {color-scheme:light dark; --accent:light-dark(#117564,#82e3c7); --line:light-dark(#d9e2df,#434f4f)}
+body {font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;padding:20px;background:light-dark(#fff,#1b2024);color:light-dark(#1b2728,#edf5f4)}
+body.panel {width:348px}
+h1,h2,p {margin:0}
+h1 {font-size:18px;color:var(--accent)}
+h2 {font-size:15px}
+p,small,dt {font-size:13px;color:light-dark(#556766,#aebebd);overflow-wrap:anywhere}
+section,header,dl {display:grid;gap:10px}
+section {padding-top:14px;border-top:1px solid var(--line);margin-top:15px}
+.row {display:flex;align-items:center;gap:8px}
+input,button,select {font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:transparent}
+input {box-sizing:border-box;width:100%;font-size:13px}
+button {cursor:pointer;font-weight:550}
+button:hover {border-color:var(--accent)}
+button.main {background:var(--accent);color:light-dark(white,#102823);border-color:transparent}
+button:disabled {cursor:default;opacity:.5}
+dd {margin:0;overflow-wrap:anywhere}
+code {font:12px/1.5 ui-monospace,monospace;user-select:all}
+label {display:grid;gap:4px}
+select {width:100%}
+#error {margin-top:8px;color:light-dark(#a72f15,#ffbda5)}
+[hidden] {display:none!important}

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "workshop · Figma 采集",
+  "version": "0.7.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArF4NPyPuOUAhp2UnXeCQzC/q2hWitlGEu2iTrNNZDJt3KNDpC6gByGPxHUaiJ9dhkCsVnlAzMyJ4tJ3kulYMzf2XsOWYFXmgdZevhNrJxNWUuaU9P3UNB/Ry6kwnc8xR6CRI4R9W6w8ZyjQ9UM6M7CtSnUK4GjUGk59WRMCp7Mhl2XYHaVq+rCklW9ujmADi15Y+v6QDyBL26nar3/qhHbV2vV/+U+5U9c9Fjq2XvuUK/YNWfSqsAwoUZRVDvEKUoQmZx2oQH4KTM1KBBxRXrihEtPPH3c2/BOLQkTjgfn9h3pyulHdDXRvwPqVeU1PR5vexum7PV2sDo6po+KYU5QIDAQAB",
+  "minimum_chrome_version": "118",
+  "description": "经本次授权，核实 Figma 真实选区并导出结构与原生 PNG，交给本机 workshop 或保存为离线资料包。",
+  "permissions": ["debugger", "contextMenus"],
+  "host_permissions": ["https://www.figma.com/*", "https://figma.com/*"],
+  "background": { "service_worker": "background.mjs", "type": "module" },
+  "action": { "default_title": "workshop · Figma 采集", "default_popup": "panel.html" },
+  "content_scripts": [{
+    "matches": [
+      "https://www.figma.com/design/*", "https://www.figma.com/file/*",
+      "https://figma.com/design/*", "https://figma.com/file/*"
+    ],
+    "run_at": "document_start",
+    "js": ["context.js"]
+  }],
+  "externally_connectable": { "matches": ["http://127.0.0.1/*", "http://localhost/*"] },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  }
+}

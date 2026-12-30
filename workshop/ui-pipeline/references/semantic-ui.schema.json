@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "semantic-ui-ast/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "root", "suppressed", "unknowns"],
+  "properties": {
+    "schemaVersion": { "const": "semantic-ui-ast/v1" },
+    "source": {
+      "type": "object",
+      "required": ["fileKey", "nodeId", "figmaVersion"],
+      "properties": {
+        "fileKey": { "type": "string" },
+        "nodeId": { "type": "string" },
+        "figmaVersion": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "root": { "$ref": "#/$defs/node" },
+    "suppressed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceNodeId", "reason"],
+        "properties": {
+          "sourceNodeId": { "type": "string" },
+          "reason": { "type": "string" },
+          "mergedInto": { "type": "string" }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceNodeId", "question"],
+        "properties": {
+          "sourceNodeId": { "type": "string" },
+          "question": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semanticId", "role", "kind", "sourceNodeIds", "confidence", "evidence", "children"],
+      "properties": {
+        "semanticId": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+        "role": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": ["component", "container", "text", "image", "icon", "shape", "control", "metadata", "spacer", "unknown"]
+        },
+        "componentBoundary": { "type": "boolean" },
+        "primarySourceId": { "type": "string" },
+        "sourceNodeIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "contentKind": { "enum": ["localized", "runtime", "literal", "none"] },
+        "dataBinding": { "type": ["string", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "defaultPlatform": "auto",
+  "defaultTheme": "default",
+  "themeFiles": [],
+  "fontFiles": [],
+  "localizationFiles": [],
+  "sourceRoots": [
+    "Sources",
+    "src"
+  ],
+  "excludeDirectories": [
+    ".git",
+    ".figma-ui",
+    "Pods",
+    "DerivedData",
+    "build"
+  ]
+}
