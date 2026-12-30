@@ -10,7 +10,7 @@
 - 文件读写、环境变量和子进程结合路径、命令来源、参数及副作用审核。明显危险的操作或无法确认的注册项保留人工复核要求，AI 意见不能解除。代码中未变动的系统保留路由也要人工复核。
 - 审核结束后，由独立任务在对应 PR 下反馈所审提交、分块数、是否合并、原因及记录链接。投稿校验失败或超时也会回复校验记录。只有反馈任务获得评论写入权限。PR 已更新时不在新提交下发布旧结论。
 - 在 Actions 的运行摘要查看结论。只有主功能、其他插件和安全性三项都明确安全且模型同意，写入任务才会重新核对当前 PR、提交、主分支和审核状态。合并使用 squash 并绑定投稿提交，随后直接运行索引发布任务。
-- 所有自动审核共用[串行队列](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)，覆盖校验、AI 审核、合并和索引发布。队列最多容纳 100 个等待任务。每次审核都从当前 main 读取规则，并核对合并快照的两个父提交分别是当前 main 和原投稿提交。
+- 所有自动审核共用[串行队列](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)，覆盖校验、AI 审核、合并和索引发布。队列最多容纳 100 个等待任务。每次审核都从当前 main 读取规则，并核对合并快照的两个父提交分别是当前 main 和原投稿提交。GitHub 合并快照缺失或过期时，重新获取 main 和投稿分支，核对投稿 SHA 后用 Git 在内存中计算合并树。存在冲突时停止。合并前另行读取 main 的实时提交。
 - 如果审核期间 main 有变化，旧结论作废，自动重新审核一次。再次变化时停止合并。可重跑该 PR 的 Marketplace submission，它会重新获取最新的合并快照。投稿本身有更新时，仅新提交的检查可以生效。
 - 队列只协调本工作流的自动合并。[GitHub 合并接口](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request) 只能锁定投稿提交，合并前最后一次读取 main 与实际写入之间仍可能发生外部推送。发现误判时可在 Actions 停用 Marketplace AI review，保留投稿校验、人工合并和索引发布。
 

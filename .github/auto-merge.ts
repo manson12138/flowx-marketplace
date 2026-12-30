@@ -89,8 +89,8 @@ export async function mergeSubmission(run: Run, base: string, number: number, re
   if ([...decisions.values()].includes('CHANGES_REQUESTED')) throw new Error('审核人已要求修改')
   const pr: Pull = await request(path)
   if (pr.number !== number || !matches(pr, run)) throw new Error('投稿已变化，停止自动合并')
-  if (pr.base.sha !== base) return 'stale'
-  // Do not rely solely on the cached base in the pull request response.
+  // The base snapshot embedded in a PR can lag behind main on reruns.
+  // Validate the destination branch above and read its live tip separately.
   const ref = await request('git/ref/heads/main')
   if (ref.object?.type !== 'commit' || !revision.test(ref.object.sha)) throw new Error('无法确认当前主分支')
   if (ref.object.sha !== base) return 'stale'

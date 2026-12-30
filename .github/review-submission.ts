@@ -49,7 +49,9 @@ async function prepare() {
   output('number', pr.number)
   const { base, merge } = await mergeSnapshot(process.cwd(), pr.number, run.head_sha)
   const checkout = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-  if (base !== checkout || base !== pr.base.sha) {
+  // Pull-list base.sha may be the fork point, not the current main tip.
+  // Both the trusted checkout and the candidate must use the fetched main.
+  if (base !== checkout) {
     output('status', 'stale')
     return '主分支已更新，跳过旧快照。'
   }

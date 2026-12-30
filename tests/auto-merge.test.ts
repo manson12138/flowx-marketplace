@@ -92,12 +92,13 @@ test('only the reviewed SHA is merged, after a fresh clean PR and latest success
   const block = { state: 'CHANGES_REQUESTED', user: market.owner }
   await assert.rejects(attempt({}, {}, [block, { ...block, state: 'COMMENTED' }]))
   await assert.rejects(attempt({}, {}, Array(100).fill(block)))
-  assert.equal(await attempt({ base: { ...pr.base, sha: head } }), 'stale')
+  assert.equal(await attempt({ base: { ...pr.base, sha: head } }, {}, [], true, head), 'stale')
   assert.equal(await attempt({}, {}, [], true, 'c'.repeat(40)), 'stale')
   await assert.rejects(attempt({}, {}, [], true, 'invalid'))
   assert.deepEqual(writes, [])
   assert.equal(await attempt({}, {}, [block, { ...block, state: 'APPROVED' }]), 'merged')
   assert.deepEqual(writes, [{ sha: head, merge_method: 'squash' }])
+  assert.equal(await attempt({ base: { ...pr.base, sha: 'e'.repeat(40) } }), 'merged')
   await assert.rejects(attempt({}, {}, [], false), /未完成合并/)
 })
 

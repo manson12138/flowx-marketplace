@@ -390,6 +390,12 @@ test('a queued PR is revalidated against fresh merge parents and a newly occupie
   assert.ok(first.prompts?.length)
   save(source, 'competitor')
   const latest = commit()
+  // The cached GitHub merge ref still points to the first candidate.
+  git('update-ref', 'refs/pull/42/head', head)
+  const stale = await mergeSnapshot(checkout, 42, head)
+  assert.equal(stale.base, latest)
+  assert.equal(stale.merge, git('merge-tree', '--write-tree', latest, head))
+  await assert.rejects(mergeSnapshot(checkout, 42, 'd'.repeat(40)), /投稿提交已变化/)
   const replacement = publishMerge(latest)
   execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: checkout })
   execFileSync('git', ['checkout', '-q', '--detach', latest], { cwd: checkout })
