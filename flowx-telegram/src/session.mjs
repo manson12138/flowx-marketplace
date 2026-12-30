@@ -34,9 +34,9 @@ export function connect(ctx, grant, nodes) {
   }
   function target(chatId) {
     check()
-    if (!saved.owner) throw new Error('请先在应用中心 → Telegram 绑定本人')
+    if (!saved.owner) throw new Error('请先在「应用」 → Telegram 绑定本人')
     if (!chatId || chatId === saved.owner) return saved.owner
-    if (!saved.groups.some(g => g.id === chatId)) throw new Error('请先在应用中心 → Telegram 授权此群组')
+    if (!saved.groups.some(g => g.id === chatId)) throw new Error('请先在「应用」 → Telegram 授权此群组')
     return chatId
   }
   function attach() {

@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto'
 import { upload } from './api.mjs'
 
-const targetHelp = '聊天 ID 留空发给本人，群组须先在应用中心授权。'
+const targetHelp = '聊天 ID 留空发给本人，群组须先在「应用」授权。'
 const labels = { text: '文字', image: '图片', file: '文件' }
 
 export function registerNodes(ctx, current) {
   const { z } = ctx.nodes
   const resumeKey = Symbol('telegram')
-  const chatId = z.string().trim().optional().meta({ title: '聊天 ID', description: '留空为本人私聊，群组 ID 见应用中心' })
+  const chatId = z.string().trim().optional().meta({ title: '聊天 ID', description: '留空为本人私聊，群组 ID 见「应用」' })
   const messageId = z.string().regex(/^[1-9]\d*$/).meta({ title: '消息 ID' })
   const text = z.string().min(1).max(4096).meta({ title: '消息内容', editor: 'multiline' })
   const messageType = z.enum(['text', 'image', 'file'])

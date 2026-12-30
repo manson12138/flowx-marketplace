@@ -12,7 +12,7 @@ export function apply(ctx) {
     live = undefined
   }
   function current() {
-    if (!live) throw new Error('请先在应用中心连接 Telegram')
+    if (!live) throw new Error('请先在「应用」连接 Telegram')
     live.check()
     return live
   }
@@ -31,10 +31,10 @@ export function apply(ctx) {
     },
     checkConfig(grant, config, dynamic) {
       const state = ctx.storage.get('connection')
-      if (!state?.owner) return '请在应用中心 → Telegram 绑定本人'
+      if (!state?.owner) return '请在「应用」 → Telegram 绑定本人'
       const chat = config.chatId
       if (chat && !dynamic.has('chatId') && chat !== state.owner && !state.groups.some(g => g.id === chat)) {
-        return '请在应用中心 → Telegram 授权此群组'
+        return '请在「应用」 → Telegram 授权此群组'
       }
     },
     onReset() {
@@ -77,7 +77,7 @@ export function apply(ctx) {
     try {
       return current().settings(req.body ?? {})
     } catch {
-      return { error: '连接不可用，请在应用中心重新检测。' }
+      return { error: '连接不可用，请在「应用」重新检测。' }
     }
   })
 }

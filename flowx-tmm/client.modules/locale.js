@@ -1,7 +1,7 @@
 import { defineMessages } from '@flowx/client-modules/i18n'
 
 export const t = defineMessages({ en: {
-  '在应用中心扫码连接 TMM，发送文字、图片、@ 消息和交互卡片，等待引用回复或按钮点击。支持 Apple 芯片的 Mac。': 'Scan in Apps to connect TMM. Send text, images, mentions and cards and wait for quotes or clicks. Requires Apple silicon.',
+  '在「应用」扫码连接 TMM，发送文字、图片、@ 消息和交互卡片，等待引用回复或按钮点击。支持 Apple 芯片的 Mac。': 'Scan in Apps to connect TMM. Send text, images, mentions and cards and wait for quotes or clicks. Requires Apple silicon.',
   '已连接': 'Connected',
   '刷新': 'Refresh',
   '刷新中…': 'Refreshing…',

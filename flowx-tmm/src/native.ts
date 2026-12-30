@@ -83,7 +83,7 @@ export async function open(HttpError: HttpErrorType, fields: Login, code?: strin
     return sdk
   } catch {
     await sdk?.destroy().catch(() => {})
-    throw new HttpError(503, 'TMM_LOGIN', 'TMM 登录失败，请在应用中心重新扫码')
+    throw new HttpError(503, 'TMM_LOGIN', 'TMM 登录失败，请在「应用」重新扫码')
   } finally {
     clearTimeout(timer)
   }
