@@ -9,6 +9,12 @@ on:
 
 permissions: {}
 
+# Keep the entire read/review/merge/publication sequence in one queue.
+# The default single pending slot would drop the middle PR of a burst.
+concurrency:
+  group: marketplace-ai-${{ github.event_name }}
+  queue: max
+
 jobs:
   test:
     if: github.event_name == 'push' && github.repository == 'wwog/flowx-marketplace' && github.event.repository.private == false
@@ -31,72 +37,41 @@ jobs:
           bash .github/install-reviewer.sh
           node tests/reviewer-smoke.ts
 
-  review:
+  initial:
     if: >-
       github.event_name == 'workflow_run' && github.repository == 'wwog/flowx-marketplace' &&
       github.event.repository.private == false &&
       github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.path == '.github/workflows/marketplace.yml'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      pull-requests: read
-    concurrency:
-      group: review-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
-      cancel-in-progress: true
-    outputs:
-      number: ${{ steps.prepare.outputs.number }}
-      approved: ${{ steps.ai.outputs.approved }}
-    steps:
-      # workflow_run uses the default branch. Never check out a PR or use its artifacts.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          path: flowx-marketplace
-          persist-credentials: false
-      - uses: ./flowx-marketplace/.github/validator
-      - name: Revalidate the exact merge tree and prepare the complete diff
-        id: prepare
-        working-directory: flowx-marketplace
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node .github/review-submission.ts
-      - name: Review locally with Qwen2.5-Coder-7B
-        id: ai
-        if: steps.prepare.outputs.number != ''
-        working-directory: flowx-marketplace
-        run: |
-          bash .github/install-reviewer.sh
-          node .github/reviewer.ts
-
-  merge:
-    needs: review
-    if: github.event_name == 'workflow_run' && needs.review.outputs.approved == 'true' && needs.review.outputs.number != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       actions: read
       contents: write
       pull-requests: read
+    uses: ./.github/workflows/review-attempt.yml
+
+  retry:
+    needs: initial
+    if: needs.initial.outputs.status == 'stale'
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/review-attempt.yml
+
+  stale:
+    needs: retry
+    if: needs.retry.outputs.status == 'stale'
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '26'
-          package-manager-cache: false
-      - name: Check the live PR, reviews and workflow run before merging the reviewed head
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ needs.review.outputs.number }}
-        run: node .github/auto-merge.ts
+      - run: |
+          echo "::error::主分支在重审期间再次更新，已停止合并。请重新运行 Marketplace submission。"
+          exit 1
 
   # A merge made with GITHUB_TOKEN does not trigger the publisher's push event.
   publish:
-    needs: merge
+    needs: [initial, retry]
+    if: >-
+      !cancelled() && (needs.initial.outputs.status == 'merged' || needs.retry.outputs.status == 'merged')
     permissions:
       contents: write
     uses: ./.github/workflows/publish-index.yml

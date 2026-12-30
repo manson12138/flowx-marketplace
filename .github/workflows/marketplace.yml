@@ -19,20 +19,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: flowx-marketplace
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: refs/heads/main
           persist-credentials: false
       - uses: ./flowx-marketplace/.github/validator
       - name: Validate the proposed market against the trusted base
         working-directory: flowx-marketplace
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          MERGE_SHA: ${{ github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           AUTHOR_ID: ${{ github.event.pull_request.user.id }}
           AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
           OWNER_ID: ${{ github.event.pull_request.head.repo.owner.id }}
           SENDER_ID: ${{ github.event.sender.id }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          git fetch --no-tags --depth=1 origin "refs/pull/$PR_NUMBER/merge"
-          test "$(git rev-parse FETCH_HEAD)" = "$MERGE_SHA"
-          node .github/check-marketplace.ts
+        run: node .github/check-marketplace.ts

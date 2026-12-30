@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { findSubmission, mergeSubmission } from '../.github/auto-merge.ts'
-import { verifyParents } from '../.github/review-submission.ts'
+import { verifyParents } from '../.github/merge-snapshot.ts'
 import { promptFor, verdict } from '../.github/reviewer.ts'
 
 const author = { id: 123, login: 'demo' }
@@ -24,15 +25,17 @@ test('fork reviews bind one current PR to a successful submission run, even with
     assert.equal(path, 'pulls?state=open&base=main&head=demo%3Asubmit%2Fdemo')
     return [pr]
   }
-  assert.equal(await findSubmission(run, base, list), pr)
-  assert.equal(await findSubmission(run, base, async () => [{ ...pr, number: 11 }]), undefined)
+  assert.equal(await findSubmission(run, list), pr)
+  assert.equal(await findSubmission(run, async () => [{ ...pr, number: 11 }]), undefined)
   await assert.rejects(mergeSubmission(run, base, 11, async () => assert.fail('old PR')), /Invalid review/)
-  assert.equal(await findSubmission(run, base, async () => [pr, pr]), undefined)
+  assert.equal(await findSubmission(run, async () => [pr, pr]), undefined)
   for (const change of [
     { event: 'push' }, { path: '.github/workflows/spoof.yml' }, { status: 'queued' }, { conclusion: 'failure' },
     { head_sha: base }, { head_repository: { ...fork, id: 2 } }, { actor: market.owner },
-    { pull_requests: [{ number: 5, base: { sha: base } }] }, { pull_requests: [{ number: 42, base: { sha: head } }] },
-  ]) assert.equal(await findSubmission({ ...run, ...change }, base, list), undefined)
+    { pull_requests: [{ number: 5, base: { sha: base } }] },
+  ]) assert.equal(await findSubmission({ ...run, ...change }, list), undefined)
+  const queued = { ...run, pull_requests: [{ number: 42, base: { sha: 'c'.repeat(40) } }] }
+  assert.equal(await findSubmission(queued, list), pr)
   const commit = 'tree ' + head + '\nparent ' + base + '\nparent ' + head
   verifyParents(commit + '\n\nparent ' + base, base, head)
   assert.throws(() => verifyParents(commit, head, base))
@@ -60,8 +63,8 @@ test('only an explicit and complete positive AI decision is usable', () => {
 
 test('only the reviewed SHA is merged, after a fresh clean PR and latest successful run', async () => {
   const writes: object[] = []
-  async function attempt(change = {}, latest = {}, reviews: object[] = [], merged = true) {
-    await mergeSubmission(run, base, 42, async (path, body) => {
+  async function attempt(change = {}, latest = {}, reviews: object[] = [], merged = true, current = base) {
+    return mergeSubmission(run, base, 42, async (path, body) => {
       if (body) {
         assert.equal(path, 'pulls/42/merge')
         writes.push(body)
@@ -71,6 +74,7 @@ test('only the reviewed SHA is merged, after a fresh clean PR and latest success
         return { workflow_runs: [{ ...run, ...latest }, run] }
       }
       if (path === 'pulls/42/reviews?per_page=100') return reviews
+      if (path === 'git/ref/heads/main') return { object: { type: 'commit', sha: current } }
       assert.equal(path, 'pulls/42')
       return { ...pr, ...change }
     })
@@ -79,7 +83,7 @@ test('only the reviewed SHA is merged, after a fresh clean PR and latest success
     { state: 'closed' }, { draft: true }, { number: 1 }, { user: market.owner }, { mergeable: null },
     { mergeable_state: 'blocked' }, { mergeable_state: 'unstable' }, { labels: [{ name: 'manual-review' }] },
     { head: { ...pr.head, sha: base } }, { head: { ...pr.head, ref: 'another' } }, { head: { ...pr.head, repo: null } },
-    { base: { ...pr.base, sha: head } }, { base: { ...pr.base, ref: 'release' } }, { base: { ...pr.base, repo: fork } },
+    { base: { ...pr.base, ref: 'release' } }, { base: { ...pr.base, repo: fork } },
   ]) await assert.rejects(attempt(change))
   for (const latest of [{ id: 9 }, { run_attempt: 2 }, { conclusion: 'failure' }, { status: 'in_progress' }]) {
     await assert.rejects(attempt({}, latest))
@@ -87,8 +91,27 @@ test('only the reviewed SHA is merged, after a fresh clean PR and latest success
   const block = { state: 'CHANGES_REQUESTED', user: market.owner }
   await assert.rejects(attempt({}, {}, [block, { ...block, state: 'COMMENTED' }]))
   await assert.rejects(attempt({}, {}, Array(100).fill(block)))
+  assert.equal(await attempt({ base: { ...pr.base, sha: head } }), 'stale')
+  assert.equal(await attempt({}, {}, [], true, 'c'.repeat(40)), 'stale')
+  await assert.rejects(attempt({}, {}, [], true, 'invalid'))
   assert.deepEqual(writes, [])
-  await attempt({}, {}, [block, { ...block, state: 'APPROVED' }])
+  assert.equal(await attempt({}, {}, [block, { ...block, state: 'APPROVED' }]), 'merged')
   assert.deepEqual(writes, [{ sha: head, merge_method: 'squash' }])
   await assert.rejects(attempt({}, {}, [], false), /未完成合并/)
+})
+
+test('all PRs share a durable queue and a stale result gets one new read-only review before merge', () => {
+  const yaml = (name: string) => readFileSync(new URL('../.github/workflows/' + name + '.yml', import.meta.url), 'utf8')
+  const workflow = yaml('auto-merge')
+  assert.match(workflow, /^concurrency:\n  group: marketplace-ai-\$\{\{ github.event_name \}\}\n  queue: max$/m)
+  assert.match(workflow, /retry:\s+needs: initial\s+if: needs.initial.outputs.status == 'stale'/)
+  assert.equal(workflow.match(/uses: .\/.github\/workflows\/review-attempt.yml/g)?.length, 2)
+  assert.match(workflow, /initial.outputs.status == 'merged' \|\| needs.retry.outputs.status == 'merged'/)
+  const attempt = yaml('review-attempt')
+  const [review, merge] = attempt.split('\n  merge:\n')
+  assert.match(review, /ref: refs\/heads\/main/)
+  assert.doesNotMatch(review, /contents: write/)
+  assert.match(merge, /needs.review.outputs.approved == 'true'/)
+  assert.match(merge, /REVIEW_BASE: \$\{\{ needs.review.outputs.base \}\}/)
+  assert.doesNotMatch(yaml('marketplace'), /github.sha|pull_request.base.sha/)
 })

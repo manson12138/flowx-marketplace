@@ -1,0 +1,76 @@
+name: Review one marketplace snapshot
+on:
+  workflow_call:
+    outputs:
+      status:
+        description: Whether the reviewed base was stale or the PR was merged
+        value: ${{ jobs.merge.outputs.status || jobs.review.outputs.status }}
+
+permissions: {}
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'workflow_run' && github.repository == 'wwog/flowx-marketplace' &&
+      github.event.repository.private == false &&
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/marketplace.yml'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      base: ${{ steps.prepare.outputs.base }}
+      status: ${{ steps.prepare.outputs.status }}
+      number: ${{ steps.prepare.outputs.number }}
+      approved: ${{ steps.ai.outputs.approved }}
+    steps:
+      # Queued runs and retries always start from the current trusted branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/main
+          path: flowx-marketplace
+          persist-credentials: false
+      - uses: ./flowx-marketplace/.github/validator
+      - name: Revalidate the exact merge tree and prepare the complete diff
+        id: prepare
+        working-directory: flowx-marketplace
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/review-submission.ts
+      - name: Review locally with Qwen2.5-Coder-7B
+        id: ai
+        if: steps.prepare.outputs.number != ''
+        working-directory: flowx-marketplace
+        run: |
+          bash .github/install-reviewer.sh
+          node .github/reviewer.ts
+
+  merge:
+    needs: review
+    if: github.event_name == 'workflow_run' && needs.review.outputs.approved == 'true' && needs.review.outputs.number != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      status: ${{ steps.merge.outputs.status }}
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.review.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Check the live PR, reviews and workflow run before merging the reviewed head
+        id: merge
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEW_BASE: ${{ needs.review.outputs.base }}
+          PR_NUMBER: ${{ needs.review.outputs.number }}
+        run: node .github/auto-merge.ts

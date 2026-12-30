@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 
 const repository = 'wwog/flowx-marketplace'
 // Never opt older PRs into automation on a rerun, reopen or force-push.
@@ -34,13 +34,14 @@ export function eventRun(): Run {
   return event.workflow_run
 }
 
-function matches(pr: Pull, run: Run, base: string) {
+function matches(pr: Pull, run: Run) {
   return Number.isSafeInteger(pr.number) && pr.number > lastExistingPull && pr.state === 'open' && pr.draft === false &&
-    pr.base.repo.full_name === repository && pr.base.ref === 'main' && pr.base.sha === base &&
+    pr.base.repo.full_name === repository && pr.base.ref === 'main' && revision.test(pr.base.sha) &&
     pr.head.sha === run.head_sha && pr.head.ref === run.head_branch && pr.head.repo?.id === run.head_repository.id &&
     pr.user.id === pr.head.repo.owner.id && pr.user.id === run.actor.id &&
     !pr.labels.some(label => label.name.toLowerCase() === 'manual-review') &&
-    (!run.pull_requests.length || run.pull_requests.some(p => p.number === pr.number && p.base.sha === base))
+    // A queued review may start on a newer base. Verify both live merge parents on every attempt.
+    (!run.pull_requests.length || run.pull_requests.some(p => p.number === pr.number))
 }
 
 function successful(run: Run) {
@@ -49,11 +50,11 @@ function successful(run: Run) {
 }
 
 // Fork runs often have an empty pull_requests list. Never take a PR number from an artifact.
-export async function findSubmission(run: Run, base: string, request: Request = github) {
-  if (!successful(run) || !revision.test(base) || !run.head_repository?.owner || !run.head_branch) return
+export async function findSubmission(run: Run, request: Request = github) {
+  if (!successful(run) || !run.head_repository?.owner || !run.head_branch) return
   const head = encodeURIComponent(run.head_repository.owner.login + ':' + run.head_branch)
   const pulls: Pull[] = await request('pulls?state=open&base=main&head=' + head)
-  if (pulls.length === 1 && matches(pulls[0], run, base)) return pulls[0]
+  if (pulls.length === 1 && matches(pulls[0], run)) return pulls[0]
 }
 
 export async function mergeSubmission(run: Run, base: string, number: number, request: Request = github) {
@@ -75,11 +76,20 @@ export async function mergeSubmission(run: Run, base: string, number: number, re
   }
   if ([...decisions.values()].includes('CHANGES_REQUESTED')) throw new Error('审核人已要求修改')
   const pr: Pull = await request(path)
-  if (pr.number !== number || !matches(pr, run, base) || pr.mergeable !== true || pr.mergeable_state !== 'clean') {
-    throw new Error('PR 或主分支已变化，或 GitHub 合并条件未满足')
-  }
+  if (pr.number !== number || !matches(pr, run)) throw new Error('投稿已变化，停止自动合并')
+  if (pr.base.sha !== base) return 'stale'
+  // Do not rely solely on the cached base in the pull request response.
+  const ref = await request('git/ref/heads/main')
+  if (ref.object?.type !== 'commit' || !revision.test(ref.object.sha)) throw new Error('无法确认当前主分支')
+  if (ref.object.sha !== base) return 'stale'
+  if (pr.mergeable !== true || pr.mergeable_state !== 'clean') throw new Error('GitHub 合并条件未满足')
   const result = await request(path + '/merge', { sha: run.head_sha, merge_method: 'squash' })
   if (result.merged !== true) throw new Error('GitHub 未完成合并')
+  return 'merged'
 }
 
-if (import.meta.main) await mergeSubmission(eventRun(), process.env.GITHUB_SHA!, Number(process.env.PR_NUMBER))
+if (import.meta.main) {
+  const status = await mergeSubmission(eventRun(), process.env.REVIEW_BASE!, Number(process.env.PR_NUMBER))
+  appendFileSync(process.env.GITHUB_OUTPUT!, 'status=' + status + '\n')
+  if (status === 'stale') appendFileSync(process.env.GITHUB_STEP_SUMMARY!, '主分支已更新，本次审核结论作废。\n')
+}

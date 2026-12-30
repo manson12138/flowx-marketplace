@@ -1,47 +1,15 @@
 import { isUtf8 } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { validatePluginDirectory } from '../../flowx/packages/host/src/plugin-check.ts'
-import { registrations } from '../../flowx/packages/plugin-manager/src/preview.ts'
+import { checkRegistrations } from './registration-check.ts'
 import { eventRun, findSubmission } from './auto-merge.ts'
-import { catalogAt } from './build-index.mjs'
 import { checkSubmission } from './check-marketplace.ts'
+import { mergeSnapshot } from './merge-snapshot.ts'
 import { promptFor } from './reviewer.ts'
 
 type Submission = Awaited<ReturnType<typeof checkSubmission>>
-const flowx = fileURLToPath(new URL('../../flowx/', import.meta.url))
-const exclusive = ['nodes', 'triggers', 'services', 'clientServices', 'slots', 'pages', 'routes']
 const limit = 80 * 1024
-
-// Inspect only trusted base checkouts. Shared slot consumers and service dependencies are not owners.
-function conflicts(cwd: string, base: string, name: string, proposed: Record<string, string[]>) {
-  if (proposed.nodes.some(node => /^(?:agent|jira|tapd|weixin|workflow|flow|human)\.|^trigger\.(?:manual|schedule|workflow)$/.test(node))) return true
-  const keys = (groups: Record<string, string[]>) => exclusive.flatMap(group =>
-    (groups[group] ?? []).map(value => group + '/' + (group === 'routes' ? value.replace(/\/:[\w-]+(?=\/|$)/g, '/:') : value)))
-  const taken = new Set(keys({
-    nodes: ['bash', 'js', 'delay'],
-    pages: ['main', 'plugins', 'settings'], triggers: ['manual', 'schedule', 'workflow'],
-  }))
-  function add(dir: string, builtin = false) {
-    const manifest = validatePluginDirectory(dir)
-    // First-party host entries usually re-export their implementation from packages/.
-    if (builtin && manifest.entry) {
-      const pkg = readFileSync(manifest.entry, 'utf8').match(/from ['"]@flowx\/([\w-]+)['"]/)?.[1]
-      if (pkg) {
-        const file = join(flowx, 'packages', pkg, 'src/index.ts')
-        if (existsSync(file)) manifest.entry = file
-      }
-    }
-    for (const key of keys(registrations(manifest))) taken.add(key)
-  }
-  for (const dir of readdirSync(join(flowx, 'plugins'))) {
-    if (existsSync(join(flowx, 'plugins', dir, 'plugin.json'))) add(join(flowx, 'plugins', dir), true)
-  }
-  for (const other of catalogAt(cwd, base).keys()) if (other !== name) add(join(cwd, other))
-  return keys(proposed).some(key => taken.has(key))
-}
 
 const privileged = [
   /\b(?:child_process|worker_threads|localStorage|sessionStorage|indexedDB|__proto__|globalThis)\b/,
@@ -79,7 +47,6 @@ export function prepareReview(cwd: string, base: string, merge: string, submissi
       return { manual: '导入路径超出插件目录' }
     }
   }
-  if (conflicts(cwd, base, name, snapshot.registrations)) return { manual: '与系统或其他插件的注册项冲突' }
   // Force a complete textual diff, including old lines. No API patches, text converters or truncation.
   const bytes = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--text', '--no-renames', base, merge],
     { cwd, maxBuffer: 70 * 1024 * 1024 })
@@ -90,35 +57,31 @@ export function prepareReview(cwd: string, base: string, merge: string, submissi
     return { manual: '变更涉及高权限操作、共享状态或特殊控制字符' }
   }
   const manifest = JSON.parse(files.find(file => file.path === 'plugin.json')!.data.toString())
-  const prompt = promptFor({ previous, manifest, registrations: snapshot.registrations, diff })
+  const result = checkRegistrations(cwd, base, snapshot, submission.previousSnapshot())
+  if ('manual' in result) return { manual: result.manual }
+  const prompt = promptFor({ previous, manifest, registrations: result.registrations, consumers: result.consumers, diff })
   if (Buffer.byteLength(prompt) > limit) return { manual: '输入超出单次审核范围' }
   return { prompt }
 }
 
-export function verifyParents(commit: string, base: string, head: string) {
-  const parents = commit.split('\n\n', 1)[0].split('\n').filter(line => line.startsWith('parent '))
-  if (parents.length !== 2 || parents[0] !== 'parent ' + base || parents[1] !== 'parent ' + head) {
-    throw new Error('合并快照已变化')
-  }
-}
-
 async function prepare() {
   const run = eventRun()
-  const base = process.env.GITHUB_SHA!
-  const pr = await findSubmission(run, base)
+  const pr = await findSubmission(run)
   if (!pr) return '未匹配到唯一的当前非草稿投稿，或已标记为人工审核'
-  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' })
-  git('fetch', '--no-tags', '--depth=1', 'origin', 'refs/pull/' + pr.number + '/merge')
-  const merge = git('rev-parse', 'FETCH_HEAD').trim()
-  verifyParents(git('cat-file', 'commit', merge), base, run.head_sha)
+  const { base, merge } = await mergeSnapshot(process.cwd(), pr.number, run.head_sha)
+  const checkout = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  if (base !== checkout || base !== pr.base.sha) {
+    appendFileSync(process.env.GITHUB_OUTPUT!, 'status=stale\n')
+    return '主分支已更新，跳过旧快照。'
+  }
   const submission = await checkSubmission(process.cwd(), base, merge, pr.user.id, pr.user.login, {
     owner: pr.head.repo.owner.id, sender: run.actor.id,
   })
   const result = prepareReview(process.cwd(), base, merge, submission)
   if (!result.prompt) return result.manual
   writeFileSync(join(process.env.RUNNER_TEMP!, 'review.txt'), result.prompt)
-  appendFileSync(process.env.GITHUB_OUTPUT!, 'number=' + pr.number + '\n')
-  return '正在审核 #' + pr.number + '，提交 ' + run.head_sha
+  appendFileSync(process.env.GITHUB_OUTPUT!, 'number=' + pr.number + '\nbase=' + base + '\n')
+  return '正在审核 #' + pr.number + '，提交 ' + run.head_sha + '，基于 ' + base
 }
 
 if (import.meta.main) appendFileSync(process.env.GITHUB_STEP_SUMMARY!, await prepare() + '\n')

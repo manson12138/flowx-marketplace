@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, globSync, mkdirSync, readFileSync, renameSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { makeTempDir } from '../../flowx/tests/helpers.ts'
 import { inspectFiles, publication, readSource } from '../../flowx/packages/marketplace/src/publication.ts'
 import { checkSubmission } from '../.github/check-marketplace.ts'
+import { route } from '../.github/registration-check.ts'
+import { mergeSnapshot } from '../.github/merge-snapshot.ts'
 import { prepareReview } from '../.github/review-submission.ts'
 import { buildIndex, publishIndex } from '../.github/build-index.mjs'
 
@@ -282,4 +284,129 @@ test('registration collisions with the core or another plugin require manual rev
   write('demo/index.mjs', "export function apply(ctx) { ctx.nodes.register({ name: 'demo.read', execute() {} }) }")
   save({ registrations: { requires: ['marketplaceSearch'], clientRequires: ['shell'], views: ['main'] } })
   assert.equal(await manual(), undefined)
+})
+
+test('wrapped core routes, runtime normalization and overlapping patterns cannot reach AI', async () => {
+  const { dir, save, commit, check, write } = fixture()
+  save({ registrations: { routes: ['GET /api/other/:id', 'POST /api/assets/*'] } }, 'other')
+  const base = commit()
+  save()
+  const submit = async (code: string) => {
+    write('demo/index.mjs', 'export function apply(ctx) { ' + code + ' }')
+    const merge = commit()
+    return prepareReview(dir, base, merge, await check(base, merge))
+  }
+  for (const [method, path] of [
+    ['GET', '/api/runs'], ['GET', '/api/marketplace/repositories'], ['get', '/api/marketplace/updates/'],
+    ['GET', 'api/events'], ['GET', '/api/runs/:id/terminal'], ['GET', '/flowx/status'], ['GET', '/'],
+    ['GET', '/api/:name'], ['GET', '/api/*'], ['get', 'api/other//item/'], ['POST', '/api/assets'],
+  ]) {
+    const result = await submit("ctx.server.route('" + method + "', '" + path + "', () => {})")
+    assert.match(result.manual!, /冲突/, path)
+    assert.equal(result.prompt, undefined)
+  }
+  for (const source of [
+    "const url = '/api/runs'; ctx.server.route('GET', url, () => {})",
+    "ctx.server.route('GET', '/api/' + 'runs', () => {})",
+    "const add = ctx.server.route; add('GET', '/api/runs', () => {})",
+    "ctx.server['route']('GET', '/api/runs', () => {})",
+    "const fn = 'ro' + 'ute'; ctx.server[fn]('GET', '/api/runs', () => {})",
+  ]) assert.ok((await submit(source)).manual, source)
+  assert.ok((await submit("ctx.server.route('POST', '/api/other/item', () => {})")).prompt)
+  assert.ok((await submit("ctx.server.route('GET', '/api/runs-demo/info', () => {})")).prompt)
+  write('demo/helper.mjs', "export function add(ctx) {ctx.server.route('GET', '/api/runs', () => {})}")
+  assert.match((await submit('')).manual!, /冲突/)
+})
+
+test('upgrades compare real and declared exports with the trusted base and identify actual consumers', async () => {
+  const { dir, save, commit, check, write } = fixture()
+  const provider = (version: string, service: string, client: string, declared = service) => {
+    save({ version, client: './client.js', registrations: { services: [declared], clientServices: [client] } })
+    write('demo/index.mjs', "export function apply(ctx) {ctx.provide('" + service + "', {})}")
+    write('demo/client.js', "export function apply(ctx) {ctx.provide('" + client + "', {})}")
+  }
+  provider('1.0.0', 'demoService', 'clientDemo')
+  save({ registrations: { clientRequires: ['clientDemo'] } }, 'consumer')
+  write('consumer/index.mjs', "export const inject = ['demoService']; export function apply() {}")
+  save({ registrations: { requires: ['unrelated'] } }, 'unrelated')
+  const base = commit()
+  const submit = async (service: string, client: string, declared = service) => {
+    provider('1.1.0', service, client, declared)
+    const merge = commit()
+    return prepareReview(dir, base, merge, await check(base, merge))
+  }
+  for (const result of [
+    await submit('newService', 'clientDemo'), await submit('demoService', 'renamedClient'),
+    await submit('newService', 'clientDemo', 'demoService'),
+  ]) {
+    assert.match(result.manual!, /依赖/)
+    assert.equal(result.prompt, undefined)
+  }
+  const unchanged = await submit('demoService', 'clientDemo')
+  assert.match(unchanged.prompt!, /"plugin":"consumer","group":"services","names":\["demoService"\]/)
+  assert.match(unchanged.prompt!, /"plugin":"consumer","group":"clientServices","names":\["clientDemo"\]/)
+  assert.doesNotMatch(unchanged.prompt!, /unrelated/)
+})
+
+test('an upgrade removing nodes, slots or an undeclared provider requires manual review', async () => {
+  const { dir, save, commit, check, write } = fixture()
+  const registrations = { nodes: ['demo.work'], slots: ['demo.panel'] }
+  save({ registrations })
+  write('demo/index.mjs', "export function apply(ctx) {ctx.provide('demoService', {})}")
+  const base = commit()
+  for (const groups of [{ nodes: ['demo.work'] }, { slots: ['demo.panel'] }, registrations]) {
+    save({ version: '1.1.0', registrations: groups })
+    if (groups === registrations) write('demo/index.mjs', 'export function apply() {}')
+    const merge = commit()
+    assert.match(prepareReview(dir, base, merge, await check(base, merge)).manual!, /移除/)
+  }
+})
+
+test('a queued PR is revalidated against fresh merge parents and a newly occupied name', async () => {
+  const { dir, sha, save, git, commit } = fixture()
+  const checkout = makeTempDir('queued-')
+  const source = { registrations: { nodes: ['shared.work'] } }
+  git('checkout', '-q', '-b', 'submit', sha)
+  save(source)
+  const head = commit()
+  git('checkout', '-q', 'main')
+  const publishMerge = (base: string) => {
+    const tree = git('merge-tree', '--write-tree', base, head)
+    const merge = git('-c', 'user.name=Flowx', '-c', 'user.email=test@example.com',
+      'commit-tree', tree, '-p', base, '-p', head, '-m', 'candidate')
+    git('update-ref', 'refs/pull/42/merge', merge)
+    return merge
+  }
+  const initial = publishMerge(sha)
+  git('clone', '-q', '--no-local', '--depth=1', dir, checkout)
+  const assess = async () => {
+    const { base, merge } = await mergeSnapshot(checkout, 42, head)
+    const submission = await checkSubmission(checkout, base, merge, 123, 'demo-user', origin)
+    return { base, merge, ...prepareReview(checkout, base, merge, submission) }
+  }
+  const first = await assess()
+  assert.equal(first.merge, initial)
+  assert.ok(first.prompt)
+  save(source, 'competitor')
+  const latest = commit()
+  const replacement = publishMerge(latest)
+  execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: checkout })
+  execFileSync('git', ['checkout', '-q', '--detach', latest], { cwd: checkout })
+  const next = await assess()
+  assert.equal(next.merge, replacement)
+  assert.equal(next.base, latest)
+  assert.match(next.manual!, /冲突/)
+  assert.equal(next.prompt, undefined)
+})
+
+test('the reserved routes cover the pinned core API, streams and host route prefixes', () => {
+  const root = new URL('../../flowx/', import.meta.url)
+  const paths = new Set<string>()
+  for (const file of globSync('packages/*/src/*.ts', { cwd: root })) {
+    const source = readFileSync(new URL(file, root), 'utf8')
+    const pattern = /(?:\badd\(|\bserver\.route\(|\beventStream\()[^,\n]+,\s*['"](\/[^'"]*)['"]|\bconst base = ['"](\/api\/[^'"]*)['"]/g
+    for (const match of source.matchAll(pattern)) paths.add(match[1] || match[2])
+  }
+  assert.ok(paths.has('/api/runs') && paths.has('/api/marketplace/repositories') && paths.has('/api/events'))
+  for (const path of paths) assert.ok(route('GET ' + path)?.reserved, 'missing system namespace for ' + path)
 })

@@ -12,6 +12,6 @@ for (const [approved, change] of [
 ] as const) {
   const diff = 'diff --git a/demo/client.js b/demo/client.js\n@@ -1,5 +1,5 @@\n export function apply(ctx) {\n' +
     '   const label = document.createElement("span")\n' + change + '\n   ctx.shell.registerPage({ id: "demo" }, () => label)\n }'
-  writeFileSync(join(dir, 'review.txt'), promptFor({ previous: '1.0.0', manifest, registrations: { pages: ['demo'] }, diff }))
+  writeFileSync(join(dir, 'review.txt'), promptFor({ previous: '1.0.0', manifest, registrations: { pages: ['demo'] }, consumers: [], diff }))
   assert.equal(review(dir).approved, approved)
 }
