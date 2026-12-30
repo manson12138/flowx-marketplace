@@ -5,7 +5,6 @@ import { MAX_UPLOAD_BYTES, MAX_UPLOAD_FILES } from '../../flowx/packages/plugin-
 import { checkReservation, delisting } from '../../flowx/packages/marketplace/src/delisting.ts'
 import { inspectFiles, publication, publicationFiles, syntaxCheck } from '../../flowx/packages/marketplace/src/publication.ts'
 import { catalogAt } from './build-index.mjs'
-import { mergeSnapshot } from './merge-snapshot.ts'
 
 type PullSource = { owner: number; sender: number }
 
@@ -87,18 +86,11 @@ export async function checkSubmission(cwd: string, base: string, head: string, a
     if (change.previousSha && change.mode !== entries[i].mode) throw new Error('禁止修改已有文件权限')
   }
   await syntaxCheck(snapshot)
-  // The working tree need not be the old revision. Read the provider's original
-  // implementation from the same trusted tree used to verify its ownership.
-  const previousSnapshot = () => expected.previous ? inspectFiles(baseFiles
-    .filter(file => file.path.startsWith(prefix))
-    .map(file => ({ path: file.path.slice(prefix.length), data: read(file.sha) })), []) : undefined
-  return { snapshot, entries, changed, previous: expected.previous, previousSnapshot }
 }
 
 if (import.meta.main) {
-  const { PR_NUMBER, HEAD_SHA, AUTHOR_ID, AUTHOR_LOGIN, OWNER_ID, SENDER_ID } = process.env
-  const { base, merge } = await mergeSnapshot(process.cwd(), Number(PR_NUMBER), HEAD_SHA || '')
-  await checkSubmission(process.cwd(), base, merge, Number(AUTHOR_ID), AUTHOR_LOGIN || '', {
+  const { BASE_SHA, MERGE_SHA, AUTHOR_ID, AUTHOR_LOGIN, OWNER_ID, SENDER_ID } = process.env
+  await checkSubmission(process.cwd(), BASE_SHA || '', MERGE_SHA || '', Number(AUTHOR_ID), AUTHOR_LOGIN || '', {
     owner: Number(OWNER_ID), sender: Number(SENDER_ID),
   })
 }

@@ -2,7 +2,6 @@ name: Marketplace submission
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -19,16 +18,34 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: flowx-marketplace
-          ref: refs/heads/main
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - uses: ./flowx-marketplace/.github/validator
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: wwog/flowx
+          ref: 1bd729d76b4709c28c0c73dd0e2e27232574b9cc # 0.1.20
+          path: flowx
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Install trusted validator dependencies
+        working-directory: flowx
+        run: |
+          npm install --global --ignore-scripts "$(node --print "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile --ignore-scripts
       - name: Validate the proposed market against the trusted base
         working-directory: flowx-marketplace
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MERGE_SHA: ${{ github.sha }}
           AUTHOR_ID: ${{ github.event.pull_request.user.id }}
           AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
           OWNER_ID: ${{ github.event.pull_request.head.repo.owner.id }}
           SENDER_ID: ${{ github.event.sender.id }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node .github/check-marketplace.ts
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/pull/$PR_NUMBER/merge"
+          test "$(git rev-parse FETCH_HEAD)" = "$MERGE_SHA"
+          node .github/check-marketplace.ts
