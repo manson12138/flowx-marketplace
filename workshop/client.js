@@ -4987,7 +4987,7 @@ function resolveToLabelEnd(events, context) {
       ...events[events.length - 1][1].end
     }
   };
-  const label = {
+  const label2 = {
     type: "label",
     start: {
       ...events[open][1].start
@@ -5005,11 +5005,11 @@ function resolveToLabelEnd(events, context) {
       ...events[close - 2][1].start
     }
   };
-  media = [["enter", group, context], ["enter", label, context]];
+  media = [["enter", group, context], ["enter", label2, context]];
   media = push(media, events.slice(open + 1, open + offset + 3));
   media = push(media, [["enter", text4, context]]);
   media = push(media, resolveAll(context.parser.constructs.insideSpan.null, events.slice(open + offset + 4, close - 3), context));
-  media = push(media, [["exit", text4, context], events[close - 2], events[close - 1], ["exit", label, context]]);
+  media = push(media, [["exit", text4, context], events[close - 2], events[close - 1], ["exit", label2, context]]);
   media = push(media, events.slice(close + 1));
   media = push(media, [["exit", group, context]]);
   splice(events, open, events.length, media);
@@ -6574,9 +6574,9 @@ function compiler(options) {
     node2.value = data2.replace(/(\r?\n|\r)$/g, "");
   }
   function onexitdefinitionlabelstring(token) {
-    const label = this.resume();
+    const label2 = this.resume();
     const node2 = this.stack[this.stack.length - 1];
-    node2.label = label;
+    node2.label = label2;
     node2.identifier = normalizeIdentifier(this.sliceSerialize(token)).toLowerCase();
   }
   function onexitdefinitiontitlestring() {
@@ -6720,9 +6720,9 @@ function compiler(options) {
     this.data.referenceType = "collapsed";
   }
   function onexitreferencestring(token) {
-    const label = this.resume();
+    const label2 = this.resume();
     const node2 = this.stack[this.stack.length - 1];
-    node2.label = label;
+    node2.label = label2;
     node2.identifier = normalizeIdentifier(this.sliceSerialize(token)).toLowerCase();
     this.data.referenceType = "full";
   }
@@ -7377,23 +7377,23 @@ function findUrl(_, protocol, domain2, path2, match) {
   }
   return result;
 }
-function findEmail(_, atext, label) {
-  if (/[\d\-_]$/.test(label)) {
+function findEmail(_, atext, label2) {
+  if (/[\d\-_]$/.test(label2)) {
     return false;
   }
   return {
     type: "link",
     title: null,
-    url: "mailto:" + atext + "@" + label,
-    children: [{ type: "text", value: atext + "@" + label, position: void 0 }],
+    url: "mailto:" + atext + "@" + label2,
+    children: [{ type: "text", value: atext + "@" + label2, position: void 0 }],
     position: void 0
   };
 }
-function findMailto(_, atext, label) {
-  if (/[\d\-_]$/.test(label)) {
+function findMailto(_, atext, label2) {
+  if (/[\d\-_]$/.test(label2)) {
     return false;
   }
-  const value = "mailto:" + atext + "@" + label;
+  const value = "mailto:" + atext + "@" + label2;
   return {
     type: "link",
     title: null,
@@ -7402,11 +7402,11 @@ function findMailto(_, atext, label) {
     position: void 0
   };
 }
-function findXmpp(matchValue, atext, label, resource, match) {
-  if (/[\d\-_]$/.test(label) || resource && (!/[A-Za-z]$/.test(resource) || match.input.charAt(match.index + matchValue.length) === "@")) {
+function findXmpp(matchValue, atext, label2, resource, match) {
+  if (/[\d\-_]$/.test(label2) || resource && (!/[A-Za-z]$/.test(resource) || match.input.charAt(match.index + matchValue.length) === "@")) {
     return false;
   }
-  const value = "xmpp:" + atext + "@" + label + (resource || "");
+  const value = "xmpp:" + atext + "@" + label2 + (resource || "");
   return {
     type: "link",
     title: null,
@@ -7471,25 +7471,25 @@ function enterFootnoteDefinition(token) {
   );
 }
 function exitFootnoteCallString(token) {
-  const label = this.resume();
+  const label2 = this.resume();
   const node2 = this.stack[this.stack.length - 1];
   ok(node2.type === "footnoteReference");
   node2.identifier = normalizeIdentifier(
     this.sliceSerialize(token)
   ).toLowerCase();
-  node2.label = label;
+  node2.label = label2;
 }
 function exitFootnoteCall(token) {
   this.exit(token);
 }
 function exitFootnoteDefinitionLabelString(token) {
-  const label = this.resume();
+  const label2 = this.resume();
   const node2 = this.stack[this.stack.length - 1];
   ok(node2.type === "footnoteDefinition");
   node2.identifier = normalizeIdentifier(
     this.sliceSerialize(token)
   ).toLowerCase();
-  node2.label = label;
+  node2.label = label2;
 }
 function exitFootnoteDefinition(token) {
   this.exit(token);
@@ -9104,9 +9104,9 @@ function renderPage(text4, key) {
       case "imageReference": {
         const dest = n.identifier ? refs.get(n.identifier) : n;
         const url = href(dest?.url, base);
-        const label = n.type.startsWith("image") ? "\u56FE\u7247 \xB7 " + (n.alt || "\u67E5\u770B\u539F\u56FE") : children();
-        if (!url) return h(Fragment, { key: key2 }, label);
-        return h("a", { key: key2, href: url, title: dest.title, target: "_blank", rel: "noopener noreferrer" }, label);
+        const label2 = n.type.startsWith("image") ? "\u56FE\u7247 \xB7 " + (n.alt || "\u67E5\u770B\u539F\u56FE") : children();
+        if (!url) return h(Fragment, { key: key2 }, label2);
+        return h("a", { key: key2, href: url, title: dest.title, target: "_blank", rel: "noopener noreferrer" }, label2);
       }
       default:
         return null;
@@ -9323,7 +9323,7 @@ async function request(path2, body, signal) {
   const timeout = AbortSignal.timeout(path2 === "project/preview" || path2 === "manual/refresh" || path2 === "launch/submit" ? 33e4 : ["docmost/connect", "docmost/restore"].includes(path2) ? 13e4 : 6e4);
   const response = await fetch("/api/workshop/" + path2, {
     method: body === void 0 ? "GET" : "POST",
-    ...body === void 0 ? {} : { body, headers: { "content-type": "application/json", ...path2 === "capture/browser" || path2.startsWith("manual/") || path2.startsWith("launch/") ? { "x-flowx-apps": "1" } : {} } },
+    ...body === void 0 ? {} : { body, headers: { "content-type": "application/json", ...path2 === "capture/browser" || path2.startsWith("skills/") || path2.startsWith("docmost/") || path2.startsWith("manual/") || path2.startsWith("launch/") ? { "x-flowx-apps": "1" } : {} } },
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout
   });
   if (!response.ok) {
@@ -9358,7 +9358,7 @@ async function post(path2, values, options = {}) {
 // client.modules/source-refresh.js
 function refreshButton(state, onClick, busy) {
   const pending = state?.kind === "pending";
-  const label = pending ? "\u5237\u65B0\u4E2D\u2026" : state?.kind === "failed" ? "\u91CD\u8BD5\u5237\u65B0" : "\u624B\u52A8\u5237\u65B0";
+  const label2 = pending ? "\u5237\u65B0\u4E2D\u2026" : state?.kind === "failed" ? "\u91CD\u8BD5\u5237\u65B0" : "\u624B\u52A8\u5237\u65B0";
   return button(
     h3(
       "span",
@@ -9368,7 +9368,7 @@ function refreshButton(state, onClick, busy) {
         { "aria-hidden": true, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
         h3("path", { d: "M20 10a8 8 0 1 0-1.1 6M20 4v6h-6" })
       ),
-      label
+      label2
     ),
     onClick,
     "lb-primary lb-refresh",
@@ -9479,7 +9479,7 @@ var css2 = `
 @media(max-width:530px){.lb .ws-launch .ws-pair{grid-template-columns:minmax(0,1fr)}}
 `;
 var field = (title, control) => h5("label", null, title, control);
-var option = (value, label) => h5("option", { key: value, value }, label);
+var option = (value, label2) => h5("option", { key: value, value }, label2);
 var row = (...children) => h5("div", { className: "ws-bar" }, ...children);
 function Picker({ value, change, busy }) {
   const [search2, edit] = useState3("");
@@ -10309,9 +10309,9 @@ function Patch({ taskId, diff, index: index2 }) {
 function itemProgress(job, id, now) {
   const work = job.work?.find((w) => w.id === id);
   const current = active2(job) && (job.currentItem === id || job.workers?.some((w) => w.id === id));
-  const label = current ? "\u6267\u884C\u4E2D" : { done: "\u5DF2\u5B9E\u65BD", existing: "\u5DF2\u6709\u5B9E\u73B0", blocked: "\u53D7\u963B", checked: "\u5DF2\u6838\u5BF9", pending: "\u5F85\u5B9E\u65BD" }[work?.status] || "\u5F85\u5B9E\u65BD";
+  const label2 = current ? "\u6267\u884C\u4E2D" : { done: "\u5DF2\u5B9E\u65BD", existing: "\u5DF2\u6709\u5B9E\u73B0", blocked: "\u53D7\u963B", checked: "\u5DF2\u6838\u5BF9", pending: "\u5F85\u5B9E\u65BD" }[work?.status] || "\u5F85\u5B9E\u65BD";
   const start = current ? job.currentStarted || work?.started : work?.started;
-  return label + (start ? " \xB7 " + time2((current ? now : work?.finished || job.ended || now) - start) : "");
+  return label2 + (start ? " \xB7 " + time2((current ? now : work?.finished || job.ended || now) - start) : "");
 }
 function Detail2({ job, report, now }) {
   const steps = job.steps || [];
@@ -10410,7 +10410,7 @@ function Detail2({ job, report, now }) {
       "details",
       null,
       h8("summary", null, "\u9759\u6001\u6821\u9A8C \xB7 AI \u53CD\u9988"),
-      h8("div", { className: "ai-detail" }, [["staticChecks", "\u9759\u6001\u68C0\u67E5"], ["unitTests", "\u5355\u5143\u6D4B\u8BD5\u4EE3\u7801"], ["logicChecks", "\u811A\u672C\u903B\u8F91\u9A8C\u8BC1"]].map(([key, label]) => h8("div", { key }, h8("b", null, label), validation[key]?.length ? validation[key].map((line, i) => h8("div", { key: i }, line)) : h8("div", { className: "ai-muted" }, "\u672A\u63D0\u4F9B\u8BB0\u5F55"))))
+      h8("div", { className: "ai-detail" }, [["staticChecks", "\u9759\u6001\u68C0\u67E5"], ["unitTests", "\u5355\u5143\u6D4B\u8BD5\u4EE3\u7801"], ["logicChecks", "\u811A\u672C\u903B\u8F91\u9A8C\u8BC1"]].map(([key, label2]) => h8("div", { key }, h8("b", null, label2), validation[key]?.length ? validation[key].map((line, i) => h8("div", { key: i }, line)) : h8("div", { className: "ai-muted" }, "\u672A\u63D0\u4F9B\u8BB0\u5F55"))))
     ),
     report && h8(
       "div",
@@ -10439,7 +10439,7 @@ function JobCard({ job, now, offline, floating = false }) {
   }, [job.attempt, job.state]);
   const live = active2(job);
   const review = job.kind === "development" && job.state === "needs_review" && job.mode !== "auto";
-  const label = activityLabel(job, now, offline);
+  const label2 = activityLabel(job, now, offline);
   async function perform(action2) {
     setBusy(true);
     setError("");
@@ -10491,7 +10491,7 @@ function JobCard({ job, now, offline, floating = false }) {
         job.total > 0 && h8("span", null, job.finished + "/" + job.total)
       ),
       live && job.total > 0 && h8("progress", { value: job.finished, max: job.total, "aria-label": "\u672C\u9636\u6BB5\u8FDB\u5EA6" }),
-      h8("div", { role: "status", style: { color: offline || label.includes("\u6CA1\u6709\u65B0\u4E8B\u4EF6") ? "var(--ai-warn)" : tone(job) } }, label),
+      h8("div", { role: "status", style: { color: offline || label2.includes("\u6CA1\u6709\u65B0\u4E8B\u4EF6") ? "var(--ai-warn)" : tone(job) } }, label2),
       h8(
         "div",
         { className: "ai-metrics" },
@@ -10670,10 +10670,10 @@ function PhaseTimes({ job }) {
       fontVariantNumeric: "tabular-nums",
       lineHeight: "20px"
     } },
-    Object.entries(phases).filter(([key]) => job.durations[key] != null).map(([key, label]) => h9(
+    Object.entries(phases).filter(([key]) => job.durations[key] != null).map(([key, label2]) => h9(
       "div",
       { key, style: { display: "flex", justifyContent: "space-between", gap: 4 } },
-      h9("span", null, label),
+      h9("span", null, label2),
       h9("span", null, time3(job.durations[key]))
     ))
   );
@@ -10767,14 +10767,176 @@ function monitorCaptures(read2 = () => api("capture/status")) {
 }
 
 // client.modules/environment.js
-import { createElement as h11, useEffect as useEffect8, useRef as useRef6, useState as useState9 } from "react";
+import { createElement as h12, useEffect as useEffect9, useRef as useRef7, useState as useState10 } from "react";
+
+// client.modules/skills.js
+import { createElement as h10, useEffect as useEffect7, useState as useState8, useRef as useRef6 } from "react";
+var stages = { spec: "UI Spec \u8865\u5145", plan: "\u9700\u6C42\u89C4\u5212", work: "\u5F00\u53D1\u5B9E\u65BD", review: "\u4EE3\u7801\u9A8C\u6536" };
+var sources = { builtin: "\u5185\u7F6E", project: "\u5DE5\u7A0B", user: "\u7528\u6237", codex: "Codex", import: "\u672C\u5730\u5BFC\u5165" };
+var label = (o) => sources[o.source] + " \xB7 " + o.name + (o.version ? " v" + o.version : "") + (o.invalid ? "\uFF08\u4E0D\u53EF\u7528\uFF09" : "");
+var auto = { spec: "auto", plan: "auto", work: "auto", review: "auto" };
+function SkillPanel({ project, projectName, refresh }) {
+  const [info, show] = useState8(null), [mapping, select] = useState8(auto);
+  const [error, fail] = useState8(""), [notice, notify] = useState8(""), [busy, lock] = useState8(false);
+  const [file, choose] = useState8(null), [name, rename] = useState8(""), [removing, remove] = useState8("");
+  const upload = useRef6(null), seq = useRef6(0);
+  async function request2(action2, values = {}, message = "") {
+    const token = ++seq.current;
+    fail("");
+    lock(true);
+    notify("");
+    try {
+      const payload = action2 === "status" ? { project } : { project, revision: info.revision, ...values };
+      const next = await post("skills/" + action2, payload);
+      if (token !== seq.current) return;
+      show(next);
+      if (action2 !== "status" || !dirty) select(next.mapping);
+      notify(message);
+      remove("");
+      if (action2 === "import") {
+        choose(null);
+        rename("");
+      }
+    } catch (e) {
+      if (token === seq.current) fail(e.message);
+    } finally {
+      if (token === seq.current) lock(false);
+    }
+  }
+  useEffect7(() => {
+    if (project) void request2("status");
+    return () => {
+      seq.current++;
+    };
+  }, [project, refresh]);
+  async function pick(e) {
+    const item = e.target.files[0];
+    if (!item) return;
+    e.target.value = "";
+    choose(null);
+    notify("");
+    fail("");
+    try {
+      if (!/\.md$/i.test(item.name) || item.size > 36e4) throw Error("\u8BF7\u9009\u62E9\u4E0D\u8D85\u8FC7 360 KB \u7684 Markdown \u6587\u4EF6\u3002");
+      const content3 = await item.text();
+      const header = content3.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+      rename(header?.match(/^name:\s*["']?([a-zA-Z0-9_-]+)/m)?.[1] || (/^skill\.md$/i.test(item.name) ? "" : item.name.slice(0, -3)));
+      choose({ content: content3, title: item.name });
+    } catch (e2) {
+      fail(e2.message);
+    }
+  }
+  const dirty = !!info && Object.keys(stages).some((k) => mapping[k] !== info.mapping[k]);
+  if (!project) return h10("small", null, "\u5148\u5728 workshop \u9009\u62E9\u9879\u76EE\uFF0C\u518D\u7BA1\u7406\u6280\u80FD\u3002");
+  if (!info) return h10("small", { role: "status", className: error ? "lb-error" : "" }, error || "\u6B63\u5728\u68C0\u6D4B\u9879\u76EE\u6280\u80FD\u2026");
+  const options = info.options;
+  const imports = options.filter((o) => o.source === "import");
+  const exists = imports.some((o) => o.name === name.trim());
+  const status = error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : dirty ? "\u6620\u5C04\u672A\u4FDD\u5B58" : "");
+  function field2(stage) {
+    const value = mapping[stage], current = info.applied[stage];
+    const missing = !["auto", "off"].includes(value) && !options.some((o) => o.id === value);
+    const used = options.find((o) => o.id === current);
+    return h10(
+      "label",
+      { key: stage, className: "ws-skill-field" },
+      stages[stage],
+      h10(
+        "select",
+        { "aria-label": stages[stage], value, disabled: busy, onChange: (e) => {
+          select({ ...mapping, [stage]: e.target.value });
+          notify("");
+          fail("");
+        } },
+        h10("option", { value: "auto" }, stage === "spec" ? "\u5185\u7F6E figma-ui-pipeline" : info.mapping[stage] === "auto" && used ? "\u81EA\u52A8 \xB7 " + used.name : "\u81EA\u52A8\u5339\u914D"),
+        stage !== "spec" && h10("option", { value: "off" }, "\u505C\u7528\u672C\u9636\u6BB5\u6280\u80FD"),
+        missing && h10("option", { value, disabled: true }, "\u7F3A\u5931 \xB7 " + value),
+        options.map((o) => h10("option", { key: o.id, value: o.id, disabled: o.invalid }, label(o)))
+      ),
+      value === info.mapping[stage] && used && h10("small", null, "\u5F53\u524D\u4F7F\u7528 " + label(used))
+    );
+  }
+  return h10(
+    "div",
+    { className: "lb-stack ws-skills" },
+    h10(
+      "section",
+      { className: "ws-probe lb-stack" },
+      h10(
+        "div",
+        { className: "lb-row lb-wrap" },
+        h10("strong", { className: "lb-grow" }, projectName || "\u5F53\u524D\u9879\u76EE"),
+        h10("small", null, "\u5185\u7F6E " + options.filter((o) => o.source === "builtin" && !o.invalid).length + " \xB7 \u672C\u673A " + options.filter((o) => !["import", "builtin"].includes(o.source) && !o.invalid).length + " \xB7 \u5BFC\u5165 " + imports.length)
+      ),
+      !info.bound && h10("small", { className: "ws-warn" }, "\u5DE5\u7A0B\u672A\u7ED1\u5B9A\uFF0C\u6682\u65F6\u4EC5\u68C0\u6D4B\u7528\u6237\u76EE\u5F55\u4E0E\u5185\u7F6E\u6280\u80FD\u3002"),
+      h10("div", { className: "ws-skill-grid" }, Object.keys(stages).map(field2)),
+      h10("small", null, "UI Spec \u4FDD\u7559\u5185\u7F6E\u7BA1\u7EBF\u3002\u7814\u53D1\u8282\u70B9\u9009\u300C\u6839\u636E\u9879\u76EE\u81EA\u52A8\u5339\u914D\u300D\u65F6\u4F7F\u7528\u4EE5\u4E0A\u6620\u5C04\u3002\u6267\u884C\u65F6\u6309\u5B9E\u9645\u5DE5\u7A0B\u91CD\u65B0\u68C0\u6D4B\uFF0C\u6280\u80FD\u7F3A\u5931\u4EC5\u8B66\u544A\u3002"),
+      info.warnings.map((m) => h10("small", { className: "ws-warn", key: m }, m)),
+      h10(
+        "div",
+        { className: "lb-row lb-wrap" },
+        button("\u6062\u590D\u81EA\u52A8\u5339\u914D", () => {
+          select(auto);
+          notify("");
+          fail("");
+        }, "lb-quiet", { disabled: busy }),
+        h10("span", { className: "lb-grow" }),
+        button("\u4FDD\u5B58\u6620\u5C04", () => request2("save", { mapping }, "\u9879\u76EE\u6280\u80FD\u5DF2\u4FDD\u5B58"), "lb-primary", { disabled: busy || !dirty })
+      )
+    ),
+    h10("div", { className: error ? "lb-error" : "lb-accent", role: "status", style: { minHeight: 20 } }, status),
+    h10(
+      "section",
+      { className: "ws-probe lb-stack" },
+      h10(
+        "div",
+        { className: "lb-row" },
+        h10("strong", { className: "lb-grow" }, "\u672C\u5730\u6280\u80FD"),
+        h10("input", { hidden: true, ref: upload, type: "file", accept: ".md", onChange: pick }),
+        button("\u5BFC\u5165 SKILL.md", () => upload.current.click(), "", { disabled: busy || dirty })
+      ),
+      h10("small", null, "\u53EA\u5B89\u88C5\u6240\u9009 Markdown \u6B63\u6587\u5230\u672C\u9879\u76EE\uFF0C\u4E0D\u590D\u5236\u811A\u672C\u6216\u5F15\u7528\u6587\u4EF6\u3002\u6620\u5C04\u540E\u4F1A\u968F\u5BF9\u5E94\u9636\u6BB5\u53D1\u9001\u7ED9 AI\uFF0C\u8BF7\u4EC5\u5BFC\u5165\u53EF\u4FE1\u5185\u5BB9\u3002"),
+      file && h10(
+        "div",
+        { className: "ws-install" },
+        h10("label", null, "\u6280\u80FD\u540D", h10("input", { value: name, placeholder: "team-feature-tdd", onChange: (e) => rename(e.target.value) })),
+        h10("details", null, h10("summary", null, "\u9884\u89C8 \xB7 " + file.title), h10("pre", null, file.content)),
+        h10(
+          "div",
+          { className: "lb-row" },
+          button("\u53D6\u6D88", () => choose(null)),
+          button(
+            exists ? "\u786E\u8BA4\u66FF\u6362\u540C\u540D\u6280\u80FD" : "\u5B89\u88C5\u5230\u672C\u9879\u76EE",
+            () => request2("import", { name: name.trim(), content: file.content, replace: exists }, "\u5DF2\u5B89\u88C5\u5230\u9879\u76EE\uFF0C\u8BF7\u5728\u4E0A\u65B9\u9009\u62E9\u9636\u6BB5\u5E76\u4FDD\u5B58\u6620\u5C04\u3002"),
+            "lb-primary",
+            { disabled: busy || dirty || !name.trim() }
+          )
+        )
+      ),
+      imports.map((o) => h10(
+        "div",
+        { key: o.id, className: "lb-row lb-wrap" },
+        h10("span", { className: "lb-grow" }, o.name + (o.version ? " v" + o.version : "") + " \xB7 " + o.hash.slice(0, 8)),
+        removing === o.name ? button("\u786E\u8BA4\u79FB\u9664\u5E76\u6062\u590D\u5173\u8054\u9636\u6BB5\u4E3A\u81EA\u52A8", () => request2("remove", { name: o.name }, "\u5DF2\u79FB\u9664\u6280\u80FD\u5E76\u91CD\u7F6E\u5173\u8054\u9636\u6BB5\u3002"), "", { disabled: busy || dirty }) : button("\u79FB\u9664", () => remove(o.name), "", { disabled: busy || dirty }),
+        removing === o.name && button("\u53D6\u6D88", () => remove(""))
+      ))
+    ),
+    h10(
+      "details",
+      { className: "ws-probe" },
+      h10("summary", null, "\u67E5\u770B\u5185\u7F6E\u53CA\u672C\u673A\u68C0\u6D4B\u7ED3\u679C"),
+      h10("p", null, "\u5DE5\u7A0B .agents/skills\u3001\u7528\u6237 ~/.agents/skills \u548C Codex \u6280\u80FD\u76EE\u5F55\u3002\u81EA\u52A8\u5339\u914D\u4F18\u5148\u4F7F\u7528\u540C\u540D\u5DE5\u7A0B\u6216\u7528\u6237\u6280\u80FD\u3002"),
+      options.filter((o) => o.source !== "import").map((o) => h10("div", { key: o.id, className: o.invalid ? "ws-warn" : "" }, label(o)))
+    )
+  );
+}
 
 // client.modules/extension.js
-import { createElement as h10, useEffect as useEffect7, useState as useState8, useSyncExternalStore } from "react";
+import { createElement as h11, useEffect as useEffect8, useState as useState9, useSyncExternalStore } from "react";
 function Connector({ bridge }) {
   const status = useSyncExternalStore(bridge.subscribe, bridge.snapshot);
-  const [connection, show] = useState8(null);
-  useEffect7(() => {
+  const [connection, show] = useState9(null);
+  useEffect8(() => {
     let alive = true, timer;
     async function read2() {
       try {
@@ -10791,19 +10953,19 @@ function Connector({ bridge }) {
       clearTimeout(timer);
     };
   }, [status.connected]);
-  const health = connection && h10(
+  const health = connection && h11(
     "small",
     { className: connection.connected ? "lb-accent" : "", role: "status" },
     "\u4E3B\u673A\u68C0\u6D4B \xB7 " + connection.message + (connection.connected && !status.connected ? "\uFF08\u5176\u4ED6\u6807\u7B7E\u9875\uFF09" : "")
   );
-  const [info, loaded] = useState8(null);
-  const [retry, reload] = useState8(0);
-  const [loadError, failed] = useState8(false);
-  const [custom, setCustom] = useState8("");
-  const [notice, tell] = useState8("");
-  const [error, fail] = useState8("");
-  const [busy, setBusy] = useState8(false);
-  useEffect7(() => {
+  const [info, loaded] = useState9(null);
+  const [retry, reload] = useState9(0);
+  const [loadError, failed] = useState9(false);
+  const [custom, setCustom] = useState9("");
+  const [notice, tell] = useState9("");
+  const [error, fail] = useState9("");
+  const [busy, setBusy] = useState9(false);
+  useEffect8(() => {
     let live = true;
     failed(false);
     api("extension").then((data) => {
@@ -10840,40 +11002,40 @@ function Connector({ bridge }) {
   const flowx = globalThis.location?.origin + "/";
   const manage = "chrome://extensions/";
   const supported = typeof globalThis.chrome?.runtime?.sendMessage === "function";
-  const row5 = (...items) => h10("div", { className: "lb-row lb-wrap" }, ...items);
-  const secondary = (label, action2) => button(label, action2, "", { disabled: busy });
-  const message = h10("small", { className: error ? "lb-error" : "", role: "status" }, error || notice || status.message);
-  if (status.connected) return h10(
+  const row5 = (...items) => h11("div", { className: "lb-row lb-wrap" }, ...items);
+  const secondary = (label2, action2) => button(label2, action2, "", { disabled: busy });
+  const message = h11("small", { className: error ? "lb-error" : "", role: "status" }, error || notice || status.message);
+  if (status.connected) return h11(
     "div",
     { className: "ws-install" },
-    row5(h10("strong", { className: "lb-grow" }, "workshop \xB7 Figma \u91C7\u96C6"), secondary("\u65AD\u5F00\u8FDE\u63A5", () => {
+    row5(h11("strong", { className: "lb-grow" }, "workshop \xB7 Figma \u91C7\u96C6"), secondary("\u65AD\u5F00\u8FDE\u63A5", () => {
       tell("");
       fail("");
       bridge.stop();
     })),
     health,
-    h10("small", null, status.paired ? "\u5DF2\u914D\u5BF9\u672C\u673A\u3002\u4FDD\u6301\u672C\u6807\u7B7E\u9875\u5F00\u542F\uFF0C\u9884\u6388\u6743\u6D41\u7A0B\u5C06\u81EA\u52A8\u91C7\u96C6\u3002" : "\u666E\u901A\u6269\u5C55\u9700\u8981\u9010\u6279\u786E\u8BA4\u3002\u300C\u91C7\u96C6\u8BBE\u8BA1\u7A3F\u300D\u514D\u786E\u8BA4\u8BF7\u4F7F\u7528\u4E0A\u65B9\u7684\u4E13\u7528\u6D4F\u89C8\u5668\u3002"),
-    !status.paired && info?.paired && h10("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"),
+    h11("small", null, status.paired ? "\u5DF2\u914D\u5BF9\u672C\u673A\u3002\u4FDD\u6301\u672C\u6807\u7B7E\u9875\u5F00\u542F\uFF0C\u9884\u6388\u6743\u6D41\u7A0B\u5C06\u81EA\u52A8\u91C7\u96C6\u3002" : "\u666E\u901A\u6269\u5C55\u9700\u8981\u9010\u6279\u786E\u8BA4\u3002\u300C\u91C7\u96C6\u8BBE\u8BA1\u7A3F\u300D\u514D\u786E\u8BA4\u8BF7\u4F7F\u7528\u4E0A\u65B9\u7684\u4E13\u7528\u6D4F\u89C8\u5668\u3002"),
+    !status.paired && info?.paired && h11("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"),
     message
   );
-  return h10(
+  return h11(
     "section",
     { className: "ws-install", "aria-label": "\u5B89\u88C5 Chrome \u6269\u5C55" },
     row5(
-      h10("strong", { className: "lb-grow" }, "\u5B89\u88C5 Chrome \u6269\u5C55"),
-      info?.download && h10("a", { href: info.download, download: true }, "\u4E0B\u8F7D\u6269\u5C55 ZIP \xB7 " + info.version)
+      h11("strong", { className: "lb-grow" }, "\u5B89\u88C5 Chrome \u6269\u5C55"),
+      info?.download && h11("a", { href: info.download, download: true }, "\u4E0B\u8F7D\u6269\u5C55 ZIP \xB7 " + info.version)
     ),
-    info?.paired && row5(h10("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"), h10("small", null, "\u5DF2\u914D\u7F6E\u9884\u6388\u6743\u7684\u4E13\u5C5E\u6D41\u7A0B\u4F7F\u7528\u6B64\u7248\u672C\uFF0C\u4EC5\u9650\u672C\u673A\u3002")),
+    info?.paired && row5(h11("a", { href: info.paired, download: true }, "\u4E0B\u8F7D\u672C\u673A\u914D\u5BF9\u7248 ZIP"), h11("small", null, "\u5DF2\u914D\u7F6E\u9884\u6388\u6743\u7684\u4E13\u5C5E\u6D41\u7A0B\u4F7F\u7528\u6B64\u7248\u672C\uFF0C\u4EC5\u9650\u672C\u673A\u3002")),
     health,
-    loadError ? row5(h10("span", null, "\u65E0\u6CD5\u8BFB\u53D6\u5B89\u88C5\u4FE1\u606F"), secondary("\u91CD\u8BD5", () => reload(retry + 1))) : !info ? h10("small", null, "\u6B63\u5728\u8BFB\u53D6\u968F\u9644\u6269\u5C55\u2026") : h10(
+    loadError ? row5(h11("span", null, "\u65E0\u6CD5\u8BFB\u53D6\u5B89\u88C5\u4FE1\u606F"), secondary("\u91CD\u8BD5", () => reload(retry + 1))) : !info ? h11("small", null, "\u6B63\u5728\u8BFB\u53D6\u968F\u9644\u6269\u5C55\u2026") : h11(
       "ol",
       null,
-      h10("li", null, "\u5728 Chrome \u5730\u5740\u680F\u6253\u5F00 ", h10("code", null, manage), "\uFF0C\u5F00\u542F\u300C\u5F00\u53D1\u8005\u6A21\u5F0F\u300D\u3002"),
-      h10("li", null, "\u70B9\u51FB\u300C\u52A0\u8F7D\u5DF2\u89E3\u538B\u7684\u6269\u5C55\u7A0B\u5E8F\u300D\uFF0C", info.directory ? "\u9009\u62E9\u4E0B\u65B9\u76EE\u5F55\u3002Mac \u53EF\u6309 \u21E7\u2318G \u7C98\u8D34\u8DEF\u5F84\u3002" : "\u89E3\u538B\u4E0B\u8F7D\u7684 ZIP \u5E76\u9009\u62E9\u542B manifest.json \u7684\u76EE\u5F55\u3002"),
-      h10("li", null, "\u5728\u540C\u4E00 Chrome \u6253\u5F00\u672C\u673A Flowx\uFF0C\u5237\u65B0\u540E\u70B9\u300C\u68C0\u6D4B\u5E76\u8FDE\u63A5\u300D\u3002\u5DF2\u914D\u5BF9\u7684\u81EA\u52A8\u6D41\u7A0B\u53EF\u514D\u786E\u8BA4\u3002")
+      h11("li", null, "\u5728 Chrome \u5730\u5740\u680F\u6253\u5F00 ", h11("code", null, manage), "\uFF0C\u5F00\u542F\u300C\u5F00\u53D1\u8005\u6A21\u5F0F\u300D\u3002"),
+      h11("li", null, "\u70B9\u51FB\u300C\u52A0\u8F7D\u5DF2\u89E3\u538B\u7684\u6269\u5C55\u7A0B\u5E8F\u300D\uFF0C", info.directory ? "\u9009\u62E9\u4E0B\u65B9\u76EE\u5F55\u3002Mac \u53EF\u6309 \u21E7\u2318G \u7C98\u8D34\u8DEF\u5F84\u3002" : "\u89E3\u538B\u4E0B\u8F7D\u7684 ZIP \u5E76\u9009\u62E9\u542B manifest.json \u7684\u76EE\u5F55\u3002"),
+      h11("li", null, "\u5728\u540C\u4E00 Chrome \u6253\u5F00\u672C\u673A Flowx\uFF0C\u5237\u65B0\u540E\u70B9\u300C\u68C0\u6D4B\u5E76\u8FDE\u63A5\u300D\u3002\u5DF2\u914D\u5BF9\u7684\u81EA\u52A8\u6D41\u7A0B\u53EF\u514D\u786E\u8BA4\u3002")
     ),
     info?.directory && row5(
-      h10("input", {
+      h11("input", {
         className: "lb-grow",
         readOnly: true,
         value: info.directory,
@@ -10882,19 +11044,19 @@ function Connector({ bridge }) {
       }),
       secondary("\u590D\u5236\u6269\u5C55\u76EE\u5F55", () => copy(info.directory, "\u5DF2\u590D\u5236\u76EE\u5F55\uFF0C\u5728 Chrome \u9009\u62E9\u6587\u4EF6\u5939\u65F6\u7C98\u8D34\u5373\u53EF\u3002"))
     ),
-    !supported && h10("small", null, "\u5F53\u524D\u9875\u9762\u65E0\u6CD5\u8C03\u7528\u6269\u5C55\u3002\u8BF7\u5728\u5DF2\u5B89\u88C5\u6269\u5C55\u7684 Chrome \u4E2D\u91CD\u65B0\u6253\u5F00 Flowx\u3002"),
+    !supported && h11("small", null, "\u5F53\u524D\u9875\u9762\u65E0\u6CD5\u8C03\u7528\u6269\u5C55\u3002\u8BF7\u5728\u5DF2\u5B89\u88C5\u6269\u5C55\u7684 Chrome \u4E2D\u91CD\u65B0\u6253\u5F00 Flowx\u3002"),
     row5(
       button(busy ? "\u8FDE\u63A5\u4E2D\u2026" : "\u68C0\u6D4B\u5E76\u8FDE\u63A5", () => connect(info.id), "lb-primary", { disabled: busy || !info?.id }),
       secondary("\u590D\u5236\u7BA1\u7406\u9875\u5730\u5740", () => copy(manage, "\u5DF2\u590D\u5236\uFF0C\u8BF7\u7C98\u8D34\u5230 Chrome \u5730\u5740\u680F\u3002")),
       secondary("\u590D\u5236 Flowx \u5730\u5740", () => copy(flowx, "\u5DF2\u590D\u5236\uFF0C\u8BF7\u7528 Chrome \u6253\u5F00 Flowx\u3002"))
     ),
     message,
-    h10(
+    h11(
       "details",
       null,
-      h10("summary", null, "\u624B\u52A8\u6307\u5B9A\u5176\u4ED6\u6269\u5C55 ID"),
+      h11("summary", null, "\u624B\u52A8\u6307\u5B9A\u5176\u4ED6\u6269\u5C55 ID"),
       row5(
-        h10("input", {
+        h11("input", {
           "aria-label": "Chrome \u6269\u5C55 ID",
           placeholder: "32 \u4F4D\u6269\u5C55 ID",
           maxLength: 32,
@@ -10909,8 +11071,8 @@ function Connector({ bridge }) {
   );
 }
 function FigmaCapture({ bridge, project, projectName, refresh }) {
-  const [info, set] = useState8(null), [error, fail] = useState8(""), [busy, lock] = useState8(false);
-  useEffect7(() => {
+  const [info, set] = useState9(null), [error, fail] = useState9(""), [busy, lock] = useState9(false);
+  useEffect8(() => {
     if (!project) return;
     let live = true;
     api("capture/browser", { project }).then((data) => {
@@ -10939,52 +11101,52 @@ function FigmaCapture({ bridge, project, projectName, refresh }) {
   }
   const login = info?.state === "login", running = info?.state === "busy";
   const enabled = info?.state === "ready" || running;
-  const label = running ? "\u6B63\u5728\u540E\u53F0\u91C7\u96C6" : enabled ? "\u540E\u53F0\u91C7\u96C6\u5DF2\u542F\u7528" : login ? "\u7B49\u5F85\u767B\u5F55" : info?.enabled ? "\u672A\u627E\u5230\u4E13\u7528\u767B\u5F55\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : "\u4F7F\u7528\u4E13\u7528\u6D4F\u89C8\u5668";
-  return h10(
+  const label2 = running ? "\u6B63\u5728\u540E\u53F0\u91C7\u96C6" : enabled ? "\u540E\u53F0\u91C7\u96C6\u5DF2\u542F\u7528" : login ? "\u7B49\u5F85\u767B\u5F55" : info?.enabled ? "\u672A\u627E\u5230\u4E13\u7528\u767B\u5F55\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : "\u4F7F\u7528\u4E13\u7528\u6D4F\u89C8\u5668";
+  return h11(
     "div",
     { className: "lb-stack" },
-    h10(
+    h11(
       "section",
       { className: "ws-install", "aria-label": "Figma \u540E\u53F0\u91C7\u96C6" },
-      h10(
+      h11(
         "div",
         { className: "lb-row lb-wrap" },
-        h10("strong", { className: "lb-grow" }, "Figma \u540E\u53F0\u91C7\u96C6"),
-        h10("small", { className: enabled ? "lb-accent" : "", role: "status" }, label)
+        h11("strong", { className: "lb-grow" }, "Figma \u540E\u53F0\u91C7\u96C6"),
+        h11("small", { className: enabled ? "lb-accent" : "", role: "status" }, label2)
       ),
-      !project ? h10("p", null, "\u5148\u9009\u62E9\u9879\u76EE\uFF0C\u518D\u542F\u7528\u540E\u53F0\u91C7\u96C6\u3002") : info && !info.available ? h10("p", null, "\u672A\u627E\u5230\u672C\u673A Chrome \u6216 Chromium\uFF0C\u53EF\u5B89\u88C5\u6D4F\u89C8\u5668\u540E\u91CD\u65B0\u68C0\u6D4B\u3002") : info && h10(
+      !project ? h11("p", null, "\u5148\u9009\u62E9\u9879\u76EE\uFF0C\u518D\u542F\u7528\u540E\u53F0\u91C7\u96C6\u3002") : info && !info.available ? h11("p", null, "\u672A\u627E\u5230\u672C\u673A Chrome \u6216 Chromium\uFF0C\u53EF\u5B89\u88C5\u6D4F\u89C8\u5668\u540E\u91CD\u65B0\u68C0\u6D4B\u3002") : info && h11(
         "div",
         { className: "lb-stack" },
-        h10("p", null, login ? "\u5728\u4E13\u7528\u7A97\u53E3\u767B\u5F55 Figma\uFF0C\u5B8C\u6210\u540E\u56DE\u5230\u8FD9\u91CC\u542F\u7528\u3002\u4E13\u7528\u7A97\u53E3\u5C06\u5173\u95ED\u3002" : enabled ? info.windowed ? "\u9690\u85CF\u91C7\u96C6\u4F7F\u7528\u666E\u901A Chrome \u7684\u540E\u53F0\u9875\u9762\uFF0C\u65E0\u9700\u5207\u6362\u7A97\u53E3\u6216\u9010\u6279\u786E\u8BA4\u3002\u9700\u8981 Chrome 146 \u6216\u66F4\u9AD8\u7248\u672C\u3002" : "\u81EA\u52A8\u6A21\u5F0F\u4F18\u5148\u4F7F\u7528\u65E0\u754C\u9762 Chrome\u3002\u82E5 CloudFront \u8FD4\u56DE 403\uFF0C\u5C06\u81EA\u52A8\u6539\u7528 Chrome \u9690\u85CF\u9875\u9762\u4E00\u6B21\u3002\u91C7\u96C6\u6210\u529F\u540E\u672C\u9879\u76EE\u6CBF\u7528\u9690\u85CF\u91C7\u96C6\u3002" : "\u4F7F\u7528\u672C\u673A Chrome \u7684\u72EC\u7ACB\u767B\u5F55\u7A97\u53E3\u3002\u542F\u7528\u540E\u65E0\u9700\u5B89\u88C5\u6269\u5C55\uFF0C\u4E5F\u65E0\u9700\u9010\u6279\u786E\u8BA4\u3002"),
-        h10("small", null, "\u4EC5\u91C7\u96C6\u300C" + projectName + "\u300D\u4E2D\u521B\u5EFA\u9700\u6C42\u6216\u8FD0\u884C\u5DE5\u4F5C\u6D41\u65F6\u5F15\u7528\u7684\u8BBE\u8BA1\u3002\u91CD\u542F\u540E\u4FDD\u7559\u4E13\u7528\u767B\u5F55\uFF0C\u767B\u5F55\u8FC7\u671F\u9700\u91CD\u65B0\u8BA4\u8BC1\u3002\u5173\u95ED\u540E\u53F0\u91C7\u96C6\u4F1A\u6E05\u9664\u6B64\u9879\u76EE\u7684\u4E13\u7528\u767B\u5F55\u3002\u91C7\u96C6\u53EF\u80FD\u66F4\u65B0\u526A\u8D34\u677F\u3002"),
-        h10(
+        h11("p", null, login ? "\u5728\u4E13\u7528\u7A97\u53E3\u767B\u5F55 Figma\uFF0C\u5B8C\u6210\u540E\u56DE\u5230\u8FD9\u91CC\u542F\u7528\u3002\u4E13\u7528\u7A97\u53E3\u5C06\u5173\u95ED\u3002" : enabled ? info.windowed ? "\u9690\u85CF\u91C7\u96C6\u4F7F\u7528\u666E\u901A Chrome \u7684\u540E\u53F0\u9875\u9762\uFF0C\u65E0\u9700\u5207\u6362\u7A97\u53E3\u6216\u9010\u6279\u786E\u8BA4\u3002\u9700\u8981 Chrome 146 \u6216\u66F4\u9AD8\u7248\u672C\u3002" : "\u81EA\u52A8\u6A21\u5F0F\u4F18\u5148\u4F7F\u7528\u65E0\u754C\u9762 Chrome\u3002\u82E5 CloudFront \u8FD4\u56DE 403\uFF0C\u5C06\u81EA\u52A8\u6539\u7528 Chrome \u9690\u85CF\u9875\u9762\u4E00\u6B21\u3002\u91C7\u96C6\u6210\u529F\u540E\u672C\u9879\u76EE\u6CBF\u7528\u9690\u85CF\u91C7\u96C6\u3002" : "\u4F7F\u7528\u672C\u673A Chrome \u7684\u72EC\u7ACB\u767B\u5F55\u7A97\u53E3\u3002\u542F\u7528\u540E\u65E0\u9700\u5B89\u88C5\u6269\u5C55\uFF0C\u4E5F\u65E0\u9700\u9010\u6279\u786E\u8BA4\u3002"),
+        h11("small", null, "\u4EC5\u91C7\u96C6\u300C" + projectName + "\u300D\u4E2D\u521B\u5EFA\u9700\u6C42\u6216\u8FD0\u884C\u5DE5\u4F5C\u6D41\u65F6\u5F15\u7528\u7684\u8BBE\u8BA1\u3002\u91CD\u542F\u540E\u4FDD\u7559\u4E13\u7528\u767B\u5F55\uFF0C\u767B\u5F55\u8FC7\u671F\u9700\u91CD\u65B0\u8BA4\u8BC1\u3002\u5173\u95ED\u540E\u53F0\u91C7\u96C6\u4F1A\u6E05\u9664\u6B64\u9879\u76EE\u7684\u4E13\u7528\u767B\u5F55\u3002\u91C7\u96C6\u53EF\u80FD\u66F4\u65B0\u526A\u8D34\u677F\u3002"),
+        h11(
           "div",
           { className: "lb-row lb-wrap" },
           !enabled && button(login ? "\u5DF2\u767B\u5F55\uFF0C\u542F\u7528\u672C\u9879\u76EE" : "\u767B\u5F55 Figma", () => change(login ? "enable" : "login"), "lb-primary", { disabled: busy || info.state === "closing" }),
           enabled && button(info.windowed ? "\u5207\u6362\u5230\u81EA\u52A8\u6A21\u5F0F" : "\u4F7F\u7528\u9690\u85CF\u91C7\u96C6", () => change(info.windowed ? "headless" : "windowed"), "", { disabled: busy || running }),
           (login || info.enabled) && button(login ? "\u53D6\u6D88\u767B\u5F55" : "\u5173\u95ED\u5E76\u6E05\u9664\u767B\u5F55", () => change("disable"), "", { disabled: busy || running }),
-          busy && h10("small", null, "\u6B63\u5728\u5207\u6362\u4E13\u7528\u6D4F\u89C8\u5668\u2026")
+          busy && h11("small", null, "\u6B63\u5728\u5207\u6362\u4E13\u7528\u6D4F\u89C8\u5668\u2026")
         )
       ),
-      error && h10("small", { role: "alert", className: "lb-error" }, error)
+      error && h11("small", { role: "alert", className: "lb-error" }, error)
     ),
-    h10("details", null, h10("summary", null, "\u4F7F\u7528 Chrome \u6269\u5C55\u91C7\u96C6"), h10(Connector, { bridge }))
+    h11("details", null, h11("summary", null, "\u4F7F\u7528 Chrome \u6269\u5C55\u91C7\u96C6"), h11(Connector, { bridge }))
   );
 }
 
 // client.modules/environment.js
 var statuses = { connected: "\u5DF2\u8FDE\u63A5", disconnected: "\u5DF2\u65AD\u5F00", unverified: "\u5F85\u91CD\u65B0\u9A8C\u8BC1", expired: "\u6388\u6743\u8FC7\u671F", unavailable: "\u4E0D\u53EF\u7528", error: "\u68C0\u67E5\u5931\u8D25" };
 var time4 = (ms) => new Date(ms).toLocaleString("zh-CN", { hour12: false });
-var small = (text4, cls = "") => h11("small", { className: cls }, text4);
-var row2 = (label, value, tone2 = "") => h11(
+var small = (text4, cls = "") => h12("small", { className: cls }, text4);
+var row2 = (label2, value, tone2 = "") => h12(
   "div",
-  { className: "ws-fact", key: label },
-  h11("span", null, label),
-  h11("span", { className: tone2 }, value)
+  { className: "ws-fact", key: label2 },
+  h12("span", null, label2),
+  h12("span", { className: tone2 }, value)
 );
 var tag = (ok3) => ok3 ? "lb-accent" : "ws-warn";
-var card = (...content3) => h11("section", { className: "ws-probe" }, ...content3);
-var head = (name, action2) => h11("div", { className: "lb-row lb-wrap" }, h11("strong", { className: "lb-grow" }, name), action2);
+var card = (...content3) => h12("section", { className: "ws-probe" }, ...content3);
+var head = (name, action2) => h12("div", { className: "lb-row lb-wrap" }, h12("strong", { className: "lb-grow" }, name), action2);
 async function read(path2, signal) {
   const response = await fetch("/api/" + path2, { signal: AbortSignal.any([signal, AbortSignal.timeout(15e3)]), cache: "no-store" });
   if (!response.ok) throw Error();
@@ -11017,7 +11179,7 @@ function AgentPanel({ data, models, busy, onTest, error, checking }) {
   const pending = !models;
   const issue = models?.issue;
   const ok3 = !!models?.count && !issue && agent.ready;
-  return h11(
+  return h12(
     "div",
     { className: "lb-stack" },
     card(
@@ -11029,14 +11191,14 @@ function AgentPanel({ data, models, busy, onTest, error, checking }) {
       models?.count > 0 && row2("\u76EE\u5F55\u9ED8\u8BA4\u6A21\u578B", models.label || "\u672A\u6307\u5B9A\uFF0C\u968F Codex \u914D\u7F6E"),
       typeof models?.images === "boolean" && row2("\u56FE\u7247\u8F93\u5165", models.images ? "\u652F\u6301" : "\u4E0D\u652F\u6301", tag(models.images)),
       (issue || agent.issue) && small(issue || agent.issue, "ws-warn"),
-      h11(
+      h12(
         "div",
         { role: "status", className: "ws-result" },
-        busy || data.testing ? "\u7B49\u5F85\u6A21\u578B\u56DE\u590D\uFF0C\u6700\u957F 45 \u79D2\u2026" : error ? small(error, "lb-error") : last ? h11(
+        busy || data.testing ? "\u7B49\u5F85\u6A21\u578B\u56DE\u590D\uFF0C\u6700\u957F 45 \u79D2\u2026" : error ? small(error, "lb-error") : last ? h12(
           "div",
           null,
-          h11("strong", { className: tag(last.ok) }, "\u4E0A\u6B21\u6D4B\u8BD5 \xB7 " + last.message),
-          h11("div", null, small([last.model || "Codex \u81EA\u52A8\u9009\u62E9", last.ms + " ms", time4(last.at)].join(" \xB7 ")))
+          h12("strong", { className: tag(last.ok) }, "\u4E0A\u6B21\u6D4B\u8BD5 \xB7 " + last.message),
+          h12("div", null, small([last.model || "Codex \u81EA\u52A8\u9009\u62E9", last.ms + " ms", time4(last.at)].join(" \xB7 ")))
         ) : "\u5C1A\u672A\u6D4B\u8BD5\u6A21\u578B\u56DE\u590D"
       ),
       small("\u6D4B\u8BD5\u4F1A\u5728 Flowx \u65B0\u5EFA\u4E00\u6B21\u53EA\u8BFB\u4F1A\u8BDD\uFF0C\u53D1\u9001\u56FA\u5B9A\u77ED\u53E5\uFF0C\u4E0D\u9644\u5E26\u9879\u76EE\u8D44\u6599\u3002\u53EF\u80FD\u6D88\u8017\u6A21\u578B\u989D\u5EA6\u3002")
@@ -11052,7 +11214,7 @@ function AgentPanel({ data, models, busy, onTest, error, checking }) {
   );
 }
 function Tools({ tools, settings }) {
-  const [msg, setMsg] = useState9("");
+  const [msg, setMsg] = useState10("");
   if (!tools) return small("\u6B63\u5728\u68C0\u67E5\u4E3B\u673A\u5DE5\u5177\u548C\u5DE5\u7A0B\u6587\u4EF6\u2026");
   if (tools.error) return small("\u5DE5\u5177\u68C0\u6D4B\u5931\u8D25\uFF0C\u8BF7\u91CD\u65B0\u68C0\u6D4B\u3002", "lb-error");
   const { binding: b, files, rows, devices, command } = tools;
@@ -11064,7 +11226,7 @@ function Tools({ tools, settings }) {
       setMsg("\u8BF7\u624B\u52A8\u590D\u5236\u4E0A\u65B9\u547D\u4EE4\u3002");
     }
   }
-  return h11(
+  return h12(
     "div",
     { className: "lb-stack" },
     card(
@@ -11075,11 +11237,11 @@ function Tools({ tools, settings }) {
       files.schemes.length > 0 && row2("\u5171\u4EAB Scheme", files.schemes.join("\u3001")),
       b?.bound && /iOS|macOS/.test(b.platform) && !files.projects.length && !files.workspaces.length && small("\u5728\u5DE5\u7A0B\u6839\u76EE\u5F55\u3001ios \u548C macos \u4E2D\u5747\u672A\u53D1\u73B0 Xcode \u5DE5\u7A0B\u3002", "ws-warn"),
       b?.bound && row2("\u6784\u5EFA\u6B65\u9AA4", b.build ? "\u5DF2\u586B\u5199\uFF0C\u5C1A\u672A\u6267\u884C" : "\u672A\u914D\u7F6E\uFF0C\u8BF7\u5728\u9879\u76EE\u8BBE\u7F6E\u4E2D\u586B\u5199", tag(b.build)),
-      command && h11(
+      command && h12(
         "details",
         null,
-        h11("summary", null, "\u6784\u5EFA\u547D\u4EE4\u5EFA\u8BAE \xB7 " + devices[0].name + " \xB7 iOS " + devices[0].os),
-        h11("pre", null, command),
+        h12("summary", null, "\u6784\u5EFA\u547D\u4EE4\u5EFA\u8BAE \xB7 " + devices[0].name + " \xB7 iOS " + devices[0].os),
+        h12("pre", null, command),
         button("\u590D\u5236\u547D\u4EE4", copy),
         small(msg || "\u8BF7\u5148\u786E\u8BA4 Scheme \u548C\u8BBE\u5907\uFF0C\u68C0\u6D4B\u4E0D\u4F1A\u4FEE\u6539\u8BBE\u7F6E\u6216\u6267\u884C\u6784\u5EFA\u3002")
       )
@@ -11087,22 +11249,48 @@ function Tools({ tools, settings }) {
     card(
       head("\u672C\u673A\u5DE5\u5177", small(time4(tools.at))),
       rows.map((r) => row2(r.label, r.value, tag(r.ok))),
-      devices?.length > 0 && h11(
+      devices?.length > 0 && h12(
         "details",
         null,
-        h11("summary", null, "\u67E5\u770B\u53EF\u7528\u6A21\u62DF\u5668"),
-        devices.map((d) => h11("div", { key: d.id }, d.name + " \xB7 iOS " + d.os + (d.booted ? " \xB7 \u5DF2\u542F\u52A8" : "")))
+        h12("summary", null, "\u67E5\u770B\u53EF\u7528\u6A21\u62DF\u5668"),
+        devices.map((d) => h12("div", { key: d.id }, d.name + " \xB7 iOS " + d.os + (d.booted ? " \xB7 \u5DF2\u542F\u52A8" : "")))
       ),
       small("\u5DE5\u5177\u8DEF\u5F84\u8868\u793A\u627E\u5230\u4E86\u53EF\u6267\u884C\u6587\u4EF6\uFF0C\u672A\u9A8C\u8BC1\u4F9D\u8D56\u548C\u7F16\u8BD1\u7ED3\u679C\u3002")
     )
   );
 }
 function DocmostPanel({ refresh }) {
-  const [status, setStatus] = useState9(null);
-  const [busy, setBusy] = useState9(false);
-  const [error, fail] = useState9("");
-  const form = useRef6(null), lock = useRef6(false);
-  useEffect8(() => {
+  const [status, setStatus] = useState10(null);
+  const [busy, setBusy] = useState10(false);
+  const [error, fail] = useState10("");
+  const form = useRef7(null), lock = useRef7(false);
+  const [site, setSite] = useState10(null);
+  const [message, notify] = useState10("");
+  const installing = status?.installation?.phase === "running";
+  useEffect9(() => {
+    if (!installing) return;
+    let live = true, timer;
+    async function poll() {
+      try {
+        const next = await api("docmost");
+        if (!live) return;
+        if (lock.current) {
+          timer = setTimeout(poll, 1200);
+          return;
+        }
+        setStatus(next);
+        if (next.installation?.phase === "running") timer = setTimeout(poll, 1200);
+      } catch {
+        if (live) fail("\u5B89\u88C5\u8FDB\u5EA6\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u91CD\u65B0\u68C0\u6D4B\u3002");
+      }
+    }
+    timer = setTimeout(poll, 1e3);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [installing, refresh]);
+  useEffect9(() => {
     let live = true;
     async function read2() {
       try {
@@ -11121,6 +11309,7 @@ function DocmostPanel({ refresh }) {
       }
     }
     fail("");
+    notify("");
     void read2();
     return () => {
       live = false;
@@ -11130,6 +11319,8 @@ function DocmostPanel({ refresh }) {
   async function change(action2) {
     if (!status || busy || lock.current) return;
     const input = {};
+    if (action2 === "site") Object.assign(input, { origin: site, previous: status.origin });
+    if (action2 === "install") input.confirm = true;
     if (action2 === "connect") {
       const fields2 = form.current.elements;
       Object.assign(input, {
@@ -11143,9 +11334,16 @@ function DocmostPanel({ refresh }) {
     lock.current = true;
     setBusy(true);
     fail("");
+    notify("");
     try {
       const result = await post("docmost/" + action2, input);
       setStatus(result);
+      if (action2 === "site") {
+        setSite(null);
+        notify("\u7AD9\u70B9\u5DF2\u4FDD\u5B58");
+      }
+      if (action2 === "connect") notify("\u8FDE\u63A5\u6D4B\u8BD5\u901A\u8FC7");
+      if (action2 === "disconnect") setSite(null);
     } catch (err) {
       fail(err.message);
       try {
@@ -11157,19 +11355,60 @@ function DocmostPanel({ refresh }) {
       setBusy(false);
     }
   }
-  if (status && !status.origin) return card(
-    head("Docmost MCP"),
-    h11("p", null, "\u8BF7\u5728\u542F\u52A8 Flowx \u524D\u8BBE\u7F6E WORKSHOP_DOCMOST_URL\uFF0C\u586B\u5199 Docmost \u7684 HTTPS \u7AD9\u70B9\u6839\u5730\u5740\uFF0C\u672B\u5C3E\u4E0D\u542B\u659C\u6760\u3002\u91CD\u542F\u540E\u518D\u767B\u5F55\u3002")
-  );
   const state = !status ? "\u68C0\u67E5\u4E2D\u2026" : status.connected ? "\u5DF2\u8FDE\u63A5" : !status.installed ? "\u672A\u5B89\u88C5" : status.needsLogin ? "\u9700\u91CD\u65B0\u767B\u5F55" : status.remembered ? busy ? "\u6B63\u5728\u6062\u590D\u767B\u5F55\u2026" : "\u767B\u5F55\u5DF2\u4FDD\u5B58 \xB7 \u672A\u8FDE\u63A5" : "\u672A\u8FDE\u63A5";
+  const edited = site !== null && site !== status?.origin;
   return card(
     head("Docmost MCP"),
-    row2("\u7AD9\u70B9", status?.origin ?? "\u68C0\u67E5\u4E2D\u2026"),
-    row2("\u8FDE\u63A5\u72B6\u6001", state, tag(status?.connected)),
-    status && !status.installed && h11("p", null, "\u5728\u672C\u673A\u5B89\u88C5\u540E\u91CD\u65B0\u68C0\u6D4B\u3002", h11("pre", null, "uv tool install docmost-mcp-oss==0.6.0")),
-    (status?.installed || signed) && h11(
+    row2("\u8FDE\u63A5\u72B6\u6001", installing ? "\u6B63\u5728\u5B89\u88C5\u2026" : state, tag(status?.connected)),
+    status && h12(
+      "div",
+      { className: "lb-stack ws-docmost" },
+      status.installed ? small("\u5DF2\u68C0\u6D4B\u5230\u672C\u673A docmost-mcp-oss " + (status.version || " \xB7 \u7248\u672C\u672A\u77E5")) : h12(
+        "div",
+        { className: "ws-install" },
+        head("Docmost MCP 0.6.0", button(installing ? "\u6B63\u5728\u5B89\u88C5\u2026" : "\u4E00\u952E\u5B89\u88C5", () => change("install"), "lb-primary", { disabled: busy || installing })),
+        small("\u5B89\u88C5\u81F3\u5F53\u524D\u7528\u6237\u76EE\u5F55\u3002\u4F18\u5148\u4F7F\u7528\u672C\u673A uv\u3002\u7F3A\u5C11\u65F6\uFF0CMac \u81EA\u52A8\u4E0B\u8F7D\u5E76\u6821\u9A8C\u4E34\u65F6\u5DE5\u5177\uFF0C\u5176\u4ED6\u7CFB\u7EDF\u9700\u8981 Python 3 \u548C pip\u3002\u9700\u8981\u8054\u7F51\u3002"),
+        h12(
+          "details",
+          null,
+          h12("summary", null, "\u624B\u52A8\u5B89\u88C5\u6307\u5F15"),
+          h12("pre", null, "uv tool install docmost-mcp-oss==0.6.0"),
+          small("\u5982\u672C\u673A\u6CA1\u6709 uv\uFF0C\u8BF7\u5148\u6309 "),
+          h12("a", { href: "https://docs.astral.sh/uv/getting-started/installation/", target: "_blank", rel: "noopener noreferrer" }, "uv \u5B89\u88C5\u6307\u5357"),
+          small(" \u5B8C\u6210\u51C6\u5907\u3002\u5728\u7EC8\u7AEF\u6267\u884C\u4E0A\u9762\u7684\u547D\u4EE4\u540E\u70B9\u51FB\u300C\u91CD\u65B0\u68C0\u6D4B\u300D\u3002")
+        )
+      ),
+      !signed && status.installation?.message && h12("div", { role: "status", className: status.installation.phase === "failed" ? "lb-error" : "lb-accent" }, status.installation.message),
+      h12(
+        "label",
+        null,
+        "\u7AD9\u70B9\u6839\u5730\u5740",
+        h12(
+          "div",
+          { className: "lb-row" },
+          h12("input", {
+            type: "url",
+            "aria-label": "Docmost \u7AD9\u70B9",
+            autoComplete: "off",
+            className: "lb-grow",
+            value: site ?? status.origin,
+            placeholder: "https://docs.example.com",
+            disabled: busy || signed,
+            onChange: (e) => {
+              setSite(e.target.value);
+              notify("");
+            }
+          }),
+          !signed && button("\u4FDD\u5B58\u7AD9\u70B9", () => change("site"), "", { disabled: busy || !edited || !site?.trim() })
+        )
+      ),
+      small(signed ? "\u5982\u9700\u5207\u6362\u7AD9\u70B9\uFF0C\u8BF7\u5148\u65AD\u5F00\u5F53\u524D\u767B\u5F55\u3002" : "\u4EC5\u586B\u5199 HTTPS \u6839\u5730\u5740\uFF0C\u4E0D\u542B\u6587\u6863\u8DEF\u5F84\u3002\u767B\u5F55\u524D\u8BF7\u6838\u5BF9\u7AD9\u70B9\u3002"),
+      message && h12("small", { role: "status", className: "lb-accent" }, message)
+    ),
+    status?.origin && !edited && (status.installed || signed) && h12(
       "form",
       {
+        key: status.origin,
         className: "lb-stack",
         ref: form,
         onSubmit: (e) => {
@@ -11178,46 +11417,46 @@ function DocmostPanel({ refresh }) {
         },
         autoComplete: "off"
       },
-      !signed && h11("input", { type: "email", name: "email", placeholder: "Docmost \u767B\u5F55\u90AE\u7BB1", "aria-label": "Docmost \u767B\u5F55\u90AE\u7BB1", required: true, disabled: busy }),
-      !signed && h11("input", { type: "password", name: "password", placeholder: "Docmost \u5BC6\u7801", "aria-label": "Docmost \u5BC6\u7801", autoComplete: "off", required: true, disabled: busy }),
-      !signed && status.canRemember && h11(
+      !signed && h12("input", { type: "email", name: "email", placeholder: "Docmost \u767B\u5F55\u90AE\u7BB1", "aria-label": "Docmost \u767B\u5F55\u90AE\u7BB1", required: true, disabled: busy }),
+      !signed && h12("input", { type: "password", name: "password", placeholder: "Docmost \u5BC6\u7801", "aria-label": "Docmost \u5BC6\u7801", autoComplete: "off", required: true, disabled: busy }),
+      !signed && status.canRemember && h12(
         "label",
         { className: "lb-row", style: { flexDirection: "row", cursor: "pointer" } },
-        h11("input", { type: "checkbox", name: "remember", disabled: busy, style: { width: 16, height: 16, padding: 0 } }),
+        h12("input", { type: "checkbox", name: "remember", disabled: busy, style: { width: 16, height: 16, padding: 0 } }),
         "\u5728\u8FD9\u53F0 Mac \u4E0A\u8BB0\u4F4F\u767B\u5F55"
       ),
       status.needsLogin ? small("\u8BF7\u5148\u5FD8\u8BB0\u5DF2\u5931\u6548\u7684\u767B\u5F55\uFF0C\u518D\u4F7F\u7528\u65B0\u5BC6\u7801\u8FDE\u63A5\u3002") : status.remembered ? small("\u5DF2\u4FDD\u5B58\u5230 macOS \u94A5\u5319\u4E32\u3002\u4E3B\u673A\u91CD\u542F\u540E\uFF0C\u6253\u5F00\u6B64\u9762\u677F\u6216\u6267\u884C\u300C\u521B\u5EFA\u9700\u6C42\u300D\u4F1A\u81EA\u52A8\u8FDE\u63A5\u3002") : !signed && status.canRemember ? small("\u52FE\u9009\u540E\u5C06\u90AE\u7BB1\u548C\u5BC6\u7801\u4FDD\u5B58\u5230 macOS \u94A5\u5319\u4E32\uFF0C\u91CD\u542F\u540E\u53EF\u81EA\u52A8\u8FDE\u63A5\u3002\u672A\u52FE\u9009\u65F6\u53EA\u5728\u672C\u6B21\u4E3B\u673A\u8FD0\u884C\u671F\u95F4\u6709\u6548\u3002") : small("\u672C\u6B21\u8FDE\u63A5\u53EF\u8DE8\u9875\u9762\u5237\u65B0\u4F7F\u7528\uFF0C\u4E3B\u673A\u91CD\u542F\u540E\u9700\u91CD\u65B0\u767B\u5F55\u3002"),
       small("\u672C\u673A Flowx \u5171\u7528\u6B64\u53EA\u8BFB\u8FDE\u63A5\u3002\u8BF7\u4EC5\u8FD0\u884C\u53EF\u4FE1\u5DE5\u4F5C\u6D41\uFF0C\u6B63\u6587\u4F1A\u4FDD\u5B58\u5728\u9700\u6C42\u5E93\u548C\u8FD0\u884C\u8BB0\u5F55\u4E2D\u3002"),
-      status.remembered && !status.connected && !status.needsLogin && status.installed && h11("button", {
+      status.remembered && !status.connected && !status.needsLogin && status.installed && h12("button", {
         type: "button",
         disabled: busy,
         className: "lb-primary",
         onClick: () => change("restore")
       }, busy ? "\u6B63\u5728\u6062\u590D\u767B\u5F55\u2026" : "\u91CD\u65B0\u8FDE\u63A5"),
-      h11(
+      h12(
         "button",
         { type: "submit", disabled: busy, className: signed ? "" : "lb-primary" },
         status.remembered ? "\u65AD\u5F00\u5E76\u5FD8\u8BB0\u767B\u5F55" : busy ? "\u5904\u7406\u4E2D\u2026" : status.connected ? "\u65AD\u5F00 Docmost" : "\u8FDE\u63A5 Docmost"
       )
     ),
-    h11("div", { role: "status", className: "lb-error" }, error),
+    h12("div", { role: "status", className: "lb-error" }, error),
     small("\u5728 Flowx \u753B\u5E03\u6DFB\u52A0\u300C\u521B\u5EFA\u9700\u6C42\u300D\uFF0C\u7C98\u8D34 Docmost \u9875\u9762\u94FE\u63A5\u5E76\u9009\u62E9\u9879\u76EE\u3002")
   );
 }
 function Check({ bridge, project, projectName, close, settings }) {
-  const dialog = useRef6(null), lock = useRef6(false);
-  const [tab, choose] = useState9(0);
-  const [refresh, bump] = useState9(0);
-  const [checking, pending] = useState9(true);
-  const [data, setData] = useState9(null);
-  const [models, setModels] = useState9(null);
-  const [tools, setTools] = useState9(null);
-  const [busy, setBusy] = useState9(false);
-  const [error, fail] = useState9("");
-  useEffect8(() => {
+  const dialog = useRef7(null), lock = useRef7(false);
+  const [tab, choose] = useState10(0);
+  const [refresh, bump] = useState10(0);
+  const [checking, pending] = useState10(true);
+  const [data, setData] = useState10(null);
+  const [models, setModels] = useState10(null);
+  const [tools, setTools] = useState10(null);
+  const [busy, setBusy] = useState10(false);
+  const [error, fail] = useState10("");
+  useEffect9(() => {
     dialog.current.showModal();
   }, []);
-  useEffect8(() => {
+  useEffect9(() => {
     const ctrl = new AbortController();
     const { signal } = ctrl;
     const query = project ? { project } : {};
@@ -11244,7 +11483,7 @@ function Check({ bridge, project, projectName, close, settings }) {
     });
     return () => ctrl.abort();
   }, [project, refresh]);
-  useEffect8(() => {
+  useEffect9(() => {
     if (!data?.testing) return;
     let live = true, timer;
     async function sync() {
@@ -11281,30 +11520,30 @@ function Check({ bridge, project, projectName, close, settings }) {
       setBusy(false);
     }
   }
-  return h11(
+  return h12(
     "dialog",
     { ref: dialog, className: "ws-check", onCancel: close, "aria-label": "\u73AF\u5883\u68C0\u67E5" },
-    h11(
+    h12(
       "div",
       { className: "lb-row" },
-      h11("h2", { className: "lb-grow" }, "\u73AF\u5883\u68C0\u67E5"),
+      h12("h2", { className: "lb-grow" }, "\u73AF\u5883\u68C0\u67E5"),
       button(checking ? "\u68C0\u6D4B\u4E2D\u2026" : "\u91CD\u65B0\u68C0\u6D4B", () => bump((v) => v + 1), "", { disabled: busy || checking }),
       button("\u5173\u95ED", close, "lb-quiet")
     ),
-    h11("div", { className: "ws-check-tabs" }, ["Agent \u4E0E\u6A21\u578B", "\u5DE5\u7A0B\u5DE5\u5177\u94FE", "Figma \u91C7\u96C6", "Docmost"].map((name, i) => button(name, () => choose(i), "", { key: name, "aria-pressed": tab === i }))),
-    h11(
+    h12("div", { className: "ws-check-tabs" }, ["Agent \u4E0E\u6A21\u578B", "\u5DE5\u7A0B\u5DE5\u5177\u94FE", "Figma \u91C7\u96C6", "Docmost", "\u9879\u76EE\u6280\u80FD"].map((name, i) => button(name, () => choose(i), "", { key: name, "aria-pressed": tab === i }))),
+    h12(
       "div",
       { className: "ws-check-body lb-stack", key: tab },
-      tab === 3 ? h11(DocmostPanel, { refresh }) : tab === 2 ? h11(FigmaCapture, { bridge, project, projectName, refresh }) : tab === 1 ? h11(Tools, { tools, settings }) : data ? h11(AgentPanel, { data, models, busy, onTest: test, error, checking }) : small(error || "\u6B63\u5728\u68C0\u6D4B Flowx \u670D\u52A1\u2026")
+      tab === 4 ? h12(SkillPanel, { refresh, project, projectName }) : tab === 3 ? h12(DocmostPanel, { refresh }) : tab === 2 ? h12(FigmaCapture, { bridge, project, projectName, refresh }) : tab === 1 ? h12(Tools, { tools, settings }) : data ? h12(AgentPanel, { data, models, busy, onTest: test, error, checking }) : small(error || "\u6B63\u5728\u68C0\u6D4B Flowx \u670D\u52A1\u2026")
     )
   );
 }
 
 // client.modules/import-project.js
-import { createElement as h13, useEffect as useEffect10, useRef as useRef8, useState as useState11 } from "react";
+import { createElement as h14, useEffect as useEffect11, useRef as useRef9, useState as useState12 } from "react";
 
 // client.modules/projects.js
-import { createElement as h12, useEffect as useEffect9, useState as useState10, useRef as useRef7 } from "react";
+import { createElement as h13, useEffect as useEffect10, useState as useState11, useRef as useRef8 } from "react";
 var fields = [
   ["platform", "\u9879\u76EE\u7C7B\u578B", "\u4F8B\u5982 iOS\u3001Android\u3001Web", 80],
   ["stack", "\u8BED\u8A00\u4E0E\u6846\u67B6", "Swift \xB7 UIKit", 160],
@@ -11315,7 +11554,7 @@ var fields = [
   ["build", "\u6784\u5EFA\u548C\u6D4B\u8BD5\u6B65\u9AA4", "\u4F9B\u6784\u5EFA Agent \u6267\u884C\uFF0C\u4EC5\u586B\u5199\u5141\u8BB8\u5728\u672C\u673A\u5DE5\u7A0B\u4E2D\u8FD0\u884C\u7684\u547D\u4EE4\u548C\u76EE\u6807", 1500]
 ];
 function ProfileFields({ profile, change, disabled = false }) {
-  return h12("div", { className: "ws-fields" }, fields.map(([key, title, placeholder, maxLength]) => h12("label", { key, className: maxLength > 500 ? "ws-wide" : "" }, title, h12(maxLength > 1e3 ? "textarea" : "input", {
+  return h13("div", { className: "ws-fields" }, fields.map(([key, title, placeholder, maxLength]) => h13("label", { key, className: maxLength > 500 ? "ws-wide" : "" }, title, h13(maxLength > 1e3 ? "textarea" : "input", {
     placeholder,
     maxLength,
     disabled,
@@ -11323,16 +11562,16 @@ function ProfileFields({ profile, change, disabled = false }) {
     onChange: (e) => change({ ...profile, [key]: e.target.value })
   }))));
 }
-var option2 = (v, label) => h12("option", { key: v, value: v }, label);
+var option2 = (v, label2) => h13("option", { key: v, value: v }, label2);
 function ProjectSettings({ project, api: api2, post: post2, close, saved, jump }) {
-  const dialog = useRef7();
-  const [data, setData] = useState10(null);
-  const [form, setForm] = useState10(null);
-  const [tab, change] = useState10("\u57FA\u672C\u4FE1\u606F");
-  const [error, setError] = useState10("");
-  const [busy, setBusy] = useState10(false);
-  const [dirty, setDirty] = useState10(false);
-  useEffect9(() => {
+  const dialog = useRef8();
+  const [data, setData] = useState11(null);
+  const [form, setForm] = useState11(null);
+  const [tab, change] = useState11("\u57FA\u672C\u4FE1\u606F");
+  const [error, setError] = useState11("");
+  const [busy, setBusy] = useState11(false);
+  const [dirty, setDirty] = useState11(false);
+  useEffect10(() => {
     dialog.current.showModal();
     let live = true;
     api2("project/settings", { project }).then((result) => {
@@ -11368,40 +11607,40 @@ function ProjectSettings({ project, api: api2, post: post2, close, saved, jump }
   }
   function panel() {
     const agent = data.agents.find((a) => a.id === form.agentProject);
-    if (tab === "\u6700\u8FD1\u6267\u884C") return h12(
+    if (tab === "\u6700\u8FD1\u6267\u884C") return h13(
       "div",
       { className: "lb-stack" },
-      data.recent.length === 0 && h12("small", null, "\u9879\u76EE\u8FD8\u6CA1\u6709\u5DE5\u4F5C\u6D41\u6267\u884C\u8BB0\u5F55\u3002"),
-      data.recent.map((r) => h12(
+      data.recent.length === 0 && h13("small", null, "\u9879\u76EE\u8FD8\u6CA1\u6709\u5DE5\u4F5C\u6D41\u6267\u884C\u8BB0\u5F55\u3002"),
+      data.recent.map((r) => h13(
         "div",
         { key: r.runId, className: "lb-row lb-wrap lb-rule" },
-        h12("div", { className: "lb-grow" }, h12("strong", null, r.title + " \xB7 r" + r.revision), h12(
+        h13("div", { className: "lb-grow" }, h13("strong", null, r.title + " \xB7 r" + r.revision), h13(
           "p",
           null,
-          h12("small", null, (r.kind === "chain" ? "\u9700\u6C42\u5230 UI \u5B9E\u65BD" : data.actions[r.kind]) + " \xB7 " + new Date(r.created).toLocaleString())
+          h13("small", null, (r.kind === "chain" ? "\u9700\u6C42\u5230 UI \u5B9E\u65BD" : data.actions[r.kind]) + " \xB7 " + new Date(r.created).toLocaleString())
         )),
         button("\u67E5\u770B\u8BB0\u5F55", () => {
           if (canLeave()) jump(r);
         })
       ))
     );
-    return h12(
+    return h13(
       "div",
       { className: "lb-stack" },
-      h12("label", null, "\u9879\u76EE\u540D\u79F0", h12("input", { value: form.name, maxLength: 64, onChange: (e) => update({ name: e.target.value }) })),
-      h12("label", null, "\u9ED8\u8BA4 Agent \u5DE5\u7A0B", h12(
+      h13("label", null, "\u9879\u76EE\u540D\u79F0", h13("input", { value: form.name, maxLength: 64, onChange: (e) => update({ name: e.target.value }) })),
+      h13("label", null, "\u9ED8\u8BA4 Agent \u5DE5\u7A0B", h13(
         "select",
         { value: form.agentProject, onChange: (e) => update({ agentProject: e.target.value }) },
         option2("", "\u6682\u4E0D\u7ED1\u5B9A"),
         form.agentProject && !agent && option2(form.agentProject, "\u5DE5\u7A0B\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9"),
         data.agents.map((a) => option2(a.id, a.name + " \xB7 " + a.cwd))
       )),
-      h12("small", null, agent ? "\u672C\u9879\u76EE\u65B0\u5EFA\u7684\u7814\u53D1\u4EFB\u52A1\u5C06\u4F7F\u7528 " + agent.cwd : "\u5728 Flowx \u7684 Agent \u9875\u6DFB\u52A0\u672C\u5730\u5DE5\u7A0B\u540E\u53EF\u7ED1\u5B9A\u3002\u5BBF\u4E3B\u5DE5\u7A0B\u4E0D\u53EF\u9009\u62E9\u3002"),
-      h12(ProfileFields, { profile: form.profile, change: (profile) => update({ profile }) }),
-      Object.entries(form.bindings).filter(([, b]) => !data.flows.some((f) => f.id === b.id && f.revision === b.revision)).map(([kind2]) => h12(
+      h13("small", null, agent ? "\u672C\u9879\u76EE\u65B0\u5EFA\u7684\u7814\u53D1\u4EFB\u52A1\u5C06\u4F7F\u7528 " + agent.cwd : "\u5728 Flowx \u7684 Agent \u9875\u6DFB\u52A0\u672C\u5730\u5DE5\u7A0B\u540E\u53EF\u7ED1\u5B9A\u3002\u5BBF\u4E3B\u5DE5\u7A0B\u4E0D\u53EF\u9009\u62E9\u3002"),
+      h13(ProfileFields, { profile: form.profile, change: (profile) => update({ profile }) }),
+      Object.entries(form.bindings).filter(([, b]) => !data.flows.some((f) => f.id === b.id && f.revision === b.revision)).map(([kind2]) => h13(
         "div",
         { key: kind2, className: "lb-row lb-wrap" },
-        h12("small", { className: "lb-grow" }, data.actions[kind2] + " \u7684\u539F\u753B\u5E03\u5DF2\u53D8\u66F4\uFF0C\u4FDD\u5B58\u524D\u8BF7\u89E3\u9664\u5931\u6548\u7ED1\u5B9A\u3002"),
+        h13("small", { className: "lb-grow" }, data.actions[kind2] + " \u7684\u539F\u753B\u5E03\u5DF2\u53D8\u66F4\uFF0C\u4FDD\u5B58\u524D\u8BF7\u89E3\u9664\u5931\u6548\u7ED1\u5B9A\u3002"),
         button("\u89E3\u9664\u5931\u6548\u7ED1\u5B9A", () => {
           const bindings = { ...form.bindings };
           delete bindings[kind2];
@@ -11410,21 +11649,21 @@ function ProjectSettings({ project, api: api2, post: post2, close, saved, jump }
       ))
     );
   }
-  return h12(
+  return h13(
     "dialog",
     { ref: dialog, "aria-label": "\u9879\u76EE\u8BBE\u7F6E", className: "ws-settings", onCancel: (e) => {
       e.preventDefault();
       cancel();
     } },
-    h12(
+    h13(
       "div",
       { className: "lb-stack" },
-      h12("div", { className: "lb-row" }, h12("h2", { className: "lb-grow" }, "\u9879\u76EE\u8BBE\u7F6E"), button("\u5173\u95ED", cancel, "lb-quiet", { disabled: busy })),
-      data && h12("div", { className: "ws-stats" }, ["\u9700\u6C42", "\u5DF2\u9009\u94FE\u63A5", "\u7814\u53D1\u4EFB\u52A1", "\u6267\u884C\u6B21\u6570"].map((k, i) => h12("div", { key: k }, h12("strong", null, [data.summary.documents, data.summary.ready, data.summary.tasks, data.summary.runs][i]), h12("small", null, k)))),
-      data && h12("div", { className: "lb-row lb-wrap" }, ["\u57FA\u672C\u4FE1\u606F", "\u6700\u8FD1\u6267\u884C"].map((k) => button(k, () => change(k), tab === k ? "lb-primary" : "", { key: k, "aria-pressed": tab === k }))),
-      data ? h12("div", { className: "ws-panel-body", key: tab }, panel()) : !error && h12("small", null, "\u6B63\u5728\u8BFB\u53D6\u9879\u76EE\u2026"),
-      error && h12("p", { role: "alert", className: "lb-error" }, error),
-      data && h12("div", { className: "lb-row" }, h12("small", { className: "lb-grow" }, dirty ? "\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539" : "\u8BBE\u7F6E\u4EC5\u5F71\u54CD\u672C\u9879\u76EE"), button("\u4FDD\u5B58\u8BBE\u7F6E", save, "lb-primary", { disabled: busy || !dirty || !form.name.trim() }))
+      h13("div", { className: "lb-row" }, h13("h2", { className: "lb-grow" }, "\u9879\u76EE\u8BBE\u7F6E"), button("\u5173\u95ED", cancel, "lb-quiet", { disabled: busy })),
+      data && h13("div", { className: "ws-stats" }, ["\u9700\u6C42", "\u5DF2\u9009\u94FE\u63A5", "\u7814\u53D1\u4EFB\u52A1", "\u6267\u884C\u6B21\u6570"].map((k, i) => h13("div", { key: k }, h13("strong", null, [data.summary.documents, data.summary.ready, data.summary.tasks, data.summary.runs][i]), h13("small", null, k)))),
+      data && h13("div", { className: "lb-row lb-wrap" }, ["\u57FA\u672C\u4FE1\u606F", "\u6700\u8FD1\u6267\u884C"].map((k) => button(k, () => change(k), tab === k ? "lb-primary" : "", { key: k, "aria-pressed": tab === k }))),
+      data ? h13("div", { className: "ws-panel-body", key: tab }, panel()) : !error && h13("small", null, "\u6B63\u5728\u8BFB\u53D6\u9879\u76EE\u2026"),
+      error && h13("p", { role: "alert", className: "lb-error" }, error),
+      data && h13("div", { className: "lb-row" }, h13("small", { className: "lb-grow" }, dirty ? "\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539" : "\u8BBE\u7F6E\u4EC5\u5F71\u54CD\u672C\u9879\u76EE"), button("\u4FDD\u5B58\u8BBE\u7F6E", save, "lb-primary", { disabled: busy || !dirty || !form.name.trim() }))
     )
   );
 }
@@ -11451,23 +11690,23 @@ async function bindProject(post2, preview) {
   return post2("project/bind", { cwd, identity, name: name.trim(), profile, agentProject, confirm: true });
 }
 function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, close, complete }) {
-  const dialog = useRef8(), lock = useRef8(false);
-  const [source, select] = useState11("local");
-  const [data, setData] = useState11(null);
-  const [path2, setPath] = useState11("");
-  const [url, setUrl] = useState11("");
-  const [parent, setParent] = useState11("");
-  const [custom, setCustom] = useState11(null);
-  const [agent, setAgent] = useState11("");
-  const [picker, browse] = useState11(false);
-  const [preview, show] = useState11(null);
-  const [busy, setBusy] = useState11(false);
-  const [error, fail] = useState11("");
+  const dialog = useRef9(), lock = useRef9(false);
+  const [source, select] = useState12("local");
+  const [data, setData] = useState12(null);
+  const [path2, setPath] = useState12("");
+  const [url, setUrl] = useState12("");
+  const [parent, setParent] = useState12("");
+  const [custom, setCustom] = useState12(null);
+  const [agent, setAgent] = useState12("");
+  const [picker, browse] = useState12(false);
+  const [preview, show] = useState12(null);
+  const [busy, setBusy] = useState12(false);
+  const [error, fail] = useState12("");
   const folder = custom ?? suggestedFolder(url);
   const local = source === "local", git = source === "git";
   const cwd = local ? path2 : parent;
   const setDirectory = local ? setPath : setParent;
-  useEffect10(() => {
+  useEffect11(() => {
     let live = true;
     dialog.current.showModal();
     api2("project/sources").then((v) => {
@@ -11514,14 +11753,14 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
     }
   }
   function directoryField() {
-    return h13(
+    return h14(
       "div",
       null,
-      h13("label", { htmlFor: "ws-path" }, local ? "\u672C\u5730\u5DE5\u7A0B\u76EE\u5F55" : "\u514B\u9686\u5230\u54EA\u4E2A\u76EE\u5F55"),
-      h13(
+      h14("label", { htmlFor: "ws-path" }, local ? "\u672C\u5730\u5DE5\u7A0B\u76EE\u5F55" : "\u514B\u9686\u5230\u54EA\u4E2A\u76EE\u5F55"),
+      h14(
         "div",
         { className: "lb-row" },
-        h13("input", {
+        h14("input", {
           className: "lb-grow",
           id: "ws-path",
           placeholder: local ? "\u5DE5\u7A0B\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84" : "\u5DF2\u5B58\u5728\u7684\u7236\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84",
@@ -11535,19 +11774,19 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
     );
   }
   function sourcePanel() {
-    return h13(
+    return h14(
       "div",
       { className: "lb-stack" },
-      h13("div", { className: "ws-methods" }, methods.map(([id, label]) => button(label, () => change(id), "", { key: id, disabled: busy, "aria-pressed": source === id }))),
-      !data ? h13("small", null, "\u6B63\u5728\u8BFB\u53D6\u4E3B\u673A\u4FE1\u606F\u2026") : !data.available ? h13("p", null, "\u8BF7\u5728 Flowx \u4E2D\u542F\u7528 Agent \u670D\u52A1\u540E\u518D\u5BFC\u5165\uFF0C\u6216\u5148\u521B\u5EFA\u7A7A\u767D\u9879\u76EE\u3002") : local ? h13(
+      h14("div", { className: "ws-methods" }, methods.map(([id, label2]) => button(label2, () => change(id), "", { key: id, disabled: busy, "aria-pressed": source === id }))),
+      !data ? h14("small", null, "\u6B63\u5728\u8BFB\u53D6\u4E3B\u673A\u4FE1\u606F\u2026") : !data.available ? h14("p", null, "\u8BF7\u5728 Flowx \u4E2D\u542F\u7528 Agent \u670D\u52A1\u540E\u518D\u5BFC\u5165\uFF0C\u6216\u5148\u521B\u5EFA\u7A7A\u767D\u9879\u76EE\u3002") : local ? h14(
         "div",
         { className: "lb-stack" },
         directoryField(),
-        h13("small", null, "\u9009\u62E9 Flowx \u4E3B\u673A\u4E0A\u7684\u9879\u76EE\u6839\u76EE\u5F55\u3002\u53EA\u8BFB\u53D6\u5DE5\u7A0B\u6807\u8BB0\uFF0C\u4E0D\u590D\u5236\u6E90\u7801\u6216\u8FD0\u884C\u811A\u672C\u3002")
-      ) : git ? h13(
+        h14("small", null, "\u9009\u62E9 Flowx \u4E3B\u673A\u4E0A\u7684\u9879\u76EE\u6839\u76EE\u5F55\u3002\u53EA\u8BFB\u53D6\u5DE5\u7A0B\u6807\u8BB0\uFF0C\u4E0D\u590D\u5236\u6E90\u7801\u6216\u8FD0\u884C\u811A\u672C\u3002")
+      ) : git ? h14(
         "div",
         { className: "lb-stack" },
-        h13("label", null, "Git \u4ED3\u5E93\u5730\u5740", h13("input", {
+        h14("label", null, "Git \u4ED3\u5E93\u5730\u5740", h14("input", {
           placeholder: "https://\u2026 \u6216 git@\u2026",
           autoComplete: "off",
           disabled: busy,
@@ -11556,60 +11795,60 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
           onChange: (e) => setUrl(e.target.value)
         })),
         directoryField(),
-        h13("label", null, "\u65B0\u6587\u4EF6\u5939\u540D\u79F0", h13("input", { disabled: busy, maxLength: 120, value: folder, onChange: (e) => setCustom(e.target.value) })),
-        h13("small", null, "\u4F7F\u7528\u4E3B\u673A\u5DF2\u6709\u7684 Git \u51ED\u636E\u514B\u9686\u5230\u65B0\u6587\u4EF6\u5939\uFF0C\u4E0D\u4F1A\u8986\u76D6\u539F\u76EE\u5F55\u3002\u8BF7\u52FF\u8F93\u5165\u4EE4\u724C\u3002\u53D6\u6D88\u540E\u4ECD\u4FDD\u7559\u5DF2\u514B\u9686\u7684\u6587\u4EF6\u3002")
-      ) : data.agents.length ? h13(
+        h14("label", null, "\u65B0\u6587\u4EF6\u5939\u540D\u79F0", h14("input", { disabled: busy, maxLength: 120, value: folder, onChange: (e) => setCustom(e.target.value) })),
+        h14("small", null, "\u4F7F\u7528\u4E3B\u673A\u5DF2\u6709\u7684 Git \u51ED\u636E\u514B\u9686\u5230\u65B0\u6587\u4EF6\u5939\uFF0C\u4E0D\u4F1A\u8986\u76D6\u539F\u76EE\u5F55\u3002\u8BF7\u52FF\u8F93\u5165\u4EE4\u724C\u3002\u53D6\u6D88\u540E\u4ECD\u4FDD\u7559\u5DF2\u514B\u9686\u7684\u6587\u4EF6\u3002")
+      ) : data.agents.length ? h14(
         "div",
         { className: "lb-stack" },
-        h13("label", null, "\u9009\u62E9 Agent \u5DE5\u7A0B", h13(
+        h14("label", null, "\u9009\u62E9 Agent \u5DE5\u7A0B", h14(
           "select",
           { value: agent, disabled: busy, onChange: (e) => setAgent(e.target.value) },
-          data.agents.map((item) => h13("option", { key: item.id, value: item.id }, item.name + " \xB7 " + item.cwd))
+          data.agents.map((item) => h14("option", { key: item.id, value: item.id }, item.name + " \xB7 " + item.cwd))
         )),
-        h13("small", null, agentInfo?.cwd)
-      ) : h13("p", null, "\u8FD8\u6CA1\u6709\u53EF\u5BFC\u5165\u7684 Agent \u5DE5\u7A0B\u3002\u9009\u62E9\u672C\u5730\u76EE\u5F55\u5373\u53EF\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A\u3002Flowx \u81EA\u8EAB\u4E0D\u5728\u5217\u8868\u5185\u3002")
+        h14("small", null, agentInfo?.cwd)
+      ) : h14("p", null, "\u8FD8\u6CA1\u6709\u53EF\u5BFC\u5165\u7684 Agent \u5DE5\u7A0B\u3002\u9009\u62E9\u672C\u5730\u76EE\u5F55\u5373\u53EF\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A\u3002Flowx \u81EA\u8EAB\u4E0D\u5728\u5217\u8868\u5185\u3002")
     );
   }
   function resultPanel() {
-    return h13(
+    return h14(
       "div",
       { className: "lb-stack" },
-      h13(
+      h14(
         "div",
         { className: "ws-source" },
-        h13("strong", null, preview.existing ? "\u5DF2\u5173\u8054\u9879\u76EE \xB7 " + preview.existing.name : preview.agentId ? "\u5C06\u590D\u7528\u5DF2\u6709 Agent \u5DE5\u7A0B" : "\u5C06\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A Agent \u5DE5\u7A0B"),
-        h13("div", null, preview.cwd),
-        git && h13("small", null, "\u4ED3\u5E93\u5DF2\u514B\u9686\u5230\u4E0A\u9762\u7684\u76EE\u5F55\u3002")
+        h14("strong", null, preview.existing ? "\u5DF2\u5173\u8054\u9879\u76EE \xB7 " + preview.existing.name : preview.agentId ? "\u5C06\u590D\u7528\u5DF2\u6709 Agent \u5DE5\u7A0B" : "\u5C06\u81EA\u52A8\u6CE8\u518C\u5E76\u7ED1\u5B9A Agent \u5DE5\u7A0B"),
+        h14("div", null, preview.cwd),
+        git && h14("small", null, "\u4ED3\u5E93\u5DF2\u514B\u9686\u5230\u4E0A\u9762\u7684\u76EE\u5F55\u3002")
       ),
-      preview.existing ? h13("p", null, "\u6B64\u76EE\u5F55\u5DF2\u7ECF\u5BFC\u5165\uFF0C\u73B0\u6709\u9879\u76EE\u8BBE\u7F6E\u3001\u5DE5\u4F5C\u6D41\u548C\u9700\u6C42\u90FD\u4F1A\u4FDD\u7559\u3002") : h13(
+      preview.existing ? h14("p", null, "\u6B64\u76EE\u5F55\u5DF2\u7ECF\u5BFC\u5165\uFF0C\u73B0\u6709\u9879\u76EE\u8BBE\u7F6E\u3001\u5DE5\u4F5C\u6D41\u548C\u9700\u6C42\u90FD\u4F1A\u4FDD\u7559\u3002") : h14(
         "div",
         { className: "lb-stack" },
-        h13("label", null, "\u9879\u76EE\u540D\u79F0", h13("input", { maxLength: 64, disabled: busy, value: preview.name, onChange: (e) => show({ ...preview, name: e.target.value }) })),
-        preview.evidence.length > 0 && h13("small", null, "\u8BC6\u522B\u4F9D\u636E \xB7 " + preview.evidence.join("\u3001")),
-        preview.warnings.map((msg, i) => h13("small", { key: i }, msg)),
-        h13(ProfileFields, { profile: preview.profile, disabled: busy, change: (profile) => show({ ...preview, profile }) }),
-        h13("small", null, "\u5DE5\u4F5C\u6D41\u5728 Flowx \u753B\u5E03\u4E2D\u914D\u7F6E\uFF0C\u5BFC\u5165\u65F6\u4E0D\u4F1A\u6267\u884C\u6784\u5EFA\u6B65\u9AA4\u3002")
+        h14("label", null, "\u9879\u76EE\u540D\u79F0", h14("input", { maxLength: 64, disabled: busy, value: preview.name, onChange: (e) => show({ ...preview, name: e.target.value }) })),
+        preview.evidence.length > 0 && h14("small", null, "\u8BC6\u522B\u4F9D\u636E \xB7 " + preview.evidence.join("\u3001")),
+        preview.warnings.map((msg, i) => h14("small", { key: i }, msg)),
+        h14(ProfileFields, { profile: preview.profile, disabled: busy, change: (profile) => show({ ...preview, profile }) }),
+        h14("small", null, "\u5DE5\u4F5C\u6D41\u5728 Flowx \u753B\u5E03\u4E2D\u914D\u7F6E\uFF0C\u5BFC\u5165\u65F6\u4E0D\u4F1A\u6267\u884C\u6784\u5EFA\u6B65\u9AA4\u3002")
       )
     );
   }
   const title = preview ? "\u786E\u8BA4\u5DE5\u7A0B\u4FE1\u606F" : "\u5BFC\u5165\u9879\u76EE";
-  return h13(
+  return h14(
     "dialog",
     { className: "ws-import", ref: dialog, "aria-label": title, onCancel: (e) => {
       e.preventDefault();
       dismiss();
     } },
-    h13(
+    h14(
       "div",
       { className: "ws-import-inner" },
-      h13("div", { className: "lb-row" }, h13("h2", { className: "lb-grow" }, title), button("\u5173\u95ED", dismiss, "lb-quiet", { disabled: busy })),
-      h13("div", { className: "ws-import-body", key: preview ? "result" : "source" }, preview ? resultPanel() : sourcePanel()),
-      h13(
+      h14("div", { className: "lb-row" }, h14("h2", { className: "lb-grow" }, title), button("\u5173\u95ED", dismiss, "lb-quiet", { disabled: busy })),
+      h14("div", { className: "ws-import-body", key: preview ? "result" : "source" }, preview ? resultPanel() : sourcePanel()),
+      h14(
         "div",
         { className: "ws-import-message " + (error ? "lb-error" : "lb-muted"), role: error ? "alert" : "status" },
         error || (busy ? preview ? "\u6B63\u5728\u6838\u5BF9\u76EE\u5F55\u5E76\u7ED1\u5B9A\u5DE5\u7A0B\u2026" : git ? "\u6B63\u5728\u514B\u9686\u4ED3\u5E93\u5E76\u8BC6\u522B\u5DE5\u7A0B\uFF0C\u8BF7\u4FDD\u6301\u9875\u9762\u6253\u5F00\u2026" : "\u6B63\u5728\u8BC6\u522B\u5DE5\u7A0B\u2026" : preview ? "\u786E\u8BA4\u540E\u4F1A\u5207\u6362\u5230\u5BF9\u5E94\u9879\u76EE\u3002" : "\u9884\u89C8\u5E76\u6838\u5BF9\u540E\uFF0C\u518D\u5C06\u5DE5\u7A0B\u7ED1\u5B9A\u5230 workshop\u3002")
       ),
-      h13(
+      h14(
         "div",
         { className: "lb-row" },
         preview ? button("\u4E0A\u4E00\u6B65", () => {
@@ -11617,7 +11856,7 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
           show(null);
           fail("");
         }, "lb-quiet", { disabled: busy }) : button("\u521B\u5EFA\u7A7A\u767D\u9879\u76EE", empty2, "lb-quiet", { disabled: busy }),
-        h13("div", { className: "lb-grow" }),
+        h14("div", { className: "lb-grow" }),
         button(
           preview ? preview.existing ? "\u6253\u5F00\u5DF2\u6709\u9879\u76EE" : "\u786E\u8BA4\u5BFC\u5165\u5E76\u7ED1\u5B9A" : git ? "\u514B\u9686\u5E76\u8BC6\u522B" : "\u8BC6\u522B\u5DE5\u7A0B",
           submit,
@@ -11626,7 +11865,7 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
         )
       )
     ),
-    picker && h13(FilePicker, { mode: "directory", initial: cwd.trim() || void 0, onClose: (selected) => {
+    picker && h14(FilePicker, { mode: "directory", initial: cwd.trim() || void 0, onClose: (selected) => {
       browse(false);
       if (selected) {
         setDirectory(selected);
@@ -11637,21 +11876,21 @@ function ImportProject({ api: api2, post: post2, FilePicker, empty: empty2, clos
 }
 
 // client.js
-import { createElement as h19, useEffect as useEffect16, useRef as useRef12, useState as useState17 } from "react";
+import { createElement as h20, useEffect as useEffect17, useRef as useRef13, useState as useState18 } from "react";
 import { createPortal } from "react-dom";
 import { createRoot as createRoot3 } from "react-dom/client";
 
 // client.modules/spec-report.js
-import { createElement as h15, useEffect as useEffect12, useState as useState13 } from "react";
+import { createElement as h16, useEffect as useEffect13, useState as useState14 } from "react";
 
 // client.modules/design-batches.js
-import { createElement as h14, useEffect as useEffect11, useState as useState12 } from "react";
+import { createElement as h15, useEffect as useEffect12, useState as useState13 } from "react";
 function useBatches({ doc, api: api2, batchId, selectBatch, refresh }, retry = 0) {
   const { project, id, revision } = doc;
   const owner = { project, id, revision };
-  const [list2, setList] = useState12(null);
-  const [error, setError] = useState12("");
-  useEffect11(() => {
+  const [list2, setList] = useState13(null);
+  const [error, setError] = useState13("");
+  useEffect12(() => {
     let alive = true, timer;
     async function update() {
       try {
@@ -11675,7 +11914,7 @@ function useBatches({ doc, api: api2, batchId, selectBatch, refresh }, retry = 0
 }
 function BatchPicker({ list: list2, batchId, selectBatch, disabled }) {
   if (list2.length < 2) return null;
-  return h14(
+  return h15(
     "select",
     {
       "aria-label": "\u8BBE\u8BA1\u7248\u672C",
@@ -11684,7 +11923,7 @@ function BatchPicker({ list: list2, batchId, selectBatch, disabled }) {
       style: { maxWidth: "100%" },
       onChange: (e) => selectBatch(e.target.value)
     },
-    list2.map((v, index2) => h14(
+    list2.map((v, index2) => h15(
       "option",
       { key: v.batchId, value: v.batchId },
       "v" + v.version + (index2 ? "" : " \xB7 \u6700\u65B0") + " \xB7 " + (v.rootId || "\u591A\u9009") + " \xB7 " + new Date(v.created).toLocaleString("zh-CN")
@@ -11693,8 +11932,8 @@ function BatchPicker({ list: list2, batchId, selectBatch, disabled }) {
 }
 
 // client.modules/spec-report.js
-var row3 = (...children) => h15("div", { className: "lb-row lb-wrap" }, ...children);
-var note = (value) => h15("small", null, value);
+var row3 = (...children) => h16("div", { className: "lb-row lb-wrap" }, ...children);
+var note = (value) => h16("small", null, value);
 function download(name, data) {
   const link = document.createElement("a");
   link.download = name;
@@ -11703,11 +11942,11 @@ function download(name, data) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1e3);
 }
 function Report({ api: api2, owner, batchId }) {
-  const [state, setState] = useState13(null);
-  const [report, setReport] = useState13(null);
-  const [loading, setLoading] = useState13(false);
-  const [error, fail] = useState13("");
-  useEffect12(() => {
+  const [state, setState] = useState14(null);
+  const [report, setReport] = useState14(null);
+  const [loading, setLoading] = useState14(false);
+  const [error, fail] = useState14("");
+  useEffect13(() => {
     let alive = true, timer;
     async function refresh() {
       let data;
@@ -11739,51 +11978,51 @@ function Report({ api: api2, owner, batchId }) {
       setLoading(false);
     }
   }
-  const label = state?.offline ? "\u65E0\u6CD5\u8BFB\u53D6\u8FDB\u5EA6" : progress ? progress.finished + "/" + progress.total + " \xB7 " + progress.phase : latest ? "" : state ? "\u5C1A\u672A\u751F\u6210" : "\u8BFB\u53D6\u4E2D\u2026";
-  return h15(
+  const label2 = state?.offline ? "\u65E0\u6CD5\u8BFB\u53D6\u8FDB\u5EA6" : progress ? progress.finished + "/" + progress.total + " \xB7 " + progress.phase : latest ? "" : state ? "\u5C1A\u672A\u751F\u6210" : "\u8BFB\u53D6\u4E2D\u2026";
+  return h16(
     "div",
     { className: "lb-stack" },
-    label && note(label),
-    h15(
+    label2 && note(label2),
+    h16(
       "div",
       { className: "lb-stack", style: { maxHeight: "45vh", overflow: "auto", scrollbarGutter: "stable" } },
-      progress && h15("div", { role: "status" }, "\u53EA\u8BFB\u5206\u6790\u4E2D \xB7 " + progress.phase),
+      progress && h16("div", { role: "status" }, "\u53EA\u8BFB\u5206\u6790\u4E2D \xB7 " + progress.phase),
       state && !state.offline && !latest && !progress && note("\u5728 Flowx \u5C06\u300C\u751F\u6210 UI Spec\u300D\u63A5\u5230\u300C\u91C7\u96C6\u8BBE\u8BA1\u7A3F\u300D\u540E\u3002\u5355\u72EC\u8FD0\u884C\u53EF\u7C98\u8D34\u5E26\u53CC\u5F15\u53F7\u7684\u91C7\u96C6\u8FD0\u884C ID\u3002"),
       latest && row3(
         note((progress ? "\u4E0A\u6B21\u7ED3\u679C \xB7 " : "") + latest.summary),
         !current ? button(loading ? "\u8BFB\u53D6\u4E2D\u2026" : "\u67E5\u770B\u89C4\u683C", open, "", { disabled: loading }) : button("\u4E0B\u8F7D\u5B8C\u6574 UI Spec", () => download("workshop-ui-spec-" + latest.uiSpecId.slice(0, 12) + ".json", current))
       ),
-      error && h15("small", { className: "lb-error" }, error),
-      current && h15(
+      error && h16("small", { className: "lb-error" }, error),
+      current && h16(
         "div",
         { className: "lb-stack" },
-        !!current.source.reviews.length && h15(
+        !!current.source.reviews.length && h16(
           "details",
           null,
-          h15("summary", null, "\u5F85\u590D\u6838 \xB7 " + current.source.reviews.length),
-          h15("ul", null, current.source.reviews.map((text4, i) => h15("li", { key: i }, text4)))
+          h16("summary", null, "\u5F85\u590D\u6838 \xB7 " + current.source.reviews.length),
+          h16("ul", null, current.source.reviews.map((text4, i) => h16("li", { key: i }, text4)))
         ),
-        !!current.resources?.length && h15(
+        !!current.resources?.length && h16(
           "details",
           null,
-          h15("summary", null, "\u5173\u8054\u5207\u56FE \xB7 " + current.resources.length),
-          current.resources.map((a) => h15("p", { key: a.assetId }, a.name + " \xB7 " + a.uses.length + " \u5904 \xB7 2\xD7 / 3\xD7"))
+          h16("summary", null, "\u5173\u8054\u5207\u56FE \xB7 " + current.resources.length),
+          current.resources.map((a) => h16("p", { key: a.assetId }, a.name + " \xB7 " + a.uses.length + " \u5904 \xB7 2\xD7 / 3\xD7"))
         ),
-        current.source.specs.map((spec, i) => h15(
+        current.source.specs.map((spec, i) => h16(
           "section",
           { key: i },
-          h15("h3", null, spec.title),
-          h15("p", null, spec.shared),
-          spec.pages.map((page, j) => h15(
+          h16("h3", null, spec.title),
+          h16("p", null, spec.shared),
+          spec.pages.map((page, j) => h16(
             "details",
             { key: j },
-            h15("summary", null, page.title + " \xB7 " + Object.keys(page.states).length + " \u4E2A\u72B6\u6001"),
-            h15("p", null, page.layout),
+            h16("summary", null, page.title + " \xB7 " + Object.keys(page.states).length + " \u4E2A\u72B6\u6001"),
+            h16("p", null, page.layout),
             Object.entries(page.states).map(([id, text4]) => {
               const frame = current.source.frames.find((f) => f.id === id);
-              return h15("p", { key: id }, h15("b", null, (frame?.name || id) + " \xB7 " + (frame?.nodeId || id)), h15("br"), text4);
+              return h16("p", { key: id }, h16("b", null, (frame?.name || id) + " \xB7 " + (frame?.nodeId || id)), h16("br"), text4);
             }),
-            page.uncertainties.map((text4, k) => h15("p", { key: k }, "\u5F85\u786E\u8BA4 \xB7 " + text4))
+            page.uncertainties.map((text4, k) => h16("p", { key: k }, "\u5F85\u786E\u8BA4 \xB7 " + text4))
           ))
         ))
       )
@@ -11792,24 +12031,24 @@ function Report({ api: api2, owner, batchId }) {
 }
 function BatchReport(props) {
   const { owner, batchId, list: list2, error } = useBatches(props);
-  if (error) return h15("p", { role: "alert", className: "lb-error" }, error);
+  if (error) return h16("p", { role: "alert", className: "lb-error" }, error);
   if (!list2) return note("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u6279\u6B21\u2026");
   if (!list2.length) return note("\u5F53\u524D\u9700\u6C42\u7248\u672C\u5C1A\u65E0\u8BBE\u8BA1\u7A3F\u3002");
-  return h15(
+  return h16(
     "div",
     { className: "lb-stack" },
-    h15(BatchPicker, { list: list2, batchId, selectBatch: props.selectBatch }),
-    h15(Report, { key: batchId, owner, batchId, api: props.api })
+    h16(BatchPicker, { list: list2, batchId, selectBatch: props.selectBatch }),
+    h16(Report, { key: batchId, owner, batchId, api: props.api })
   );
 }
 function SpecPanel(props) {
-  const [open, setOpen] = useState13(false);
+  const [open, setOpen] = useState14(false);
   const { project, id, revision } = props.doc;
-  return h15(
+  return h16(
     "details",
     { className: "lb-panel", onToggle: (event) => setOpen(event.currentTarget.open) },
-    h15("summary", null, "UI Spec \xB7 \u67E5\u770B\u4E0E\u4E0B\u8F7D"),
-    open && h15(BatchReport, { ...props, key: project + "/" + id + "/" + revision })
+    h16("summary", null, "UI Spec \xB7 \u67E5\u770B\u4E0E\u4E0B\u8F7D"),
+    open && h16(BatchReport, { ...props, key: project + "/" + id + "/" + revision })
   );
 }
 
@@ -11929,6 +12168,13 @@ var style = `
 .lb .ws-check-body .lb-stack{gap:12px}
 .lb .ws-probe{border:1px solid var(--line);border-radius:12px;padding:13px 16px;overflow-wrap:anywhere;font-size:13px}
 .lb .ws-probe>.lb-row{margin-bottom:6px}
+.lb .ws-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.lb .ws-skill-field{min-width:0;gap:5px;display:flex;flex-direction:column}
+.lb .ws-skill-field select,.lb .ws-docmost input{min-width:0;max-width:100%;text-overflow:ellipsis}
+.lb .ws-skills pre{max-height:180px;overflow:auto;user-select:text}
+.lb .ws-skills details>div{padding-block:4px}
+.lb .ws-docmost{margin-block:10px}
+.lb .ws-docmost a{color:var(--accent)}
 .lb .ws-fact{display:grid;grid-template-columns:minmax(85px,25%) 1fr;align-items:baseline;gap:8px;padding-block:5px}
 .lb .ws-fact span:first-child{color:var(--muted)}
 .lb .ws-fact span:last-child{text-align:right}
@@ -12220,10 +12466,10 @@ function createBridge({ message = send, submit = post, delay = pause } = {}) {
 }
 
 // client.modules/designs.js
-import { createElement as h18, Fragment as Fragment2, useEffect as useEffect15, useRef as useRef11, useState as useState16 } from "react";
+import { createElement as h19, Fragment as Fragment2, useEffect as useEffect16, useRef as useRef12, useState as useState17 } from "react";
 
 // client.modules/slice-view.js
-import { createElement as h16, useEffect as useEffect13, useRef as useRef9, useState as useState14 } from "react";
+import { createElement as h17, useEffect as useEffect14, useRef as useRef10, useState as useState15 } from "react";
 
 // slice-svg.mjs
 var import_saxes = __toESM(require_saxes(), 1);
@@ -12337,20 +12583,20 @@ async function replacement(file, rect) {
   const image = new Image();
   image.src = src;
   await image.decode();
-  const files = sizes.map(({ scale, w, h: h20 }) => {
-    if (!vector && image.naturalWidth === w && image.naturalHeight === h20) return { scale, base64: encoded };
+  const files = sizes.map(({ scale, w, h: h21 }) => {
+    if (!vector && image.naturalWidth === w && image.naturalHeight === h21) return { scale, base64: encoded };
     const canvas = document.createElement("canvas");
     canvas.width = w;
-    canvas.height = h20;
-    canvas.getContext("2d").drawImage(image, 0, 0, w, h20);
+    canvas.height = h21;
+    canvas.getContext("2d").drawImage(image, 0, 0, w, h21);
     return { scale, base64: canvas.toDataURL("image/png").split(",")[1] };
   });
   return { src, payload: { files, ...vector ? { svg: encoded } : {} } };
 }
 function useFiles(api2, params, asset, visible) {
-  const [result, set] = useState14(null), [attempt, retry] = useState14(0);
+  const [result, set] = useState15(null), [attempt, retry] = useState15(0);
   const id = asset?.assetId;
-  useEffect13(() => {
+  useEffect14(() => {
     if (!id || !visible) return;
     let live = true;
     api2("design/slice", { ...params, assetId: id }).then((data) => {
@@ -12371,9 +12617,9 @@ function useFiles(api2, params, asset, visible) {
   } };
 }
 function Tile({ api: api2, params, entry, active: active3, choose, busy }) {
-  const ref = useRef9(null);
-  const [visible, show] = useState14(false);
-  useEffect13(() => {
+  const ref = useRef10(null);
+  const [visible, show] = useState15(false);
+  useEffect14(() => {
     if (!globalThis.IntersectionObserver) {
       show(true);
       return;
@@ -12384,15 +12630,15 @@ function Tile({ api: api2, params, entry, active: active3, choose, busy }) {
   }, []);
   const { files, error } = useFiles(api2, params, entry, visible);
   return button([
-    h16("span", { className: "wd-slice", key: "preview" }, files ? h16("img", { src: files[0].url, alt: "" }) : entry.error ? "\u5F85\u8865\u91C7" : error ? "\u8BFB\u53D6\u5931\u8D25" : "\u2026"),
-    h16("b", { className: "lb-truncate", key: "name" }, entry.name),
-    h16("small", { className: "lb-truncate", key: "uses" }, entry.error ? "\u672A\u5BFC\u51FA" : (entry.svgId ? "SVG + PNG" : "PNG") + " \xB7 " + entry.uses.length + " \u5904")
+    h17("span", { className: "wd-slice", key: "preview" }, files ? h17("img", { src: files[0].url, alt: "" }) : entry.error ? "\u5F85\u8865\u91C7" : error ? "\u8BFB\u53D6\u5931\u8D25" : "\u2026"),
+    h17("b", { className: "lb-truncate", key: "name" }, entry.name),
+    h17("small", { className: "lb-truncate", key: "uses" }, entry.error ? "\u672A\u5BFC\u51FA" : (entry.svgId ? "SVG + PNG" : "PNG") + " \xB7 " + entry.uses.length + " \u5904")
   ], choose, "wd-tile", { ref, "aria-pressed": active3, title: entry.name, disabled: busy });
 }
 function Details({ api: api2, params, entry, batch, back, edit, readonly, busy }) {
   const { files, error, retry } = useFiles(api2, params, entry, true);
-  const [chosen, choose] = useState14(0), [draft, setDraft] = useState14(null), [issue, fail] = useState14("");
-  const input = useRef9(null);
+  const [chosen, choose] = useState15(0), [draft, setDraft] = useState15(null), [issue, fail] = useState15("");
+  const input = useRef10(null);
   const uses = entry.uses || [entry], { width, height } = uses[0].rect;
   const selected = files?.[chosen] || files?.[0];
   async function pick(e) {
@@ -12409,19 +12655,19 @@ function Details({ api: api2, params, entry, batch, back, edit, readonly, busy }
     }
   }
   const showDelete = draft?.remove;
-  return h16(
+  return h17(
     "section",
     { className: "lb-panel wd-view wd-details", "aria-label": "\u5207\u56FE\u8BE6\u60C5" },
-    h16("div", { className: "wd-meta" }, h16("h3", null, entry.name), h16("small", null, width + " \xD7 " + height + " \xB7 " + uses.length + " \u5904\u5F15\u7528")),
-    h16("div", { className: "wd-slice" }, entry.error ? h16("span", { className: "lb-error" }, entry.error) : selected ? h16("img", { src: selected.url, alt: entry.name }) : error ? button("\u91CD\u65B0\u8BFB\u53D6", retry, "", { title: error }) : "\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u2026"),
-    files && h16("div", { className: "wd-tabs", "aria-label": "\u9884\u89C8\u683C\u5F0F" }, files.map((f, i) => button(f.label, () => choose(i), "", { key: f.label, "aria-pressed": selected === f }))),
-    files && h16("div", { className: "lb-row lb-wrap wd-download" }, files.map((f) => h16("a", { key: f.label, href: f.url, download: entry.name + f.suffix }, "\u4E0B\u8F7D " + f.label))),
-    files && !entry.svgId && h16("small", null, entry.svgError || "\u8BE5\u7248\u672C\u53EA\u6709 PNG\uFF0C\u539F\u751F SVG \u9700\u91CD\u65B0\u91C7\u96C6\u3002"),
-    !readonly && entry.assetId && h16(
+    h17("div", { className: "wd-meta" }, h17("h3", null, entry.name), h17("small", null, width + " \xD7 " + height + " \xB7 " + uses.length + " \u5904\u5F15\u7528")),
+    h17("div", { className: "wd-slice" }, entry.error ? h17("span", { className: "lb-error" }, entry.error) : selected ? h17("img", { src: selected.url, alt: entry.name }) : error ? button("\u91CD\u65B0\u8BFB\u53D6", retry, "", { title: error }) : "\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u2026"),
+    files && h17("div", { className: "wd-tabs", "aria-label": "\u9884\u89C8\u683C\u5F0F" }, files.map((f, i) => button(f.label, () => choose(i), "", { key: f.label, "aria-pressed": selected === f }))),
+    files && h17("div", { className: "lb-row lb-wrap wd-download" }, files.map((f) => h17("a", { key: f.label, href: f.url, download: entry.name + f.suffix }, "\u4E0B\u8F7D " + f.label))),
+    files && !entry.svgId && h17("small", null, entry.svgError || "\u8BE5\u7248\u672C\u53EA\u6709 PNG\uFF0C\u539F\u751F SVG \u9700\u91CD\u65B0\u91C7\u96C6\u3002"),
+    !readonly && entry.assetId && h17(
       "div",
       { className: "lb-stack wd-form" },
-      h16("input", { type: "file", accept: ".png,.svg,image/png,image/svg+xml", hidden: true, ref: input, onChange: pick }),
-      !draft ? h16(
+      h17("input", { type: "file", accept: ".png,.svg,image/png,image/svg+xml", hidden: true, ref: input, onChange: pick }),
+      !draft ? h17(
         "div",
         { className: "lb-row lb-wrap" },
         button("\u66FF\u6362\u5207\u56FE", () => input.current.click(), "", { disabled: busy }),
@@ -12429,46 +12675,46 @@ function Details({ api: api2, params, entry, batch, back, edit, readonly, busy }
           fail("");
           setDraft({ remove: true });
         }, "wd-danger", { disabled: busy })
-      ) : draft.reading ? h16("small", null, "\u6B63\u5728\u68C0\u67E5\u56FE\u7247\u2026") : h16(
+      ) : draft.reading ? h17("small", null, "\u6B63\u5728\u68C0\u67E5\u56FE\u7247\u2026") : h17(
         "div",
         { className: "lb-stack wd-form" },
-        draft.src && h16("img", { src: draft.src, alt: "\u66FF\u6362\u9884\u89C8" }),
-        h16("small", null, (showDelete ? "\u5220\u9664" : draft.payload.svg ? "\u7528 SVG \u66FF\u6362\u5E76\u751F\u6210\u4E24\u6863 PNG\uFF0C\u66F4\u65B0" : "\u7528 PNG \u66FF\u6362\u5E76\u751F\u6210\u53E6\u4E00\u500D\u7387\uFF0C\u79FB\u9664\u539F SVG\uFF0C\u66F4\u65B0") + "\u5168\u90E8 " + uses.length + " \u5904\u5F15\u7528\u3002\u53E6\u5B58\u4E3A\u65B0\u6279\u6B21\uFF0C\u4FDD\u7559\u539F\u7248\u672C\u3002"),
-        h16(
+        draft.src && h17("img", { src: draft.src, alt: "\u66FF\u6362\u9884\u89C8" }),
+        h17("small", null, (showDelete ? "\u5220\u9664" : draft.payload.svg ? "\u7528 SVG \u66FF\u6362\u5E76\u751F\u6210\u4E24\u6863 PNG\uFF0C\u66F4\u65B0" : "\u7528 PNG \u66FF\u6362\u5E76\u751F\u6210\u53E6\u4E00\u500D\u7387\uFF0C\u79FB\u9664\u539F SVG\uFF0C\u66F4\u65B0") + "\u5168\u90E8 " + uses.length + " \u5904\u5F15\u7528\u3002\u53E6\u5B58\u4E3A\u65B0\u6279\u6B21\uFF0C\u4FDD\u7559\u539F\u7248\u672C\u3002"),
+        h17(
           "div",
           { className: "lb-row lb-wrap" },
           button("\u53D6\u6D88", () => setDraft(null), "", { disabled: busy }),
           button(showDelete ? "\u786E\u8BA4\u5220\u9664" : "\u786E\u8BA4\u66FF\u6362", () => edit({ assetId: entry.assetId, action: showDelete ? "delete" : "replace", ...draft.payload }), showDelete ? "wd-danger" : "lb-primary", { disabled: busy })
         )
       ),
-      !draft && h16("small", null, "\u53EF\u9009\u7B49\u6BD4\u4F8B SVG \u6216 2\xD7 / 3\xD7 PNG\u3002"),
-      issue && h16("small", { role: "alert", className: "lb-error" }, issue)
+      !draft && h17("small", null, "\u53EF\u9009\u7B49\u6BD4\u4F8B SVG \u6216 2\xD7 / 3\xD7 PNG\u3002"),
+      issue && h17("small", { role: "alert", className: "lb-error" }, issue)
     ),
-    h16("strong", { className: "wd-sep" }, "\u5173\u8054\u8BBE\u8BA1\u7A3F"),
-    h16("div", { className: "wd-uses" }, uses.map(({ frameNodeId, rect }, i) => button([
-      h16("span", { key: "name", className: "lb-truncate" }, batch.items.find((f) => f.nodeId === frameNodeId)?.name || frameNodeId),
-      h16("small", { key: "coords" }, rect.x + ", " + rect.y)
+    h17("strong", { className: "wd-sep" }, "\u5173\u8054\u8BBE\u8BA1\u7A3F"),
+    h17("div", { className: "wd-uses" }, uses.map(({ frameNodeId, rect }, i) => button([
+      h17("span", { key: "name", className: "lb-truncate" }, batch.items.find((f) => f.nodeId === frameNodeId)?.name || frameNodeId),
+      h17("small", { key: "coords" }, rect.x + ", " + rect.y)
     ], () => back(frameNodeId), "", { key: i, title: frameNodeId, disabled: busy })))
   );
 }
 function AssetView({ api: api2, owner, batch, back, edit, busy, readonly, initial }) {
   const { resources = [], missing = [] } = batch.slices || {};
   const entries = [...resources, ...missing];
-  const [picked, pick] = useState14(() => Math.max(0, resources.findIndex((r) => r.assetId === initial)));
+  const [picked, pick] = useState15(() => Math.max(0, resources.findIndex((r) => r.assetId === initial)));
   const params = { ...owner, batchId: batch.batchId };
-  if (!entries.length) return h16("div", { className: "wd-empty" }, h16("h3", null, "\u6B64\u6279\u6B21\u6CA1\u6709\u5207\u56FE"), h16("small", null, "\u53EF\u5728 Figma \u4E2D\u6DFB\u52A0\u5207\u7247\u6216\u8BBE\u7F6E\u56FE\u5C42\u5BFC\u51FA\uFF0C\u518D\u91CD\u65B0\u91C7\u96C6\u3002"));
-  return h16(
+  if (!entries.length) return h17("div", { className: "wd-empty" }, h17("h3", null, "\u6B64\u6279\u6B21\u6CA1\u6709\u5207\u56FE"), h17("small", null, "\u53EF\u5728 Figma \u4E2D\u6DFB\u52A0\u5207\u7247\u6216\u8BBE\u7F6E\u56FE\u5C42\u5BFC\u51FA\uFF0C\u518D\u91CD\u65B0\u91C7\u96C6\u3002"));
+  return h17(
     "div",
     { className: "wd-assets" },
-    h16("div", { className: "wd-tiles", "aria-label": "\u5207\u56FE\u7F51\u683C" }, entries.map((entry, i) => h16(Tile, { key: entry.assetId || i, api: api2, params, entry, active: i === picked, choose: () => pick(i), busy }))),
-    h16(Details, { key: picked, api: api2, params, batch, entry: entries[picked], back, edit, busy, readonly })
+    h17("div", { className: "wd-tiles", "aria-label": "\u5207\u56FE\u7F51\u683C" }, entries.map((entry, i) => h17(Tile, { key: entry.assetId || i, api: api2, params, entry, active: i === picked, choose: () => pick(i), busy }))),
+    h17(Details, { key: picked, api: api2, params, batch, entry: entries[picked], back, edit, busy, readonly })
   );
 }
 
 // client.modules/capture.js
-import { createElement as h17, useEffect as useEffect14, useRef as useRef10, useState as useState15, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { createElement as h18, useEffect as useEffect15, useRef as useRef11, useState as useState16, useSyncExternalStore as useSyncExternalStore2 } from "react";
 function sample() {
-  const frame = (id, title, x, label) => ({
+  const frame = (id, title, x, label2) => ({
     nodeId: id,
     purpose: "design",
     path: ["42:8"],
@@ -12493,7 +12739,7 @@ function sample() {
           componentId: "20:7",
           absoluteBoundingBox: { x: x + 24, y: 200, width: 342, height: 48 },
           fills: [{ type: "SOLID", color: { r: 0.1, g: 0.46, b: 0.4 } }],
-          children: [{ id: id + "3", type: "TEXT", name: "\u64CD\u4F5C", characters: label, absoluteBoundingBox: { x: x + 100, y: 212, width: 180, height: 24 } }]
+          children: [{ id: id + "3", type: "TEXT", name: "\u64CD\u4F5C", characters: label2, absoluteBoundingBox: { x: x + 100, y: 212, width: 180, height: 24 } }]
         },
         { id: id + "4", name: "\u5E2E\u52A9", type: "VECTOR", absoluteBoundingBox: { x: x + 340, y: 48, width: 24, height: 24 } }
       ]
@@ -12546,8 +12792,8 @@ var css6 = `
  .lb .wd-canvas{flex:0 0 clamp(220px,42vh,460px)}
 }
 `;
-var row4 = (...children) => h18("div", { className: "lb-row lb-wrap" }, ...children);
-var note2 = (value) => h18("small", null, value);
+var row4 = (...children) => h19("div", { className: "lb-row lb-wrap" }, ...children);
+var note2 = (value) => h19("small", null, value);
 var imageLabel = (item) => !item.scale ? item.purpose === "reference" ? "\u65E0\u9644\u56FE" : "\u7F3A\u56FE" : (item.scale === 1 ? "\u9884\u89C8\u56FE" : item.purpose === "asset" ? "\u5207\u56FE" : "\u539F\u56FE") + " " + item.scale + "\xD7";
 function pickImage(file) {
   return new Promise((resolve, reject) => {
@@ -12559,21 +12805,21 @@ function pickImage(file) {
   });
 }
 function Inspector({ item, src, pending, error, retry, patch, busy, readonly, remove }) {
-  const [confirm, ask] = useState16(false);
-  const [scale, setScale] = useState16(String(item.scale || 2));
-  const [full, setFull] = useState16(false);
-  const png = useRef11(null);
+  const [confirm, ask] = useState17(false);
+  const [scale, setScale] = useState17(String(item.scale || 2));
+  const [full, setFull] = useState17(false);
+  const png = useRef12(null);
   function download2() {
     const link = document.createElement("a");
     link.download = item.nodeId.replace(/[^\w.-]/g, "_") + "@" + item.scale + "x.png";
     link.href = src;
     link.click();
   }
-  return h18(
+  return h19(
     Fragment2,
     null,
-    h18("div", { className: "wd-canvas" }, error ? row4(h18("span", { className: "lb-error", role: "alert" }, error), button("\u91CD\u8BD5", retry)) : src ? h18("img", { src, className: full ? "wd-full" : "", alt: item.name + " \xB7 " + imageLabel(item) }) : note2(pending ? "\u6B63\u5728\u8BFB\u53D6\u539F\u56FE\u2026" : "\u6682\u65E0 PNG\uFF0C\u53EF\u5728\u4E0B\u65B9\u8865\u5145\u3002")),
-    h18(
+    h19("div", { className: "wd-canvas" }, error ? row4(h19("span", { className: "lb-error", role: "alert" }, error), button("\u91CD\u8BD5", retry)) : src ? h19("img", { src, className: full ? "wd-full" : "", alt: item.name + " \xB7 " + imageLabel(item) }) : note2(pending ? "\u6B63\u5728\u8BFB\u53D6\u539F\u56FE\u2026" : "\u6682\u65E0 PNG\uFF0C\u53EF\u5728\u4E0B\u65B9\u8865\u5145\u3002")),
+    h19(
       "div",
       { className: "wd-actions" },
       item.pngId && row4(
@@ -12581,14 +12827,14 @@ function Inspector({ item, src, pending, error, retry, patch, busy, readonly, re
         button("\u4E0B\u8F7D PNG", download2, "", { disabled: !src })
       ),
       !readonly && row4(
-        h18(
+        h19(
           "select",
           { "aria-label": "\u8865\u56FE\u500D\u7387", value: scale, disabled: busy, onChange: (e) => setScale(e.target.value) },
-          h18("option", { value: "2" }, "2\xD7 \u539F\u56FE"),
-          h18("option", { value: "3" }, "3\xD7 \u539F\u56FE"),
-          h18("option", { value: "1" }, "1\xD7 \u9884\u89C8")
+          h19("option", { value: "2" }, "2\xD7 \u539F\u56FE"),
+          h19("option", { value: "3" }, "3\xD7 \u539F\u56FE"),
+          h19("option", { value: "1" }, "1\xD7 \u9884\u89C8")
         ),
-        h18("input", { type: "file", hidden: true, accept: ".png,image/png", ref: png, onChange: (e) => {
+        h19("input", { type: "file", hidden: true, accept: ".png,image/png", ref: png, onChange: (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) patch(file, Number(scale));
@@ -12600,7 +12846,7 @@ function Inspector({ item, src, pending, error, retry, patch, busy, readonly, re
   );
 }
 function Empty2({ doc, run, busy }) {
-  const upload = useRef11(null);
+  const upload = useRef12(null);
   function load(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -12614,39 +12860,39 @@ function Empty2({ doc, run, busy }) {
     });
   }
   const demo = doc.target === "https://www.figma.com/design/workshopExample/Design?node-id=42-8";
-  return h18(
+  return h19(
     "div",
     { className: "wd-empty" },
-    h18("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F"),
+    h19("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F"),
     note2(demo ? "\u793A\u4F8B\u4EC5\u5305\u542B\u8BBE\u8BA1\u7ED3\u6784\uFF0C\u4E0D\u542B\u539F\u56FE\u3002" : doc.links?.candidates?.length ? "\u70B9\u51FB\u300C\u91CD\u65B0\u91C7\u96C6\u300D\u4ECE Figma \u83B7\u53D6\u8BBE\u8BA1\u7A3F\uFF0C\u6216\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\u3002" : "\u53EF\u5BFC\u5165\u8BBE\u8BA1\u8D44\u6599\uFF0C\u6216\u5728\u9700\u6C42\u6B63\u6587\u4E2D\u6DFB\u52A0 Figma \u8282\u70B9\u94FE\u63A5\u3002"),
     demo ? button("\u8F7D\u5165\u4E24\u5F20\u793A\u4F8B\u7A3F", () => run(sample), "", { disabled: busy }) : row4(
-      h18("input", { type: "file", hidden: true, accept: ".json,application/json", ref: upload, onChange: load }),
+      h19("input", { type: "file", hidden: true, accept: ".json,application/json", ref: upload, onChange: load }),
       button("\u5BFC\u5165 JSON", () => upload.current.click(), "", { disabled: busy })
     )
   );
 }
 function Manager(props) {
   const { doc, api: api2, post: post2, notify, selectBatch } = props;
-  const [tick, reload] = useState16(0);
+  const [tick, reload] = useState17(0);
   const retry = () => reload((n) => n + 1);
   const { list: list2, owner, batchId, error: listError } = useBatches(props, tick);
-  const [batch, setBatch] = useState16(null);
-  const [slices, showSlices] = useState16(false);
-  const [receipt, setReceipt] = useState16(null);
-  const [selected, select] = useState16("");
-  const [image, setImage] = useState16(null);
-  const [readError, failRead] = useState16("");
-  const [error, fail] = useState16("");
-  const [working, work] = useState16(false);
-  const listRef = useRef11(null);
-  const alive = useRef11(true);
-  useEffect15(() => {
+  const [batch, setBatch] = useState17(null);
+  const [slices, showSlices] = useState17(false);
+  const [receipt, setReceipt] = useState17(null);
+  const [selected, select] = useState17("");
+  const [image, setImage] = useState17(null);
+  const [readError, failRead] = useState17("");
+  const [error, fail] = useState17("");
+  const [working, work] = useState17(false);
+  const listRef = useRef12(null);
+  const alive = useRef12(true);
+  useEffect16(() => {
     alive.current = true;
     return () => {
       alive.current = false;
     };
   }, []);
-  useEffect15(() => {
+  useEffect16(() => {
     if (!batchId) return;
     let current = true;
     failRead("");
@@ -12663,7 +12909,7 @@ function Manager(props) {
   }, [batchId, tick]);
   const item = batch?.items.find((i) => i.nodeId === selected);
   const ready = batch && batch.batchId === batchId;
-  useEffect15(() => {
+  useEffect16(() => {
     if (!ready || !item?.pngId) return;
     let current = true;
     const nodeId = item.nodeId;
@@ -12705,12 +12951,12 @@ function Manager(props) {
     png: { scale, base64: await pickImage(file) }
   }));
   const message = readError || listError || error;
-  const status = message ? h18(
+  const status = message ? h19(
     "div",
     { className: "wd-alert lb-row lb-error", role: "alert" },
     message,
     (readError || listError) && button("\u91CD\u8BD5", retry)
-  ) : working ? h18("small", { role: "status" }, "\u6B63\u5728\u4FDD\u5B58\u8BBE\u8BA1\u8D44\u6599\u2026") : null;
+  ) : working ? h19("small", { role: "status" }, "\u6B63\u5728\u4FDD\u5B58\u8BBE\u8BA1\u8D44\u6599\u2026") : null;
   if (props.readonly && list2 && !list2.length) return note2("\u8BE5\u7248\u672C\u6CA1\u6709\u8BBE\u8BA1\u8D44\u6599");
   const collection = doc.collection;
   const running = collection?.state === "running";
@@ -12718,7 +12964,7 @@ function Manager(props) {
   const count = doc.links?.candidates?.length || 0;
   const canCapture = !props.readonly && props.recapture && count > 0;
   const progress = running ? "\u6B63\u5728\u91C7\u96C6\u8BBE\u8BA1\u8D44\u6599 " + collection.index + "/" + collection.total + (collection.message ? " \xB7 " + collection.message : "") : warning ? (collection.state === "failed" ? "\u91C7\u96C6\u5931\u8D25 \xB7 " : "") + collection.message : "Figma \u94FE\u63A5 " + count + " \u4E2A \xB7 \u4EC5\u66F4\u65B0\u8BBE\u8BA1\u8D44\u6599\uFF0C\u4FDD\u7559\u5386\u53F2\u7248\u672C";
-  const banner = !props.readonly && (canCapture || running || warning) && h18("small", {
+  const banner = !props.readonly && (canCapture || running || warning) && h19("small", {
     className: "wd-collection " + (warning ? "lb-error" : "lb-truncate"),
     title: progress,
     role: warning ? "alert" : running ? "status" : void 0
@@ -12739,27 +12985,27 @@ function Manager(props) {
       if (rect.top < bounds.top || rect.bottom > bounds.bottom) list3.scrollTop += rect.top - bounds.top;
     });
   }
-  const scopeNotice = review && !warning && h18(
+  const scopeNotice = review && !warning && h19(
     "div",
     { className: "lb-row lb-wrap wd-review", role: "status" },
-    h18(
+    h19(
       "div",
       { className: "lb-grow", style: { minWidth: "min(100%,230px)" } },
-      running ? h18("b", { className: "wd-collection lb-truncate", title: progress }, progress) : h18("b", null, "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9"),
-      h18("small", null, "\u539F\u56FE " + review.originals + "/" + review.designs + "\uFF0C\u5207\u56FE " + review.slices + " \u4E2A\u3002" + (review.title ? "\u94FE\u63A5\u6307\u5411\u6807\u9898\u300C" + review.title + "\u300D\uFF0C\u753B\u677F\u6309\u540D\u79F0\u548C\u4F4D\u7F6E\u63A8\u65AD\u3002" : review.warnings.join("\uFF1B")) + (priority.length ? priority.length + " \u5F20\u540D\u79F0\u4E0D\u542B\u6807\u9898\uFF0C\u5EFA\u8BAE\u4F18\u5148\u67E5\u770B\u3002" : "") + (review.title && review.warnings.length > 1 ? review.warnings.slice(1).join("\uFF1B") : "") + "\u8303\u56F4\u6B63\u786E\u65E0\u9700\u91CD\u91C7\uFF0C\u6F0F\u91C7\u8BF7\u6539\u7528\u5305\u542B\u5168\u90E8\u753B\u677F\u7684\u5206\u533A\u94FE\u63A5\u3002")
+      running ? h19("b", { className: "wd-collection lb-truncate", title: progress }, progress) : h19("b", null, "\u91C7\u96C6\u5B8C\u6210 \xB7 \u8303\u56F4\u5F85\u6838\u5BF9"),
+      h19("small", null, "\u539F\u56FE " + review.originals + "/" + review.designs + "\uFF0C\u5207\u56FE " + review.slices + " \u4E2A\u3002" + (review.title ? "\u94FE\u63A5\u6307\u5411\u6807\u9898\u300C" + review.title + "\u300D\uFF0C\u753B\u677F\u6309\u540D\u79F0\u548C\u4F4D\u7F6E\u63A8\u65AD\u3002" : review.warnings.join("\uFF1B")) + (priority.length ? priority.length + " \u5F20\u540D\u79F0\u4E0D\u542B\u6807\u9898\uFF0C\u5EFA\u8BAE\u4F18\u5148\u67E5\u770B\u3002" : "") + (review.title && review.warnings.length > 1 ? review.warnings.slice(1).join("\uFF1B") : "") + "\u8303\u56F4\u6B63\u786E\u65E0\u9700\u91CD\u91C7\uFF0C\u6F0F\u91C7\u8BF7\u6539\u7528\u5305\u542B\u5168\u90E8\u753B\u677F\u7684\u5206\u533A\u94FE\u63A5\u3002")
     ),
     priority.length > 0 && button("\u9010\u5F20\u67E5\u770B", inspectNext, "", { disabled: working, title: "\u4F9D\u6B21\u9884\u89C8\u540D\u79F0\u4E0D\u542B\u6807\u9898\u7684\u753B\u677F\uFF0C\u4EC5\u5207\u6362\u9884\u89C8\uFF0C\u4E0D\u4FEE\u6539\u8BBE\u8BA1\u7A3F" })
   );
-  const tabs2 = h18(
+  const tabs2 = h19(
     "div",
     { className: "lb-row lb-wrap wd-toolbar" },
-    !!list2?.length && h18(
+    !!list2?.length && h19(
       "div",
       { className: "wd-tabs", "aria-label": "\u8BBE\u8BA1\u8D44\u6599\u5206\u7C7B" },
       button("\u8BBE\u8BA1\u7A3F " + (ready ? batch.items.length : "\u2026"), () => showSlices(false), "", { "aria-pressed": !slices, disabled: working }),
       button("\u5207\u56FE\u8D44\u6E90 " + (ready ? info?.resources.length || 0 : "\u2026"), () => showSlices(true), "", { "aria-pressed": slices, disabled: working })
     ),
-    !!list2?.length && h18(BatchPicker, { list: list2, batchId, disabled: working, selectBatch: (value) => {
+    !!list2?.length && h19(BatchPicker, { list: list2, batchId, disabled: working, selectBatch: (value) => {
       fail("");
       setReceipt(null);
       selectBatch(value);
@@ -12769,31 +13015,31 @@ function Manager(props) {
       title: "\u4ECE\u6B63\u6587\u5168\u90E8 Figma \u94FE\u63A5\u91CD\u65B0\u83B7\u53D6\u539F\u7A3F\u548C\u5207\u56FE\uFF0C\u4FDD\u7559\u5386\u53F2\u7248\u672C\uFF0C\u4E0D\u542F\u52A8\u5DE5\u4F5C\u6D41"
     })
   );
-  if (!list2?.length) return h18(
+  if (!list2?.length) return h19(
     "section",
     { className: "lb-stack" },
-    h18("style", null, css6 + sliceStyles),
+    h19("style", null, css6 + sliceStyles),
     canCapture && tabs2,
     banner,
-    list2 ? h18(Empty2, { doc, busy: working || running, run: (load) => save(async () => post2("design/import", { ...owner, pack: await load() })) }) : !status && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u8D44\u6599\u2026"),
+    list2 ? h19(Empty2, { doc, busy: working || running, run: (load) => save(async () => post2("design/import", { ...owner, pack: await load() })) }) : !status && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u8D44\u6599\u2026"),
     status
   );
   const active3 = list2.find((x) => x.batchId === batchId);
   const latest = list2.find((v) => v.fileKey === active3?.fileKey && v.rootId === active3?.rootId);
-  return h18(
+  return h19(
     "section",
     { className: "wd-library" },
-    h18("style", null, css6 + sliceStyles),
+    h19("style", null, css6 + sliceStyles),
     tabs2,
     scopeNotice || banner,
     status,
-    slices && ready && h18(
+    slices && ready && h19(
       "div",
       { className: "lb-row lb-wrap" },
-      h18("small", { className: "lb-grow" }, (info?.resources.filter((r) => r.svgId).length || 0) + " \u4E2A SVG \xB7 " + (info?.resources.reduce((n, r) => n + r.uses.length, 0) || 0) + " \u5904\u5F15\u7528" + (missing ? " \xB7 \u5F85\u8865 " + missing + " \u5904" : "") + (latest?.batchId !== batchId || props.readonly ? " \xB7 \u53EA\u8BFB" : "")),
-      receipt?.batchId === batchId && h18("small", { role: "status" }, "\u5DF2\u4FDD\u5B58\u4E3A v" + receipt.version)
+      h19("small", { className: "lb-grow" }, (info?.resources.filter((r) => r.svgId).length || 0) + " \u4E2A SVG \xB7 " + (info?.resources.reduce((n, r) => n + r.uses.length, 0) || 0) + " \u5904\u5F15\u7528" + (missing ? " \xB7 \u5F85\u8865 " + missing + " \u5904" : "") + (latest?.batchId !== batchId || props.readonly ? " \xB7 \u53EA\u8BFB" : "")),
+      receipt?.batchId === batchId && h19("small", { role: "status" }, "\u5DF2\u4FDD\u5B58\u4E3A v" + receipt.version)
     ),
-    slices ? ready ? h18(AssetView, {
+    slices ? ready ? h19(AssetView, {
       key: batchId,
       api: api2,
       batch,
@@ -12806,16 +13052,16 @@ function Manager(props) {
         select(id);
         showSlices(false);
       }
-    }) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u6E05\u5355\u2026") : h18(
+    }) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u5207\u56FE\u6E05\u5355\u2026") : h19(
       "section",
       { className: "wd-grid", "aria-busy": !!(pending && !readError || working) },
-      h18(
+      h19(
         "div",
         { className: "wd-list", ref: listRef, "aria-label": "\u8BBE\u8BA1\u7A3F\u5217\u8868" },
         batch?.items.map((i) => button(
           [
-            h18("b", { key: "name" }, priority.includes(i) && h18("span", { className: "wd-check" }, "\u6838\u5BF9"), i.name),
-            h18("small", { key: "meta" }, purposeNames[i.purpose] + " \xB7 " + i.nodeId + " \xB7 " + imageLabel(i))
+            h19("b", { key: "name" }, priority.includes(i) && h19("span", { className: "wd-check" }, "\u6838\u5BF9"), i.name),
+            h19("small", { key: "meta" }, purposeNames[i.purpose] + " \xB7 " + i.nodeId + " \xB7 " + imageLabel(i))
           ],
           () => {
             fail("");
@@ -12825,17 +13071,17 @@ function Manager(props) {
           { key: i.nodeId, title: i.name, "aria-pressed": selected === i.nodeId, disabled: working || !ready }
         ))
       ),
-      h18(
+      h19(
         "section",
         { className: "lb-panel wd-view" },
-        row4(h18(
+        row4(h19(
           "div",
           { className: "wd-meta lb-grow" },
-          ready && !item ? h18("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F") : ready && item ? h18("h3", { className: "lb-truncate", title: item.name }, item.name) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u7A3F\u2026"),
+          ready && !item ? h19("h3", null, "\u6682\u65E0\u8BBE\u8BA1\u7A3F") : ready && item ? h19("h3", { className: "lb-truncate", title: item.name }, item.name) : !readError && note2("\u6B63\u5728\u8BFB\u53D6\u8BBE\u8BA1\u7A3F\u2026"),
           ready && !item && note2(canCapture ? "\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u6216\u91CD\u65B0\u91C7\u96C6\u3002" : "\u8BE5\u8BBE\u8BA1\u7248\u672C\u5DF2\u6E05\u7A7A\uFF0C\u53EF\u67E5\u770B\u5386\u53F2\u6279\u6B21\u3002"),
           ready && item && note2(item.nodeId + " \xB7 " + item.width + " \xD7 " + item.height + " \xB7 " + imageLabel(item))
         )),
-        ready && item && h18(Inspector, {
+        ready && item && h19(Inspector, {
           key: batchId + "/" + selected,
           item,
           patch,
@@ -12856,7 +13102,7 @@ function Manager(props) {
 }
 function Designs(props) {
   const { project, id, revision } = props.doc;
-  return h18(Manager, { ...props, key: project + "/" + id + "/" + revision });
+  return h19(Manager, { ...props, key: project + "/" + id + "/" + revision });
 }
 
 // client.js
@@ -12865,19 +13111,19 @@ var reference = ({ project, id, revision }) => ({ project, id, revision });
 var date = (value) => new Date(value).toLocaleDateString("zh-CN");
 var tabs = ["\u9700\u6C42\u6B63\u6587", "\u8BBE\u8BA1\u8D44\u6599", "AI \u8FDB\u5EA6", "\u7248\u672C\u5BF9\u6BD4", "\u624B\u52A8\u64CD\u4F5C"];
 function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
-  const [focusRun, focus] = useState17("");
-  const [batchId, selectBatch] = useState17("");
-  const [refresh, bump] = useState17(0);
-  const [lib, setLib] = useState17(null);
-  const [doc, setDoc] = useState17(null);
-  const [tab, setTab] = useState17(tabs[0]);
-  const [search2, setSearch] = useState17("");
-  const [mode, setMode] = useState17("");
-  const [checkState, setCheckState] = useState17(null);
-  const [notice, setNotice] = useState17("");
-  const [error, setError] = useState17("");
-  const [busy, setBusy] = useState17(false);
-  const lock = useRef12(false);
+  const [focusRun, focus] = useState18("");
+  const [batchId, selectBatch] = useState18("");
+  const [refresh, bump] = useState18(0);
+  const [lib, setLib] = useState18(null);
+  const [doc, setDoc] = useState18(null);
+  const [tab, setTab] = useState18(tabs[0]);
+  const [search2, setSearch] = useState18("");
+  const [mode, setMode] = useState18("");
+  const [checkState, setCheckState] = useState18(null);
+  const [notice, setNotice] = useState18("");
+  const [error, setError] = useState18("");
+  const [busy, setBusy] = useState18(false);
+  const lock = useRef13(false);
   const currentProject = lib?.project || "";
   function open(next) {
     setError("");
@@ -12922,13 +13168,13 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
   function navigate(project, ref, nextTab, archive = false) {
     void run(() => load(project, ref, nextTab, archive));
   }
-  useEffect16(() => {
+  useEffect17(() => {
     void run(async () => {
       const last = await storage.get("last");
       await load(last?.project, last);
     });
   }, []);
-  useEffect16(() => {
+  useEffect17(() => {
     if (!lib) return;
     let active3 = true;
     async function sync() {
@@ -12967,7 +13213,7 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
     void storage.set("updated", crypto.randomUUID()).catch(() => setError("\u5DF2\u4FDD\u5B58\uFF0C\u7A97\u53E3\u540C\u6B65\u6682\u65F6\u4E0D\u53EF\u7528"));
   }
   const collecting = doc?.collection?.state === "running";
-  useEffect16(() => {
+  useEffect17(() => {
     if (!collecting) return;
     const ref = reference(doc);
     let alive = true, timer;
@@ -13062,18 +13308,18 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         if (!result.reused) await load(currentProject, result, "\u7248\u672C\u5BF9\u6BD4");
       } catch (error2) {
         const uncertain = error2.name === "TimeoutError" || error2 instanceof TypeError;
-        const label2 = result ? "\u5DF2\u4FDD\u5B58 r" + result.revision + "\uFF0C\u8F7D\u5165\u5931\u8D25" : uncertain ? "\u672A\u80FD\u786E\u8BA4\u5237\u65B0\u7ED3\u679C" : "\u5237\u65B0\u5931\u8D25";
+        const label3 = result ? "\u5DF2\u4FDD\u5B58 r" + result.revision + "\uFF0C\u8F7D\u5165\u5931\u8D25" : uncertain ? "\u672A\u80FD\u786E\u8BA4\u5237\u65B0\u7ED3\u679C" : "\u5237\u65B0\u5931\u8D25";
         const detail2 = result || uncertain ? "\u8BF7\u5148\u70B9\u51FB\u5E95\u90E8\u300C\u91CD\u65B0\u8F7D\u5165\u300D\u6838\u5BF9\u6700\u65B0\u7248\u672C\u3002" + error2.message : error2.message;
-        setCheckState({ ref, kind: "failed", label: label2, detail: detail2 });
-        setError(label2 + " \xB7 \u8BF7\u67E5\u770B\u6807\u9898\u4E0B\u65B9\u7684\u8BE6\u60C5");
+        setCheckState({ ref, kind: "failed", label: label3, detail: detail2 });
+        setError(label3 + " \xB7 \u8BF7\u67E5\u770B\u6807\u9898\u4E0B\u65B9\u7684\u8BE6\u60C5");
         if (result) notify();
         return;
       }
       const time5 = (/* @__PURE__ */ new Date()).toLocaleTimeString("zh-CN", { hour12: false });
-      const label = result.reused ? "\u5237\u65B0\u6210\u529F \xB7 \u65E0\u66F4\u65B0" : "\u5DF2\u66F4\u65B0 \xB7 r" + ref.revision + " \u2192 r" + result.revision;
+      const label2 = result.reused ? "\u5237\u65B0\u6210\u529F \xB7 \u65E0\u66F4\u65B0" : "\u5DF2\u66F4\u65B0 \xB7 r" + ref.revision + " \u2192 r" + result.revision;
       const detail = "\u5DF2\u6838\u5BF9 " + result.pages + " \u9875 \xB7 " + time5;
-      setCheckState({ ref: reference(result), kind: result.reused ? "same" : "updated", label, detail });
-      setNotice(label);
+      setCheckState({ ref: reference(result), kind: result.reused ? "same" : "updated", label: label2, detail });
+      setNotice(label2);
       if (!result.reused) notify();
     });
   }
@@ -13097,39 +13343,39 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
   }
   const detailProps = { doc, api, post, notify, refresh, batchId, selectBatch, readonly, action: action2, busy };
   function content3() {
-    if (tab === "\u8BBE\u8BA1\u8D44\u6599") return h19(Designs, { ...detailProps, recapture });
-    if (tab === "AI \u8FDB\u5EA6") return h19("div", { className: "lb-stack" }, h19(ActivityHistory, { doc }), h19(SpecPanel, detailProps));
-    if (tab === "\u624B\u52A8\u64CD\u4F5C") return readonly ? h19("small", null, "\u6B64\u7248\u672C\u5DF2\u9501\u5B9A") : h19(Manual, detailProps);
-    return h19(Content, { doc, tab, busy: busy || readonly, select: selectTarget });
+    if (tab === "\u8BBE\u8BA1\u8D44\u6599") return h20(Designs, { ...detailProps, recapture });
+    if (tab === "AI \u8FDB\u5EA6") return h20("div", { className: "lb-stack" }, h20(ActivityHistory, { doc }), h20(SpecPanel, detailProps));
+    if (tab === "\u624B\u52A8\u64CD\u4F5C") return readonly ? h20("small", null, "\u6B64\u7248\u672C\u5DF2\u9501\u5B9A") : h20(Manual, detailProps);
+    return h20(Content, { doc, tab, busy: busy || readonly, select: selectTarget });
   }
   const filtered = lib?.documents.filter((row5) => row5.title.toLowerCase().includes(search2.trim().toLowerCase()));
-  return h19(
+  return h20(
     "div",
     { className: "lb" },
-    h19("style", null, style + automationStyle + importStyle),
-    lib && createPortal(h19(
+    h20("style", null, style + automationStyle + importStyle),
+    lib && createPortal(h20(
       "aside",
       { className: "lb lb-side" },
-      h19(
+      h20(
         "div",
         { className: "lb-row" },
-        h19("h3", { className: "lb-grow" }, "\u9700\u6C42\u5E93 \xB7 " + lib.documents.length),
+        h20("h3", { className: "lb-grow" }, "\u9700\u6C42\u5E93 \xB7 " + lib.documents.length),
         currentProject && button("\uFF0B \u65B0\u5EFA\u9700\u6C42", () => {
           closeSidebar();
           open("import");
         }, "lb-primary", { disabled: busy })
       ),
-      h19("input", { type: "search", value: search2, placeholder: "\u641C\u7D22\u9700\u6C42\u6807\u9898", "aria-label": "\u641C\u7D22\u9700\u6C42", onChange: (e) => setSearch(e.target.value) }),
-      h19(
+      h20("input", { type: "search", value: search2, placeholder: "\u641C\u7D22\u9700\u6C42\u6807\u9898", "aria-label": "\u641C\u7D22\u9700\u6C42", onChange: (e) => setSearch(e.target.value) }),
+      h20(
         "div",
         { className: "lb-list" },
-        !filtered.length && h19("small", null, !currentProject ? "\u521B\u5EFA\u9879\u76EE\u540E\uFF0C\u9700\u6C42\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002" : search2 ? "\u6CA1\u6709\u5339\u914D\u7684\u9700\u6C42" : "\u5F53\u524D\u9879\u76EE\u6682\u65E0\u9700\u6C42\u3002"),
+        !filtered.length && h20("small", null, !currentProject ? "\u521B\u5EFA\u9879\u76EE\u540E\uFF0C\u9700\u6C42\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002" : search2 ? "\u6CA1\u6709\u5339\u914D\u7684\u9700\u6C42" : "\u5F53\u524D\u9879\u76EE\u6682\u65E0\u9700\u6C42\u3002"),
         filtered.map((row5) => button(
-          h19(
+          h20(
             "span",
             null,
-            h19("b", { className: "lb-truncate" }, row5.title),
-            h19("small", null, h19("span", null, "r" + row5.revision + " \xB7 " + date(row5.created)), labels[row5.status])
+            h20("b", { className: "lb-truncate" }, row5.title),
+            h20("small", null, h20("span", null, "r" + row5.revision + " \xB7 " + date(row5.created)), labels[row5.status])
           ),
           () => {
             closeSidebar();
@@ -13144,18 +13390,18 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         ))
       )
     ), sidebar),
-    h19(
+    h20(
       "header",
       null,
       mark(),
-      h19("strong", null, "workshop"),
-      h19("div", { className: "lb-grow" }),
-      currentProject && h19("select", {
+      h20("strong", null, "workshop"),
+      h20("div", { className: "lb-grow" }),
+      currentProject && h20("select", {
         value: currentProject,
         "aria-label": "\u5F53\u524D\u9879\u76EE",
         disabled: busy,
         onChange: (e) => navigate(e.target.value)
-      }, lib.projects.map((p) => h19("option", { key: p.id, value: p.id }, p.name))),
+      }, lib.projects.map((p) => h20("option", { key: p.id, value: p.id }, p.name))),
       currentProject && button(lib.archives ? "\u8FD4\u56DE\u9700\u6C42\u5E93" : "\u5DF2\u5F52\u6863", () => navigate(currentProject, null, tabs[0], !lib.archives), "lb-quiet", { disabled: busy }),
       currentProject && button("\u9879\u76EE\u8BBE\u7F6E", () => open("settings"), "lb-quiet", { disabled: busy }),
       currentProject && button("\u5BFC\u5165\u9879\u76EE", () => open("bring"), "lb-quiet", { disabled: busy }),
@@ -13165,30 +13411,30 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
       }, "lb-quiet"),
       lib && button("\u73AF\u5883\u68C0\u67E5", () => open("check"), "lb-quiet")
     ),
-    !lib ? h19("div", { className: "lb-empty" }, error ? button("\u91CD\u8BD5", () => navigate()) : "\u6B63\u5728\u8BFB\u53D6\u9700\u6C42\u5E93\u2026") : lib.archives && !lib.archives.length ? h19("div", { className: "lb-empty" }, "\u6682\u65E0\u5F52\u6863\u4EFB\u52A1") : !lib.archives && !lib.documents.length ? h19(Empty, { hasProject: !!currentProject, open }) : h19(
+    !lib ? h20("div", { className: "lb-empty" }, error ? button("\u91CD\u8BD5", () => navigate()) : "\u6B63\u5728\u8BFB\u53D6\u9700\u6C42\u5E93\u2026") : lib.archives && !lib.archives.length ? h20("div", { className: "lb-empty" }, "\u6682\u65E0\u5F52\u6863\u4EFB\u52A1") : !lib.archives && !lib.documents.length ? h20(Empty, { hasProject: !!currentProject, open }) : h20(
       "div",
       { className: "lb-grid" },
-      doc ? h19(
+      doc ? h20(
         "section",
         { className: "lb-desk" },
-        h19(
+        h20(
           "div",
           { className: "lb-title" },
-          lib.archives && h19(
+          lib.archives && h20(
             "div",
             { className: "lb-row" },
-            h19("strong", null, "\u5DF2\u5F52\u6863 \xB7 \u53EA\u8BFB"),
-            h19(
+            h20("strong", null, "\u5DF2\u5F52\u6863 \xB7 \u53EA\u8BFB"),
+            h20(
               "select",
               { "aria-label": "\u5F52\u6863\u4EFB\u52A1", value: doc.id, disabled: busy, onChange: (e) => navigate(currentProject, { id: e.target.value }, tabs[0], true) },
-              lib.archives.map((a) => h19("option", { key: a.id, value: a.id }, a.title + " \xB7 " + date(a.archived)))
+              lib.archives.map((a) => h20("option", { key: a.id, value: a.id }, a.title + " \xB7 " + date(a.archived)))
             )
           ),
-          h19(
+          h20(
             "div",
             { className: "lb-row" },
-            h19("h1", { className: "lb-grow" }, doc.title),
-            h19(
+            h20("h1", { className: "lb-grow" }, doc.title),
+            h20(
               "select",
               {
                 "aria-label": "\u9700\u6C42\u7248\u672C",
@@ -13196,37 +13442,37 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
                 disabled: busy,
                 onChange: (e) => navigate(currentProject, { id: doc.id, revision: Number(e.target.value) }, tab, !!lib.archives)
               },
-              Array.from({ length: doc.latest }, (_, i) => h19("option", { key: i, value: doc.latest - i }, "r" + (doc.latest - i) + (i ? "" : " \xB7 \u6700\u65B0")))
+              Array.from({ length: doc.latest }, (_, i) => h20("option", { key: i, value: doc.latest - i }, "r" + (doc.latest - i) + (i ? "" : " \xB7 \u6700\u65B0")))
             ),
             !readonly && button("\u6DFB\u52A0\u65B0\u7248\u672C", () => open("update"), "", { disabled: busy }),
             !readonly && doc.sourceUrl && refreshButton(check, refreshSource, busy)
           ),
-          h19(RefreshStatus, { state: readonly ? null : check, created: doc.created }),
-          h19("nav", { "aria-label": "\u9700\u6C42\u8BE6\u60C5" }, tabs.filter((t) => !readonly || t !== "\u624B\u52A8\u64CD\u4F5C").map((name) => button(name, () => setTab(name), "lb-tab", {
+          h20(RefreshStatus, { state: readonly ? null : check, created: doc.created }),
+          h20("nav", { "aria-label": "\u9700\u6C42\u8BE6\u60C5" }, tabs.filter((t) => !readonly || t !== "\u624B\u52A8\u64CD\u4F5C").map((name) => button(name, () => setTab(name), "lb-tab", {
             key: name,
             "aria-pressed": tab === name
           })))
         ),
-        h19(
+        h20(
           "div",
           { className: "lb-body", key: doc.id + ":" + doc.revision + ":" + tab },
           content3()
         )
-      ) : h19("div", { className: "lb-empty" }, "\u9009\u62E9\u9700\u6C42\u67E5\u770B\u8BE6\u60C5")
+      ) : h20("div", { className: "lb-empty" }, "\u9009\u62E9\u9700\u6C42\u67E5\u770B\u8BE6\u60C5")
     ),
-    h19(
+    h20(
       "div",
       { className: "lb-state lb-row" },
-      h19(
+      h20(
         "span",
         { className: "lb-grow " + (error ? "lb-error" : "lb-muted"), role: "status" },
-        error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : "workshop 1.9.0 alpha.30 \xB7 \u5F53\u524D\u4E3B\u673A")
+        error || notice || (busy ? "\u6B63\u5728\u540C\u6B65\u2026" : "workshop 1.9.0 alpha.32 \xB7 \u5F53\u524D\u4E3B\u673A")
       ),
       lib && button("\u91CD\u65B0\u8F7D\u5165", () => navigate(currentProject, doc && { id: doc.id }, tab, !!lib.archives), "lb-quiet", { disabled: busy })
     ),
-    mode === "monitor" && createPortal(h19(RunMonitor, { initial: focusRun, close: () => open("") }), document.body),
-    mode === "check" && h19(Check, { key: currentProject, bridge, project: currentProject, projectName: lib.projects.find((p) => p.id === currentProject)?.name, settings: () => open("settings"), close: () => open("") }),
-    mode === "settings" && h19(ProjectSettings, {
+    mode === "monitor" && createPortal(h20(RunMonitor, { initial: focusRun, close: () => open("") }), document.body),
+    mode === "check" && h20(Check, { key: currentProject, bridge, project: currentProject, projectName: lib.projects.find((p) => p.id === currentProject)?.name, settings: () => open("settings"), close: () => open("") }),
+    mode === "settings" && h20(ProjectSettings, {
       project: currentProject,
       api,
       post,
@@ -13242,7 +13488,7 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         open("monitor");
       }
     }),
-    mode === "bring" && h19(ImportProject, {
+    mode === "bring" && h20(ImportProject, {
       api,
       post,
       FilePicker,
@@ -13255,8 +13501,8 @@ function Workbench({ storage, sidebar, closeSidebar, bridge, FilePicker }) {
         setNotice(result.reused ? "\u5DF2\u6253\u5F00\u539F\u9879\u76EE" : "\u5DF2\u5BFC\u5165 " + result.name + " \xB7 \u5DF2\u7ED1\u5B9A Agent \u5DE5\u7A0B");
       }
     }),
-    mode === "import" && currentProject && h19(NewRequirement, { project: currentProject, projects: lib.projects, submit: launch, busy, error, close: () => open("") }),
-    mode && !(mode === "import" && currentProject) && !["monitor", "check", "settings", "bring"].includes(mode) && h19(Modal, { mode, doc, submit, error, busy, project: currentProject, close: () => open("") })
+    mode === "import" && currentProject && h20(NewRequirement, { project: currentProject, projects: lib.projects, submit: launch, busy, error, close: () => open("") }),
+    mode && !(mode === "import" && currentProject) && !["monitor", "check", "settings", "bring"].includes(mode) && h20(Modal, { mode, doc, submit, error, busy, project: currentProject, close: () => open("") })
   );
 }
 function apply(ctx) {
@@ -13273,16 +13519,16 @@ function apply(ctx) {
     };
   });
   ctx.effect(() => {
-    const label = document.createElement("style");
-    label.textContent = '.fx-nav-item[data-nav="workshop"] .fx-nav-item-label {font: 500 10px Arial, sans-serif}';
-    document.head.append(label);
+    const label2 = document.createElement("style");
+    label2.textContent = '.fx-nav-item[data-nav="workshop"] .fx-nav-item-label {font: 500 10px Arial, sans-serif}';
+    document.head.append(label2);
     const stopAI = monitorAI();
     const dispose = monitorCaptures();
     return () => {
       stopAI();
       dispose();
       bridge.stop();
-      label.remove();
+      label2.remove();
     };
   });
   ctx.shell.registerPage({
@@ -13296,7 +13542,7 @@ function apply(ctx) {
     const node2 = document.createElement("div");
     node2.style.display = "contents";
     const root = createRoot3(node2);
-    root.render(h19(Workbench, { storage: ctx.storage, sidebar, closeSidebar, bridge, FilePicker: ctx.get?.("filePicker") }));
+    root.render(h20(Workbench, { storage: ctx.storage, sidebar, closeSidebar, bridge, FilePicker: ctx.get?.("filePicker") }));
     return { node: node2, dispose: () => root.unmount() };
   });
 }
